@@ -6,13 +6,19 @@ import {
 } from "react-router-dom";
 import './index.css'
 import App from './App.jsx'
+import ErrorPage from './pages/error-page.jsx'
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    // errorElement: <ErrorPage />,
-  }
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/error",
+    element: <ErrorPage />,
+    errorElement: <ErrorPage />,
+  },
 ]);
 
 createRoot(document.getElementById('root')).render(
