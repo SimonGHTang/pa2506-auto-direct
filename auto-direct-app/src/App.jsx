@@ -1,0 +1,158 @@
+// PA2506 Autos Direct
+
+import React from "react";
+import { BrowserRouter as Router, Route, Routes, Link, useParams } from "react-router-dom";
+
+const cars = [
+  { id: 1, name: "Toyota Camry", price: "$25,000", image: "/images/camry.jpg", description: "Reliable and fuel-efficient sedan." },
+  { id: 2, name: "Honda Accord", price: "$27,000", image: "/images/accord.jpg", description: "Spacious and comfortable for family trips." },
+];
+
+// Main App component: Sets up routing and layout structure
+function App() {
+  return (
+    <Router>
+      <div className="min-h-screen bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 font-sans">
+        <nav className="bg-white shadow p-6 flex flex-col items-center">
+  <img src="/images/logo.png" alt="Logo" className="h-20 mb-2" />
+  <div className="flex flex-wrap justify-center gap-6 mt-2">
+    <Link to="/" className="text-gray-700 hover:text-purple-500 font-semibold">Home</Link>
+    <Link to="/browse" className="text-gray-700 hover:text-purple-500 font-semibold">Browse Cars</Link>
+    <Link to="/contact" className="text-gray-700 hover:text-purple-500 font-semibold">Contact</Link>
+    <Link to="/login" className="text-gray-700 hover:text-purple-500 font-semibold">Login</Link>
+    <Link to="/register" className="text-gray-700 hover:text-purple-500 font-semibold">Register</Link>
+    <Link to="/profile" className="text-gray-700 hover:text-purple-500 font-semibold">My Profile</Link>
+  </div>
+</nav>
+
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/browse" element={<Browse />} />
+          <Route path="/car/:id" element={<CarDetail />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/profile" element={<div className='p-8 text-center'>Account Details / Profile Placeholder</div>} />
+          <Route path="/bookings" element={<div className='p-8 text-center'>Customer Booked Test Drives Placeholder</div>} />
+          <Route path="/received-bookings" element={<div className='p-8 text-center'>Manufacturer Received Bookings Placeholder</div>} />
+          <Route path="/dealer-locator" element={<div className='p-8 text-center'>Dealer Locator Placeholder</div>} />
+          <Route path="/advice-requests" element={<div className='p-8 text-center'>Customer's Advice Requests Placeholder</div>} />
+          <Route path="/employee-queue" element={<div className='p-8 text-center'>Employee Advice Request Queue Placeholder</div>} />
+          <Route path="/purchase" element={<div className='p-8 text-center'>Vehicle Purchase / Transaction Placeholder</div>} />
+          <Route path="/add-vehicle" element={<div className='p-8 text-center'>Add a Vehicle Placeholder</div>} />
+          <Route path="/edit-vehicle" element={<div className='p-8 text-center'>Edit a Vehicle Placeholder</div>} />
+          <Route path="/all-listings-manufacturer" element={<div className='p-8 text-center'>Manufacturer Listings Placeholder</div>} />
+          <Route path="/all-listings-admin" element={<div className='p-8 text-center'>Admin Listings Placeholder</div>} />
+          <Route path="/all-users" element={<div className='p-8 text-center'>View All Users (Admin) Placeholder</div>} />
+          <Route path="/admin-approval" element={<div className='p-8 text-center'>Admin Approval Page Placeholder</div>} />
+        </Routes>
+      </div>
+    </Router>
+  );
+}
+
+// Home component: Displays a welcome message, search bar, and quick links
+function Home() {
+  return (
+    <div className="p-8 text-center">
+      <h2 className="text-4xl font-bold text-purple-700 mb-4">Welcome to Autos Direct</h2>
+      <p className="text-lg text-gray-800 mb-6">Find your perfect car today with vibrant choices and sleek designs.</p>
+
+      <div className="max-w-xl mx-auto mb-6">
+        <input
+          type="text"
+          placeholder="Search by make, model, or feature..."
+          className="w-full border border-purple-300 p-3 rounded text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+        />
+      </div>
+
+      <div className="flex justify-center gap-4 flex-wrap">
+        <Link to="/browse" className="bg-purple-600 text-white px-5 py-3 rounded shadow hover:bg-purple-700 transition">Browse Cars</Link>
+        <Link to="/login" className="bg-white border border-purple-600 text-purple-600 px-5 py-3 rounded shadow hover:bg-purple-50 transition">Login</Link>
+        <Link to="/register" className="bg-pink-500 text-white px-5 py-3 rounded shadow hover:bg-pink-600 transition">Register</Link>
+      </div>
+    </div>
+  );
+}
+
+// Browse component: Displays a grid of available cars
+function Browse() {
+  return (
+    <div className="p-8">
+      <h2 className="text-3xl font-semibold text-purple-700 mb-4">Browse Cars</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {cars.map(car => (
+          <Link to={`/car/${car.id}`} key={car.id} className="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300">
+            <img src={car.image} alt={car.name} className="h-40 w-full object-cover rounded-md mb-2" />
+            <h3 className="text-xl font-bold text-gray-800">{car.name}</h3>
+            <p className="text-pink-600 font-semibold">{car.price}</p>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// CarDetail component: Shows detailed view for selected car
+function CarDetail() {
+  const { id } = useParams();
+  const car = cars.find(c => c.id === parseInt(id));
+
+  if (!car) return <div className="p-8">Car not found.</div>;
+
+  return (
+    <div className="p-8 max-w-3xl mx-auto">
+      <img src={car.image} alt={car.name} className="w-full h-64 object-cover rounded-md mb-4" />
+      <h2 className="text-3xl font-bold text-purple-700 mb-2">{car.name}</h2>
+      <p className="text-lg text-gray-800 mb-2">{car.description}</p>
+      <p className="text-2xl text-pink-600 font-semibold">{car.price}</p>
+    </div>
+  );
+}
+
+// Contact component: Contains a form to reach out to the service team
+function Contact() {
+  return (
+    <div className="p-8 max-w-lg mx-auto">
+      <h2 className="text-2xl font-bold text-purple-700 mb-4">Contact Us</h2>
+      <form className="space-y-4">
+        <input type="text" placeholder="Your Name" className="w-full border border-purple-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <input type="email" placeholder="Email" className="w-full border border-purple-300 p-2 rounded" />
+        <textarea placeholder="Your Message" className="w-full border border-purple-300 p-2 rounded" rows="4"></textarea>
+        <button type="submit" className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Send</button>
+      </form>
+    </div>
+  );
+}
+
+// Login component: Renders the login form for user authentication
+function Login() {
+  return (
+    <div className="p-8 max-w-md mx-auto">
+      <h2 className="text-2xl font-bold text-purple-700 mb-4 text-center">Login</h2>
+      <form className="space-y-4">
+        <input type="email" placeholder="Email" className="w-full border border-purple-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <input type="password" placeholder="Password" className="w-full border border-purple-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <button type="submit" className="w-full bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Login</button>
+      </form>
+    </div>
+  );
+}
+
+// Register component: Renders the registration form for new users
+function Register() {
+  return (
+    <div className="p-8 max-w-md mx-auto">
+      <h2 className="text-2xl font-bold text-pink-600 mb-4 text-center">Register</h2>
+      <form className="space-y-4">
+        <input type="text" placeholder="Full Name" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <input type="email" placeholder="Email" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <input type="password" placeholder="Password" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <input type="password" placeholder="Confirm Password" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
+        <button type="submit" className="w-full bg-pink-500 text-white px-4 py-2 rounded hover:bg-pink-600">Register</button>
+      </form>
+    </div>
+  );
+}
+
+export default App;
