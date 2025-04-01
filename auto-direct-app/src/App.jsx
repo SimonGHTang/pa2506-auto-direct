@@ -32,6 +32,7 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+        
           <Route path="/profile" element={<div className='p-8 text-center'>Account Details / Profile Placeholder</div>} />
           <Route path="/bookings" element={<div className='p-8 text-center'>Customer Booked Test Drives Placeholder</div>} />
           <Route path="/received-bookings" element={<div className='p-8 text-center'>Manufacturer Received Bookings Placeholder</div>} />
@@ -50,6 +51,7 @@ function App() {
     </Router>
   );
 }
+ //these routes need to be added for admin privs (profile, bookings, etc. been separated for legibility) only reg users can access the home page, browse, contact, login, and register
 
 // Home component: Displays a welcome message, search bar, and quick links
 function Home() {
@@ -76,11 +78,23 @@ function Home() {
 }
 
 // Browse component: Displays a grid of available cars
+// Loop through each car in the cars array
+// For each car, generate a clickable card (Link component) that navigates to the car's detail page
+// - `to={`/car/${car.id}`}`: creates a dynamic URL like /car/1
+// - `key={car.id}`: provides a unique key for React's rendering
+// - Styling: Tailwind classes make each card white, rounded, with shadow and hover effects
+
+// Inside each card:
+// - <img>: shows the car image, cropped and rounded
+// - <h3>: shows the car's name with bold styling
+// - <p>: shows the car's price in a highlighted color
+
 function Browse() {
   return (
     <div className="p-8">
       <h2 className="text-3xl font-semibold text-purple-700 mb-4">Browse Cars</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        
         {cars.map(car => (
           <Link to={`/car/${car.id}`} key={car.id} className="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300">
             <img src={car.image} alt={car.name} className="h-40 w-full object-cover rounded-md mb-2" />
@@ -95,9 +109,13 @@ function Browse() {
 
 // CarDetail component: Shows detailed view for selected car
 function CarDetail() {
+  // useParams() retrieves the 'id' from the URL path e.g., /car/1
   const { id } = useParams();
+  
+  // Find the car in the list that matches the ID
   const car = cars.find(c => c.id === parseInt(id));
 
+  // If no car is found with the given ID, show a message to the user
   if (!car) return <div className="p-8">Car not found.</div>;
 
   return (
@@ -156,3 +174,4 @@ function Register() {
 }
 
 export default App;
+
