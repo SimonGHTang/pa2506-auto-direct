@@ -1,4 +1,5 @@
-// PA2506 Autos Direct
+// PA2506 Autos Direct Prototype
+// This is a React application with Tailwind CSS that serves as a prototype for an online car dealership platform.
 
 import React from "react";
 import { BrowserRouter as Router, Route, Routes, Link, useParams } from "react-router-dom";
@@ -47,6 +48,11 @@ function App() {
           <Route path="/all-users" element={<div className='p-8 text-center'>View All Users (Admin) Placeholder</div>} />
           <Route path="/admin-approval" element={<div className='p-8 text-center'>Admin Approval Page Placeholder</div>} />
         </Routes>
+
+         <footer className="bg-white border-t mt-10 py-6 px-4 flex flex-col items-center text-center">
+          <img src="/images/logo.png" alt="Logo" className="h-17 mb-2" />
+          <p className="text-gray-600 text-sm">&copy; {new Date().getFullYear()} Autos Direct. All rights reserved.</p>
+        </footer>
       </div>
     </Router>
   );
@@ -68,10 +74,43 @@ function Home() {
         />
       </div>
 
-      <div className="flex justify-center gap-4 flex-wrap">
+      <div className="flex justify-center gap-4 flex-wrap mb-10">
         <Link to="/browse" className="bg-purple-600 text-white px-5 py-3 rounded shadow hover:bg-purple-700 transition">Browse Cars</Link>
         <Link to="/login" className="bg-white border border-purple-600 text-purple-600 px-5 py-3 rounded shadow hover:bg-purple-50 transition">Login</Link>
         <Link to="/register" className="bg-pink-500 text-white px-5 py-3 rounded shadow hover:bg-pink-600 transition">Register</Link>
+      </div>
+
+      {/* Carousel of recommended vehicles */}
+      <div className="max-w-4xl mx-auto">
+        <h3 className="text-2xl font-bold text-purple-700 mb-4">Recommended Vehicles</h3>
+        <div className="overflow-x-auto whitespace-nowrap">
+          <div className="inline-flex gap-4 px-2">
+
+   {/* Loop through each car in the cars array */}
+{cars.map(car => (
+  // 'Link' navigates to the car's detail page (e.g., /car/1)
+  // Tailwind classes style the card with rounded edges, shadows, and hover effects
+  <Link
+    key={car.id} // React needs a unique key for list items
+    to={`/car/${car.id}`} // Destination route for this car
+    className="inline-block w-64 bg-white rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition duration-300"
+  >
+    {/* Display the car image at the top of the card */}
+    <img
+      src={car.image}
+      alt={car.name}
+      className="w-full h-40 object-cover rounded-t-lg"
+    />
+    
+    {/* Car info section: name and price */}
+    <div className="p-4 text-left">
+      <h4 className="text-lg font-semibold text-gray-800">{car.name}</h4>
+      <p className="text-pink-600 font-medium">{car.price}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
