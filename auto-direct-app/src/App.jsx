@@ -5,8 +5,13 @@ import React from "react";
 import { BrowserRouter as Router, Route, Routes, Link, useParams } from "react-router-dom";
 
 const cars = [
-  { id: 1, name: "Toyota Camry", price: "$25,000", image: "/images/camry.jpg", description: "Reliable and fuel-efficient sedan." },
-  { id: 2, name: "Honda Accord", price: "$27,000", image: "/images/accord.jpg", description: "Spacious and comfortable for family trips." },
+  { id: 1, name: "Car 1", price: "$25,000", image: "/images/supercar.png", description: "Fast and Exotic." },
+  { id: 2, name: "Car 2", price: "$27,000", image: "/images/sedan.png", description: "Spacious and comfortable for family trips." },
+  { id: 3, name: "Car 3", price: "$30,000", image: "/images/suv.png", description: "large and spacious, loaded with comfort." },
+  { id: 4, name: "Car 4", price: "$40,000", image: "/images/ev.png", description: "quiet and electric." },
+  { id: 5, name: "Car 5", price: "$42,200", image: "/images/ute.png", description: "great for the worksite." },
+  { id: 6, name: "Car 6", price: "$52,200", image: "/images/supercar2.png", description: "description." },
+  
 ];
 
 // Main App component: Sets up routing and layout structure
@@ -34,7 +39,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         
-          <Route path="/profile" element={<div className='p-8 text-center'>Account Details / Profile Placeholder</div>} />
+          <Route path="/profile" element={<div className='text-gray-700 hover:text-purple-500 font-semibold ,p-8 text-center'>Account Details / Profile Placeholder</div>} />
           <Route path="/bookings" element={<div className='p-8 text-center'>Customer Booked Test Drives Placeholder</div>} />
           <Route path="/received-bookings" element={<div className='p-8 text-center'>Manufacturer Received Bookings Placeholder</div>} />
           <Route path="/dealer-locator" element={<div className='p-8 text-center'>Dealer Locator Placeholder</div>} />
@@ -213,4 +218,5 @@ function Register() {
 }
 
 export default App;
+
 
