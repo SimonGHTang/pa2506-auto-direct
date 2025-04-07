@@ -1,16 +1,72 @@
 // Register component: Renders the registration form for new users
 function Register() {
-    return (
-      <div className="p-8 max-w-md mx-auto">
-        <h2 className="text-2xl font-bold text-pink-600 mb-4 text-center">Register</h2>
-        <form className="space-y-4">
-          <input type="text" placeholder="Full Name" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
-          <input type="email" placeholder="Email" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
-          <input type="password" placeholder="Password" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
-          <input type="password" placeholder="Confirm Password" className="w-full border border-pink-300 p-2 rounded text-gray-800 placeholder-gray-500" />
-          <button type="submit" className="w-full bg-pink-500 text-white px-4 py-2 rounded hover:bg-pink-600">Register</button>
+  return (
+    <div className="min-h-screen pt-24 px-4 bg-gradient-to-b from-white to-blue-50">
+      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
+          Create an Account
+        </h2>
+
+        <form className="space-y-5">
+          {/* Full Name */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Full Name
+            </label>
+            <input
+              type="text"
+              placeholder="John Doe"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Confirm Password */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full bg-blue-700 text-white py-3 rounded font-semibold hover:bg-blue-800 transition"
+          >
+            Register
+          </button>
         </form>
       </div>
-    );
-  }
-  export default Register;
+    </div>
+  );
+}
+
+export default Register;
