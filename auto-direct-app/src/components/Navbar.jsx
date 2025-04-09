@@ -1,10 +1,37 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import getImageUrl from "./getImageUrl";
+
 
 // React functional component for the top navigation bar
 const Navbar = () => {
+  // state to control visibility and track last vertical scoll  
+  const [show, setShow] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  //function to toggle navBar visiabilty 
+  const controlNavbar = () => {
+    if (window.scrollY > lastScrollY) {
+      setShow(false); // scrolling down
+    } else {
+      setShow(true); // scrolling up
+    }
+    setLastScrollY(window.scrollY);
+  };
+
+  useEffect(() => {
+    window.addEventListener("scroll", controlNavbar);
+    return () => {
+      window.removeEventListener("scroll", controlNavbar);
+    };
+  }, [lastScrollY]);
+  
   return (
     // Sticky header with gradient background
-    <header className="fixed top-0 left-0 w-full z-50 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 text-white shadow-md">
+    <header
+      className={`fixed top-0 left-0 w-full z-50 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 text-white shadow-md transition-transform duration-300 ${
+       show ? "translate-y-0" : "-translate-y-full" }`}
+    >
+
       <div className="w-full px-4">
         <div className="flex items-center justify-between h-16">
           {/* Left section: logo and nav links */}
@@ -12,7 +39,7 @@ const Navbar = () => {
             {/* Logo and branding */}
             <div className="flex items-center space-x-3">
               <img
-                src="/images/whitelogo.png"
+                src={getImageUrl("../images/whitelogo.png")}
                 alt="Autos Direct"
                 className="h-8 w-auto"
               />
