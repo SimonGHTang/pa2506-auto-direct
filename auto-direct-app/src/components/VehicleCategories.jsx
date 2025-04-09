@@ -1,4 +1,5 @@
 import React from "react";
+import getImageUrl from "./getImageUrl";
 
 // List of vehicle categories to display
 // Each object includes name, description, and image path
@@ -6,22 +7,22 @@ const categories = [
   {
     name: "Hatch and sedans",
     desc: "City cars with everything you need for urban living.",
-    img: "/images/hatch.png",
+    img: getImageUrl('../images/hatch.png'),
   },
   {
     name: "SUVs and 4WDs",
     desc: "Smart companions designed to thrive in Australian terrain.",
-    img: "/images/suv.png",
+    img: getImageUrl('../images/suv.png'),
   },
   {
     name: "Utes and vans",
     desc: "Tough and intelligent vehicles built for hard work.",
-    img: "/images/ute.png",
+    img: getImageUrl('../images/ute.png'),
   },
   {
     name: "Sports and performance",
     desc: "Dynamic sports cars engineered for precision driving.",
-    img: "/images/supercar2.png",
+    img: getImageUrl('../images/supercar2.png'),
   },
 ];
 
