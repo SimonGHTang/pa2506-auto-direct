@@ -5,12 +5,12 @@ import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
-import VehicleCategories from "./components/VehicleCategories";
-import Browse from "./pages/browse";
-import CarDetail from "./pages/cardetail";
-import Contact from "./pages/contact";
-import Login from "./pages/login";
-import Register from "./pages/register";
+import BrowsePage from "./pages/browse-page";
+import CarDetailPage from "./pages/car-detail-page";
+import ContactPage from "./pages/contact-page";
+import LoginPage from "./pages/login-page";
+import RegisterPage from "./pages/register-page";
+import HomePage from "./pages/home-page";
 
 // Main App component: Sets up routing and page layout structure
 function App() {
@@ -22,12 +22,12 @@ function App() {
 
         {/* Routing Logic */}
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/browse" element={<Browse />} />
-          <Route path="/car/:id" element={<CarDetail />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/browse" element={<BrowsePage />} />
+          <Route path="/car/:id" element={<CarDetailPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
           <Route
@@ -108,32 +108,6 @@ function App() {
   );
 }
 
-// Home page layout: welcome + Vehicle Categories section
-function Home() {
-  return (
-    <div className="pt-20 px-4 text-center">
-      {/* Welcome Section */}
-      <section className="mb-12">
-        <h2 className="text-4xl font-bold text-blue-800 mb-4">
-          Welcome to Autos Direct
-        </h2>
-        <p className="text-lg text-gray-700 mb-6">
-          Find your perfect car today with vibrant choices and sleek designs.
-        </p>
-        <div className="max-w-xl mx-auto">
-          <input
-            type="text"
-            placeholder="Search by make, model, or feature..."
-            className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
-        </div>
-      </section>
-
-      {/* Vehicle Categories */}
-      <VehicleCategories />
-    </div>
-  );
-}
 
 // Simple placeholder component for pages not yet implemented
 function Placeholder({ text }) {
@@ -141,8 +115,3 @@ function Placeholder({ text }) {
 }
 
 export default App;
-
-
-export default App;
-
-
