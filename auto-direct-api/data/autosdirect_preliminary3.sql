@@ -8,21 +8,21 @@ SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
 -- -----------------------------------------------------
--- Schema autosdirect
+-- Schema autos-direct
 -- -----------------------------------------------------
 
 -- -----------------------------------------------------
--- Schema autosdirect
+-- Schema autos-direct
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `autosdirect` ;
-USE `autosdirect` ;
+CREATE SCHEMA IF NOT EXISTS `autos-direct` ;
+USE `autos-direct` ;
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`advice_requests`
+-- Table `autos-direct`.`advice-requests`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`advice_requests` ;
+DROP TABLE IF EXISTS `autos-direct`.`advice-requests` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`advice_requests` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`advice-requests` (
   `requestID` INT NOT NULL AUTO_INCREMENT,
   `requester` INT NOT NULL,
   `employee` INT NULL,
@@ -30,53 +30,53 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`advice_requests` (
   `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
   `description` LONGTEXT NOT NULL,
   PRIMARY KEY (`requestID`),
-  INDEX `requesterID_idx` (`requester` ASC) VISIBLE,
-  INDEX `employeeID_idx` (`employee` ASC) VISIBLE,
-  INDEX `vehicleID_idx` (`vehicle` ASC) VISIBLE,
-  CONSTRAINT `adviceRequests_requesterID`
+  INDEX `requesterID-idx` (`requester` ASC) VISIBLE,
+  INDEX `employeeID-idx` (`employee` ASC) VISIBLE,
+  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  CONSTRAINT `adviceRequests-requesterID`
     FOREIGN KEY (`requester`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `adviceRequests_employeeID`
+  CONSTRAINT `adviceRequests-employeeID`
     FOREIGN KEY (`employee`)
-    REFERENCES `autosdirect`.`employees` (`employeeID`)
+    REFERENCES `autos-direct`.`employees` (`employeeID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `adviceRequests_vehicleID`
+  CONSTRAINT `adviceRequests-vehicleID`
     FOREIGN KEY (`vehicle`)
-    REFERENCES `autosdirect`.`vehicles` (`vehicleID`)
+    REFERENCES `autos-direct`.`vehicles` (`vehicleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`bank_details`
+-- Table `autos-direct`.`bank-details`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`bank_details` ;
+DROP TABLE IF EXISTS `autos-direct`.`bank-details` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`bank_details` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`bank-details` (
   `detailsID` INT NOT NULL AUTO_INCREMENT,
   `manufacturer` INT NOT NULL,
   `BSB` VARCHAR(45) NOT NULL,
   `ACC` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`detailsID`),
-  INDEX `manufacturerID_idx` (`manufacturer` ASC) VISIBLE,
-  CONSTRAINT `bankDetails_manufacturerID`
+  INDEX `manufacturerID-idx` (`manufacturer` ASC) VISIBLE,
+  CONSTRAINT `bankDetails-manufacturerID`
     FOREIGN KEY (`manufacturer`)
-    REFERENCES `autosdirect`.`manufacturers` (`manufacturerID`)
+    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`dealers`
+-- Table `autos-direct`.`dealers`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`dealers` ;
+DROP TABLE IF EXISTS `autos-direct`.`dealers` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`dealers` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`dealers` (
   `dealerID` INT NOT NULL AUTO_INCREMENT,
   `manufacturer` INT NOT NULL,
   `dealerName` VARCHAR(45) NOT NULL,
@@ -85,79 +85,79 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`dealers` (
   `suburb` VARCHAR(45) NOT NULL,
   `postcode` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`dealerID`),
-  INDEX `manufacturerID_idx` (`manufacturer` ASC) VISIBLE,
-  CONSTRAINT `dealers_manufacturerID`
+  INDEX `manufacturerID-idx` (`manufacturer` ASC) VISIBLE,
+  CONSTRAINT `dealers-manufacturerID`
     FOREIGN KEY (`manufacturer`)
-    REFERENCES `autosdirect`.`manufacturers` (`manufacturerID`)
+    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`employees`
+-- Table `autos-direct`.`employees`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`employees` ;
+DROP TABLE IF EXISTS `autos-direct`.`employees` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`employees` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`employees` (
   `employeeID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `title` VARCHAR(45) NULL,
   `department` VARCHAR(45) NULL,
   PRIMARY KEY (`employeeID`),
-  INDEX `userID_idx` (`user` ASC) VISIBLE,
-  CONSTRAINT `employees_userID`
+  INDEX `userID-idx` (`user` ASC) VISIBLE,
+  CONSTRAINT `employees-userID`
     FOREIGN KEY (`user`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`images`
+-- Table `autos-direct`.`images`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`images` ;
+DROP TABLE IF EXISTS `autos-direct`.`images` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`images` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`images` (
   `imageID` INT NOT NULL AUTO_INCREMENT,
   `vehicle` INT NOT NULL,
   `path` VARCHAR(60) NOT NULL,
   PRIMARY KEY (`imageID`),
-  INDEX `vehicleID_idx` (`vehicle` ASC) VISIBLE,
-  CONSTRAINT `images_vehicleID`
+  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  CONSTRAINT `images-vehicleID`
     FOREIGN KEY (`vehicle`)
-    REFERENCES `autosdirect`.`vehicles` (`vehicleID`)
+    REFERENCES `autos-direct`.`vehicles` (`vehicleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`makes`
+-- Table `autos-direct`.`makes`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`makes` ;
+DROP TABLE IF EXISTS `autos-direct`.`makes` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`makes` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`makes` (
   `makeID` INT NOT NULL AUTO_INCREMENT,
   `manufacturer` INT NOT NULL,
   `makeName` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`makeID`),
-  INDEX `manufacturerID_idx` (`manufacturer` ASC) VISIBLE,
-  CONSTRAINT `makes_manufacturerID`
+  INDEX `manufacturerID-idx` (`manufacturer` ASC) VISIBLE,
+  CONSTRAINT `makes-manufacturerID`
     FOREIGN KEY (`manufacturer`)
-    REFERENCES `autosdirect`.`manufacturers` (`manufacturerID`)
+    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`manufacturers`
+-- Table `autos-direct`.`manufacturers`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`manufacturers` ;
+DROP TABLE IF EXISTS `autos-direct`.`manufacturers` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`manufacturers` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturers` (
   `manufacturerID` INT NOT NULL AUTO_INCREMENT,
   `manufacturerName` VARCHAR(45) NOT NULL,
   `ABN` VARCHAR(45) NOT NULL,
@@ -166,11 +166,11 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`notifications`
+-- Table `autos-direct`.`notifications`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`notifications` ;
+DROP TABLE IF EXISTS `autos-direct`.`notifications` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`notifications` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`notifications` (
   `notificationID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `status` ENUM('Read', 'Unread') NOT NULL,
@@ -178,21 +178,21 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`notifications` (
   `subject` LONGTEXT NOT NULL,
   `body` LONGTEXT NOT NULL,
   PRIMARY KEY (`notificationID`),
-  INDEX `userID_idx` (`user` ASC) VISIBLE,
-  CONSTRAINT `notifications_userID`
+  INDEX `userID-idx` (`user` ASC) VISIBLE,
+  CONSTRAINT `notifications-userID`
     FOREIGN KEY (`user`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`purchases`
+-- Table `autos-direct`.`purchases`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`purchases` ;
+DROP TABLE IF EXISTS `autos-direct`.`purchases` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`purchases` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`purchases` (
   `purchaseID` INT NOT NULL,
   `purchaser` INT NOT NULL,
   `vehicle` INT NOT NULL,
@@ -203,27 +203,27 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`purchases` (
   `deliveryDate` DATETIME NULL,
   `notes` LONGTEXT NULL,
   PRIMARY KEY (`purchaseID`),
-  INDEX `purchaser_idx` (`purchaser` ASC) VISIBLE,
-  INDEX `vehicleID_idx` (`vehicle` ASC) VISIBLE,
-  CONSTRAINT `purchases_purchaser`
+  INDEX `purchaser-idx` (`purchaser` ASC) VISIBLE,
+  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  CONSTRAINT `purchases-purchaser`
     FOREIGN KEY (`purchaser`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `purchases_vehicleID`
+  CONSTRAINT `purchases-vehicleID`
     FOREIGN KEY (`vehicle`)
-    REFERENCES `autosdirect`.`vehicles` (`vehicleID`)
+    REFERENCES `autos-direct`.`vehicles` (`vehicleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`roles`
+-- Table `autos-direct`.`roles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`roles` ;
+DROP TABLE IF EXISTS `autos-direct`.`roles` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`roles` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`roles` (
   `roleID` INT NOT NULL AUTO_INCREMENT,
   `label` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`roleID`))
@@ -231,37 +231,37 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`saved_vehicle`
+-- Table `autos-direct`.`saved-vehicle`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`saved_vehicle` ;
+DROP TABLE IF EXISTS `autos-direct`.`saved-vehicle` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`saved_vehicle` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`saved-vehicle` (
   `savedID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `vehicle` INT NOT NULL,
   `savedAt` DATETIME NOT NULL,
   PRIMARY KEY (`savedID`),
-  INDEX `userID_idx` (`user` ASC) VISIBLE,
-  INDEX `vehicleID_idx` (`vehicle` ASC) VISIBLE,
-  CONSTRAINT `savedVehicle_userID`
+  INDEX `userID-idx` (`user` ASC) VISIBLE,
+  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  CONSTRAINT `savedVehicle-userID`
     FOREIGN KEY (`user`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `savedVehicle_vehicleID`
+  CONSTRAINT `savedVehicle-vehicleID`
     FOREIGN KEY (`vehicle`)
-    REFERENCES `autosdirect`.`vehicles` (`vehicleID`)
+    REFERENCES `autos-direct`.`vehicles` (`vehicleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`test_drive_bookings`
+-- Table `autos-direct`.`test-drive-bookings`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`test_drive_bookings` ;
+DROP TABLE IF EXISTS `autos-direct`.`test-drive-bookings` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`test_drive_bookings` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`test-drive-bookings` (
   `bookingID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `vehicle` INT NOT NULL,
@@ -270,65 +270,65 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`test_drive_bookings` (
   `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
   `customerNotes` LONGTEXT NULL,
   PRIMARY KEY (`bookingID`),
-  INDEX `userID_idx` (`user` ASC) VISIBLE,
-  INDEX `vehicleID_idx` (`vehicle` ASC) VISIBLE,
-  INDEX `dealerID_idx` (`dealer` ASC) VISIBLE,
-  CONSTRAINT `testDriveBookings_userID`
+  INDEX `userID-idx` (`user` ASC) VISIBLE,
+  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  INDEX `dealerID-idx` (`dealer` ASC) VISIBLE,
+  CONSTRAINT `testDriveBookings-userID`
     FOREIGN KEY (`user`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `testDriveBookings_vehicleID`
+  CONSTRAINT `testDriveBookings-vehicleID`
     FOREIGN KEY (`vehicle`)
-    REFERENCES `autosdirect`.`vehicles` (`vehicleID`)
+    REFERENCES `autos-direct`.`vehicles` (`vehicleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `testDriveBookings_dealerID`
+  CONSTRAINT `testDriveBookings-dealerID`
     FOREIGN KEY (`dealer`)
-    REFERENCES `autosdirect`.`dealers` (`dealerID`)
+    REFERENCES `autos-direct`.`dealers` (`dealerID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`user_roles`
+-- Table `autos-direct`.`user-roles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`user_roles` ;
+DROP TABLE IF EXISTS `autos-direct`.`user-roles` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`user_roles` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`user-roles` (
   `userRoleID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `role` INT NOT NULL,
   `manufacturer` INT NULL,
   PRIMARY KEY (`userRoleID`),
-  INDEX `roleID_idx` (`role` ASC) VISIBLE,
-  INDEX `userID_idx` (`user` ASC) VISIBLE,
-  INDEX `manufacturerID_idx` (`manufacturer` ASC) VISIBLE,
-  CONSTRAINT `userRoles_roleID`
+  INDEX `roleID-idx` (`role` ASC) VISIBLE,
+  INDEX `userID-idx` (`user` ASC) VISIBLE,
+  INDEX `manufacturerID-idx` (`manufacturer` ASC) VISIBLE,
+  CONSTRAINT `userRoles-roleID`
     FOREIGN KEY (`role`)
-    REFERENCES `autosdirect`.`roles` (`roleID`)
+    REFERENCES `autos-direct`.`roles` (`roleID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `userRoles_userID`
+  CONSTRAINT `userRoles-userID`
     FOREIGN KEY (`user`)
-    REFERENCES `autosdirect`.`users` (`userID`)
+    REFERENCES `autos-direct`.`users` (`userID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
-  CONSTRAINT `userRoles_manufacturerID`
+  CONSTRAINT `userRoles-manufacturerID`
     FOREIGN KEY (`manufacturer`)
-    REFERENCES `autosdirect`.`manufacturers` (`manufacturerID`)
+    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`users`
+-- Table `autos-direct`.`users`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`users` ;
+DROP TABLE IF EXISTS `autos-direct`.`users` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`users` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`users` (
   `userID` INT NOT NULL AUTO_INCREMENT,
   `firstName` VARCHAR(45) NOT NULL,
   `lastName` VARCHAR(45) NOT NULL,
@@ -341,16 +341,16 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`users` (
   `suburb` VARCHAR(45) NOT NULL,
   `postcode` INT NOT NULL,
   PRIMARY KEY (`userID`),
-  UNIQUE INDEX `emailAddress_UNIQUE` (`emailAddress` ASC) VISIBLE)
+  UNIQUE INDEX `emailAddress-UNIQUE` (`emailAddress` ASC) VISIBLE)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autosdirect`.`vehicles`
+-- Table `autos-direct`.`vehicles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autosdirect`.`vehicles` ;
+DROP TABLE IF EXISTS `autos-direct`.`vehicles` ;
 
-CREATE TABLE IF NOT EXISTS `autosdirect`.`vehicles` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`vehicles` (
   `vehicleID` INT NOT NULL AUTO_INCREMENT,
   `make` INT NOT NULL,
   `modelName` VARCHAR(45) NOT NULL,
@@ -361,10 +361,10 @@ CREATE TABLE IF NOT EXISTS `autosdirect`.`vehicles` (
   `doors` INT NOT NULL,
   `description` LONGTEXT NOT NULL,
   PRIMARY KEY (`vehicleID`),
-  INDEX `makeID_idx` (`make` ASC) VISIBLE,
-  CONSTRAINT `vehicles_makeID`
+  INDEX `makeID-idx` (`make` ASC) VISIBLE,
+  CONSTRAINT `vehicles-makeID`
     FOREIGN KEY (`make`)
-    REFERENCES `autosdirect`.`makes` (`makeID`)
+    REFERENCES `autos-direct`.`makes` (`makeID`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
