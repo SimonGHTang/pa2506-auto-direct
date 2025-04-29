@@ -11,8 +11,9 @@ import ContactPage from "./pages/contact-page";
 import LoginPage from "./pages/login-page";
 import RegisterPage from "./pages/register-page";
 import HomePage from "./pages/home-page";
-import logo from "./images/logo.png";
 import ProfilePage from "./pages/profile-page";
+import PrivacyPolicyPage from "./pages/privacy-policy-page";
+import GlossaryPage from "./pages/glossary-page";
 
 // Main App component: Sets up routing and page layout structure
 function App() {
@@ -31,6 +32,8 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/glossary" element={<GlossaryPage />} />
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
 
@@ -97,7 +100,17 @@ function App() {
         {/* Footer */}
         <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
           &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. |
-          Contact | Privacy Policy
+          <a href="/contact" className="text-blue-700 hover:underline">
+            Contact
+          </a>{" "}
+          |
+          <a href="/privacy-policy" className="text-blue-700 hover:underline">
+            Privacy Policy
+          </a>{" "}
+          |
+          <a href="/glossary" className="text-blue-700 hover:underline">
+            Glossary
+          </a>
         </footer>
       </div>
     </Router>
