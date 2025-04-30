@@ -14,6 +14,8 @@ import HomePage from "./pages/home-page";
 import ProfilePage from "./pages/profile-page";
 import PrivacyPolicyPage from "./pages/privacy-policy-page";
 import GlossaryPage from "./pages/glossary-page";
+import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
+
 
 // Main App component: Sets up routing and page layout structure
 function App() {
@@ -34,6 +36,9 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
+          {/* Below route is just for testing db - delete before handover */}
+          <Route path="/db-connection-test" element={<DbConnectionTestPage />} />
+
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
 
