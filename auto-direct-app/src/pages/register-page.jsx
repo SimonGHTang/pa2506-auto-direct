@@ -8,17 +8,30 @@ function RegisterPage() {
         </h2>
 
         <form className="space-y-5">
-          {/* Full Name */}
+          {/* First Name */}
           <div>
             <label className="block mb-1 text-sm font-medium text-blue-800">
-              Full Name
+              First Name
             </label>
             <input
               type="text"
-              placeholder="John Doe"
+              placeholder="John"
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
+
+          {/* Last Name */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              First Name
+            </label>
+            <input
+              type="text"
+              placeholder="Doe"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+          
 
           {/* Email */}
           <div>
@@ -55,6 +68,66 @@ function RegisterPage() {
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
+
+          {/* Phone Number */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Phone Number
+            </label>
+            <input
+              type="text"
+              placeholder="04########"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Street Number */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Street Number
+            </label>
+            <input
+              type="text"
+              placeholder="222"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Street Name */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Street Name
+            </label>
+            <input
+              type="text"
+              placeholder="Pitt Street"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Suburb */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Suburb
+            </label>
+            <input
+              type="text"
+              placeholder="Sydney"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Postcode */}
+          <div>
+            <label className="block mb-1 text-sm font-medium text-blue-800">
+              Postcode
+            </label>
+            <input
+              type="2000"
+              placeholder="John Doe"
+              className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>                                                  
 
           {/* Submit Button */}
           <button
