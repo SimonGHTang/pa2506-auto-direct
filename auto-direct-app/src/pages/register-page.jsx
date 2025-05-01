@@ -1,5 +1,54 @@
 // Register component: Renders the registration form for new users
-function RegisterPage() {
+
+import React, { useState } from 'react';
+
+//function RegisterPage() {
+const RegisterPage = () => {
+
+  // Set the JSON data fields
+
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    emailAddress: '',
+    password: '',
+    phoneNumber: '',
+    streetNo: '',
+    streetName: '',
+    suburb: '',
+    postcode: '',
+  });
+
+  // handleChange will get the form data and plug it into JSON above
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // handleSubmit that handles clicking Register and passing to the API
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await fetch('/api/register-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+      console.log('Server response:', result);
+    } catch (error) {
+      console.error('Error submitting form:', error);
+    }
+  };
+
+  /* Actual form now. Mitchell has added onSubmit and onChange into the fields. Additionally,
+  * I have also added a name for each field, as well as onChange. So that it populates the JSON block
+  * above
+  */
+
   return (
     <div className="min-h-screen pt-24 px-4 bg-gradient-to-b from-white to-blue-50">
       <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
@@ -7,15 +56,17 @@ function RegisterPage() {
           Create an Account
         </h2>
 
-        <form className="space-y-5">
+        <form className="space-y-5" onSubmit={handleSubmit}>
           {/* First Name */}
           <div>
             <label className="block mb-1 text-sm font-medium text-blue-800">
               First Name
             </label>
             <input
+              name="firstName"
               type="text"
               placeholder="John"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -26,8 +77,10 @@ function RegisterPage() {
               First Name
             </label>
             <input
+              name="lastName"
               type="text"
               placeholder="Doe"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -39,8 +92,10 @@ function RegisterPage() {
               Email Address
             </label>
             <input
+              name="emailAddress"
               type="email"
               placeholder="you@example.com"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -51,8 +106,10 @@ function RegisterPage() {
               Password
             </label>
             <input
+              name="password"
               type="password"
               placeholder="••••••••"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -63,6 +120,7 @@ function RegisterPage() {
               Confirm Password
             </label>
             <input
+              name="confirmPassword"
               type="password"
               placeholder="••••••••"
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -75,8 +133,10 @@ function RegisterPage() {
               Phone Number
             </label>
             <input
+              name="phoneNumber"
               type="text"
               placeholder="04########"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -87,8 +147,10 @@ function RegisterPage() {
               Street Number
             </label>
             <input
+              name="streetNo"
               type="text"
               placeholder="222"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -99,8 +161,10 @@ function RegisterPage() {
               Street Name
             </label>
             <input
+              name="streetName"
               type="text"
               placeholder="Pitt Street"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -111,8 +175,10 @@ function RegisterPage() {
               Suburb
             </label>
             <input
+              name="suburb"
               type="text"
               placeholder="Sydney"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -123,8 +189,10 @@ function RegisterPage() {
               Postcode
             </label>
             <input
-              type="2000"
-              placeholder="John Doe"
+              name="postcode"
+              type="number"
+              placeholder="2000"
+              onChange={handleChange}
               className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>                                                  
