@@ -3,7 +3,7 @@ import React from "react";
 
 const ProfilePage = () => {
   return (
-    <div className="min-h-screen pt-24 px-4 bg-gray-100 font-sans">
+    <div className="min-h-screen pt-24 px-4 bg-white">
       <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden">
         <div className="flex flex-col md:flex-row">
           {/* Sidebar Profile Image and Edit */}
