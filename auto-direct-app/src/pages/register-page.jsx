@@ -50,7 +50,7 @@ const RegisterPage = () => {
   */
 
   return (
-    <div className="min-h-screen pt-24 px-4 bg-gradient-to-b from-white to-blue-50">
+     <div className="min-h-screen pt-24 px-4 bg-white">
       <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
         <h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
           Create an Account
