@@ -14,6 +14,10 @@ import HomePage from "./pages/home-page";
 import ProfilePage from "./pages/profile-page";
 import PrivacyPolicyPage from "./pages/privacy-policy-page";
 import GlossaryPage from "./pages/glossary-page";
+
+import AddVehiclePage from "./pages/add-vehicle-page";
+import ApproveVehiclesPage from "./pages/approve-vehicles-page";
+
 import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
 
 
@@ -36,6 +40,8 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
+          <Route path="/add" element={<AddVehiclePage />} />
+          <Route path="/approve" element={<ApproveVehiclesPage />} />
           {/* Below route is just for testing db - delete before handover */}
           <Route path="/db-connection-test" element={<DbConnectionTestPage />} />
 

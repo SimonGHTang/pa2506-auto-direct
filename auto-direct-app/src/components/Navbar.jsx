@@ -60,6 +60,20 @@ const Navbar = () => {
                 Browse Cars
               </a>
               <a
+                href="/add"
+                className="hover:underline underline-offset-4 text-white"
+              >
+                Add Vehicle
+              </a>
+
+              <a
+                href="/approve"
+                className="hover:underline underline-offset-4 text-white"
+              >
+                Approve Cars
+              </a>
+
+              <a
                 href="/contact"
                 className="hover:underline underline-offset-4 text-white"
               >

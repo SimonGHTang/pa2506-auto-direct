@@ -76,7 +76,7 @@ function CarDetailPage() {
         </div>
 
         {/* Right: Modern Car Info */}
-        <div className="pt-4 space-y-4 text-left">
+        <div className="pt-4 space-y-4 text-left pt-20">
           <h2 className="text-4xl font-bold text-gray-900">{car.name}</h2>
 
           <p className="text-md text-gray-500 leading-relaxed">{car.description}</p>

@@ -19,7 +19,7 @@ function BrowsePage() {
   });
 
   return (
-    <div className="p-8 max-w-7xl mx-auto text-black">
+    <div className="p-8 pt-15 max-w-7xl mx-auto text-black">
       <h2 className="text-4xl font-bold text-gray-900 mb-8 text-center">
         Browse Our Vehicles
       </h2>
