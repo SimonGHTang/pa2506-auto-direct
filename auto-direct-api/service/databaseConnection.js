@@ -21,5 +21,5 @@ module.exports = function () {
   });
 
   //return connection object
-  return connection
+  return connection;
 }
