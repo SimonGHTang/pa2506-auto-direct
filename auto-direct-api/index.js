@@ -3,11 +3,12 @@ const db = require('./service/databaseConnection');
 const verifyToken = require('../middleware/authentication');
 const userRoutes = require('../routes/user-routes')
 const app = express();
-const port = 3000;
+const PORT = process.env.PORT || 3000;
 
 const cors = require("cors");
 app.use(cors());
 app.use(express.json()); // Needed to parse JSON bodies
+app.use('/user', userRoutes);
 
 
 // Is the below block just a test or is it the home page?
@@ -95,10 +96,6 @@ app.post('/api/register-user', (req, res) => {
   });
 
 // End of database connection test
-const PORT = process.env.PORT || 3000;
-
-app.use(express.json());
-app.use('/user', userRoutes);
 
 app.listen(port, () => {
   console.log(`App listening on port ${PORT}`)
