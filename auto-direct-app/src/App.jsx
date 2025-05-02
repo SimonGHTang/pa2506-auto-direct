@@ -11,6 +11,15 @@ import ContactPage from "./pages/contact-page";
 import LoginPage from "./pages/login-page";
 import RegisterPage from "./pages/register-page";
 import HomePage from "./pages/home-page";
+import ProfilePage from "./pages/profile-page";
+import PrivacyPolicyPage from "./pages/privacy-policy-page";
+import GlossaryPage from "./pages/glossary-page";
+
+import AddVehiclePage from "./pages/add-vehicle-page";
+import ApproveVehiclesPage from "./pages/approve-vehicles-page";
+
+import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
+
 
 // Main App component: Sets up routing and page layout structure
 function App() {
@@ -28,14 +37,17 @@ function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/glossary" element={<GlossaryPage />} />
+          <Route path="/add" element={<AddVehiclePage />} />
+          <Route path="/approve" element={<ApproveVehiclesPage />} />
+          {/* Below route is just for testing db - delete before handover */}
+          <Route path="/db-connection-test" element={<DbConnectionTestPage />} />
+
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
-          <Route
-            path="/profile"
-            element={
-              <Placeholder text="Account Details / Profile Placeholder" />
-            }
-          />
+
           <Route
             path="/bookings"
             element={
@@ -96,22 +108,29 @@ function App() {
           />
         </Routes>
 
-        {/* Site Footer */}
-        <footer className="bg-white border-t mt-10 py-6 px-4 flex flex-col items-center text-center">
-          <img src="/images/logo.png" alt="Logo" className="h-9 mb-2" />
-          <p className="text-gray-600 text-sm">
-            &copy; {new Date().getFullYear()} Autos Direct. All rights reserved.
-          </p>
+        {/* Footer */}
+        <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
+          &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. |
+          <a href="/contact" className="text-blue-700 hover:underline">
+            Contact
+          </a>{" "}
+          |
+          <a href="/privacy-policy" className="text-blue-700 hover:underline">
+            Privacy Policy
+          </a>{" "}
+          |
+          <a href="/glossary" className="text-blue-700 hover:underline">
+            Glossary
+          </a>
         </footer>
       </div>
     </Router>
   );
 }
 
-
 // Simple placeholder component for pages not yet implemented
 function Placeholder({ text }) {
-  return <div className="p-8 text-center text-gray-600">{text}</div>;
+  return <div className="p-8 text-center text-gray-600 font-sans">{text}</div>;
 }
 
 export default App;
