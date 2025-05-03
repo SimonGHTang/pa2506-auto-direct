@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 const RegisterPage = () => {
 
   // Set the JSON data fields
-
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -20,18 +19,16 @@ const RegisterPage = () => {
   });
 
   // handleChange will get the form data and plug it into JSON above
-
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   // handleSubmit that handles clicking Register and passing to the API
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      const response = await fetch('/api/register-user', {
+      const response = await fetch('http://localhost:3000/user/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
