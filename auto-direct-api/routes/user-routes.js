@@ -1,0 +1,86 @@
+// '/user' api route
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const express = require('express');
+const router = express.Router();
+const mysql = require('mysql2')
+const { connectionConfig, jwtKey } = require('../config/connectionsConfig');
+const pool = mysql.createPool(connectionConfig);
+
+/*
+ * Initial Register User Function
+ * This function serves as an initial test for creating user accounts, and essentially
+ * testing the write functionality to the database
+*/
+router.post('/register', (req, res) => {
+	console.log(req.body);
+	// ties the JSON object that we get in req.body
+	const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
+	const salt = bcrypt.genSaltSync(18);
+	const passwordHash = bcrypt.hashSync(password, salt);
+	
+	// Prep SQL query with added timestamp fro createdAt
+	let createdTime = new Date(Date.now()).toISOString().replace('T', ' ').slice(0, 19);
+	const query = `INSERT INTO users (firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`;
+	
+	// Execute the query
+	pool.query(query, [firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode],
+		(err, result) => {
+			console.log(JSON.stringify(result));
+			if (err) {
+				console.error('Unable to insert user: ', err);
+				res.status(500).send('Server error');
+			}
+			else {
+				res.status(201).send('User has been added');
+				console.log('User has successfully been added');
+			}
+		}
+	);
+});
+
+// User login
+router.post('/login', async (req, res) => {
+	try {
+		console.log(req.body);
+		const { emailAddress, password } = req.body;
+		const query = `SELECT * FROM users WHERE (users.emailAddress = ?)`;
+
+		pool.query(query, [emailAddress, password],
+			(err, rows) => {
+				console.log(rows);
+				if (!rows) {
+					return res.status(401).json({ error: 'Authentication failed: no user match' });
+				}
+
+				let user = rows[0];
+				const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
+				if (!passwordMatch) {
+					return res.status(401).json({ error: 'Authentication failed: incorrect password' });
+				}
+				const token = jwt.sign({ userId: user._id }, jwtKey, {
+					expiresIn: '1h',
+				});
+				res.status(200).json({ token });
+			}
+		);
+		
+		// if (!user) {
+		// 	return res.status(401).json({ error: 'Authentication failed' });
+		// }
+		// const passwordMatch = await bcrypt.compareSync(password, user.password);
+		// if (!passwordMatch) {
+		// 	return res.status(401).json({ error: 'Authentication failed' });
+		// }
+		// const token = jwt.sign({ userId: user._id }, 'your-secret-key', {
+		// 	expiresIn: '1h',
+		// });
+		// res.status(200).json({ token });
+	} catch (error) {
+		res.status(500).json({ error: 'Login failed' });
+	}
+});
+
+module.exports = router;

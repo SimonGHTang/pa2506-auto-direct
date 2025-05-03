@@ -1,73 +1,21 @@
 const express = require('express');
-const db = require('./service/databaseConnection');
+const verifyToken = require('./middleware/authentication');
+const userRoutes = require('./routes/user-routes');
 const app = express();
-const port = 3000;
 
 const cors = require("cors");
+const connectDB = require("./service/databaseConnection");
+const PORT = process.env.PORT || 3000;
+
+const mysql = require('mysql2')
+const { connectionConfig } = require('./config/connectionsConfig');
+const pool = mysql.createPool(connectionConfig);
+
 app.use(cors());
 app.use(express.json()); // Needed to parse JSON bodies
+app.use('/user', userRoutes);
 
-
-// Is the below block just a test or is it the home page?
-
-app.get('/', (req, res, next) => {
-  connection = db();
-
-  connection.query("SELECT * FROM number", function (err, result, fields) {
-    if (err) {
-      // If an error occurred, send a generic server failure
-      console.log(`not successful! ${err}`)
-      connection.destroy();
-    } else {
-      //If successful, inform as such
-      console.log(`Query was successful, ${result}`)
-
-      //send json file to end user if using an API
-      res.json(result)
-
-      //destroy the connection thread
-      connection.destroy();
-    }
-  });
-})
-
-/*
- * Initial Register User Function
- * This function serves as an initial test for creating user accounts, and essentially
- * testing the write functionality to the database
-*/
-
-app.post('/api/register-user', (req, res) => {
-  connection = db();
-
-  // ties the JSON object that we get in req.body
-
-  const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
-
-  // Prep SQL query with added timestamp fro createdAt
-
-  let createdTime = new Date(Date.now()).toISOString().replace('T', ' ').slice(0, 19);
-
-  const query = `INSERT INTO users (firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `;
-
-  // Execute the query
-
-  connection.query(query, [firstName, lastName, emailAddress, password, phoneNumber, createdTime, streetNo, streetName, suburb, postcode],
-    (err, result) => {
-      if (err) {
-        console.error('Unable to insert user: ', err);
-        res.status(500).send('Server error');
-      }
-      else {
-        res.status(200).send('User has been added');
-        console.log('User has successfully been added');
-      }
-      connection.destroy();
-    }
-  );
-});
+connectDB();
 
 /*
  * Below code block is a test for the database connection. It will be used to
@@ -76,10 +24,7 @@ app.post('/api/register-user', (req, res) => {
 */
 
   app.get('/api/db-connection-test', (req, res) => {
-
-    connection = db();
-
-    connection.query('SELECT * from users', (err, results) => {
+    pool.query('SELECT * from users', (err, results) => {
       if (err) {
         console.error('Query failed: ${err}');
         res.status(500).send('Server error');
@@ -88,12 +33,12 @@ app.post('/api/register-user', (req, res) => {
         res.json(results);
       }
 
-      connection.destroy();
+      pool.destroy();
     });
   });
 
 // End of database connection test
 
-app.listen(port, () => {
-  console.log(`App listening on port ${port}`)
+app.listen(PORT, () => {
+  console.log(`App listening on port ${PORT}`)
 })

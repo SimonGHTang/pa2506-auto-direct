@@ -18,11 +18,11 @@ CREATE SCHEMA IF NOT EXISTS `autos-direct` ;
 USE `autos-direct` ;
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`advice-requests`
+-- Table `autos-direct`.`advice_requests`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`advice-requests` ;
+DROP TABLE IF EXISTS `autos-direct`.`advice_requests` ;
 
-CREATE TABLE IF NOT EXISTS `autos-direct`.`advice-requests` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`advice_requests` (
   `requestID` INT NOT NULL AUTO_INCREMENT,
   `requester` INT NOT NULL,
   `employee` INT NULL,
@@ -52,11 +52,11 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`bank-details`
+-- Table `autos-direct`.`bank_details`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`bank-details` ;
+DROP TABLE IF EXISTS `autos-direct`.`bank_details` ;
 
-CREATE TABLE IF NOT EXISTS `autos-direct`.`bank-details` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`bank_details` (
   `detailsID` INT NOT NULL AUTO_INCREMENT,
   `manufacturer` INT NOT NULL,
   `BSB` VARCHAR(45) NOT NULL,
@@ -231,11 +231,11 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`saved-vehicle`
+-- Table `autos-direct`.`saved_vehicle`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`saved-vehicle` ;
+DROP TABLE IF EXISTS `autos-direct`.`saved_vehicle` ;
 
-CREATE TABLE IF NOT EXISTS `autos-direct`.`saved-vehicle` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`saved_vehicle` (
   `savedID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `vehicle` INT NOT NULL,
@@ -257,11 +257,11 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`test-drive-bookings`
+-- Table `autos-direct`.`test_drive_bookingsbookings`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`test-drive-bookings` ;
+DROP TABLE IF EXISTS `autos-direct`.`test_drive_bookings` ;
 
-CREATE TABLE IF NOT EXISTS `autos-direct`.`test-drive-bookings` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
   `bookingID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `vehicle` INT NOT NULL,
@@ -292,11 +292,11 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`user-roles`
+-- Table `autos-direct`.`user_roles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`user-roles` ;
+DROP TABLE IF EXISTS `autos-direct`.`user_roles` ;
 
-CREATE TABLE IF NOT EXISTS `autos-direct`.`user-roles` (
+CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
   `userRoleID` INT NOT NULL AUTO_INCREMENT,
   `user` INT NOT NULL,
   `role` INT NOT NULL,
