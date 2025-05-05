@@ -108,7 +108,7 @@ function CarDetailPage() {
               Book a Test Drive
             </button>
             <button className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition">
-              View Offers
+              Purcase
             </button>
           </div>
         </div>

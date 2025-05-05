@@ -1,24 +1,26 @@
 import React, { useEffect, useState } from "react";
 
 function ApproveVehiclesPage() {
+  //state to truck pending and approved car lists
   const [pendingList, setPendingList] = useState([]);
+  //states for editing car 
   const [approvedList, setApprovedList] = useState([]);
   const [editingCarId, setEditingCarId] = useState(null);
   const [editData, setEditData] = useState({});
   const [newImage, setNewImage] = useState("");
-
+  // load pendning and approved cars from local storage, this is used for now while the backend is beining developed 
   useEffect(() => {
     const pending = JSON.parse(localStorage.getItem("pendingCars")) || [];
     const approved = JSON.parse(localStorage.getItem("cars")) || [];
     setPendingList(pending);
     setApprovedList(approved);
   }, []);
-
+  // save both lists to localstorage
   const updateLocalStorage = (pending, approved) => {
     localStorage.setItem("pendingCars", JSON.stringify(pending));
     localStorage.setItem("cars", JSON.stringify(approved));
   };
-
+  // approve a ca, moving it from pending to approved 
   const handleApprove = (car) => {
     const updatedPending = pendingList.filter(c => c.id !== car.id);
     const updatedApproved = [...approvedList, car];
@@ -27,25 +29,25 @@ function ApproveVehiclesPage() {
     updateLocalStorage(updatedPending, updatedApproved);
     alert(`Approved: ${car.modelName || car.name}`);
   };
-
+  // Reject a car: remove it from pending
   const handleReject = (car) => {
     const updatedPending = pendingList.filter(c => c.id !== car.id);
     setPendingList(updatedPending);
     updateLocalStorage(updatedPending, approvedList);
     alert(`Rejected: ${car.modelName || car.name}`);
   };
-
+  // Start editing a specific car
   const handleEdit = (car) => {
     setEditingCarId(car.id);
     setEditData({ ...car });
     setNewImage("");
   };
-
+  // Update form input values for editing
   const handleEditChange = (e) => {
     const { name, value } = e.target;
     setEditData(prev => ({ ...prev, [name]: value }));
   };
-
+  // Add a new image filename to the car being edited
   const handleAddImage = () => {
     if (newImage.trim()) {
       setEditData(prev => ({
@@ -55,14 +57,14 @@ function ApproveVehiclesPage() {
       setNewImage("");
     }
   };
-
+  // Remove an image from the car being edited
   const handleDeleteImage = (imgToDelete) => {
     setEditData(prev => ({
       ...prev,
       images: prev.images.filter(img => img !== imgToDelete)
     }));
   };
-
+  // Save the edited car back into the pending list
   const handleSaveEdit = () => {
     const updatedPending = pendingList.map(car =>
       car.id === editingCarId ? { ...editData, id: editingCarId } : car

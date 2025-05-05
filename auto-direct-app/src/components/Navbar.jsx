@@ -28,12 +28,12 @@ const Navbar = () => {
   return (
     // Sticky header with gradient background
     <header
-      className={`fixed top-0 left-0 w-full z-50 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 text-white shadow-md transition-transform duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 text-white shadow-sm transition-transform duration-300 ${
        show ? "translate-y-0" : "-translate-y-full" }`}
     >
 
       <div className="w-full px-4">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-12">
           {/* Left section: logo and nav links */}
           <div className="flex items-center gap-10">
             {/* Logo and branding */}
