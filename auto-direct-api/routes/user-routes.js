@@ -83,4 +83,61 @@ router.post('/login', async (req, res) => {
 	}
 });
 
+/*
+ * Assign Customer Role Function
+ * This function assigns the Customer role to a user
+*/
+
+/*
+ * Assign Employee Role Function
+ * This function assigns the Employee role to a user
+*/
+
+/*
+ * Assign Manufacturer Role Function
+ * This function assigns the Manufacturer role to a user
+ * Users with the Manufacturer role can add/edit/remove vehicles that fall under
+ * the ID of their manufacturer
+*/
+
+/*
+ * Assign Administrator Role Function
+ * This function assigns the Administrator role to a user
+*/
+
+/*
+ * Remove Role Function
+ * This function removes a role from a user
+ * Can probably make it dynamic so the function can handle the removal of all
+ * role types. (We could maybe implement this for role assignment too)
+*/
+
+/*
+ * Add a Vehicle Function
+ * This function adds a Vehicle to Auto's Direct
+ * It will then require approval from an Auto's Direct Employee
+*/
+
+/*
+ * Approve Vehicle Function
+ * This function approves a pending vehicle
+ * It will be used by user accounts with the Employee or Administrator role
+ *
+*/
+
+/*
+ * Edit Vehicle Function
+ * This function is for editing a vehicle
+ * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
+ *
+*/
+
+/*
+ * Remove Vehicle Function
+ * This function is for removing a vehicle
+ * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
+ *
+*/
+
+
 module.exports = router;
