@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig');
+const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 
 /*
@@ -16,7 +16,7 @@ router.post('/register', (req, res) => {
 	console.log(req.body);
 	// ties the JSON object that we get in req.body
 	const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
-	const salt = bcrypt.genSaltSync(18);
+	const salt = bcrypt.genSaltSync(12);
 	const passwordHash = bcrypt.hashSync(password, salt);
 	
 	// Prep SQL query with added timestamp fro createdAt
@@ -111,33 +111,5 @@ router.post('/login', async (req, res) => {
  * Can probably make it dynamic so the function can handle the removal of all
  * role types. (We could maybe implement this for role assignment too)
 */
-
-/*
- * Add a Vehicle Function
- * This function adds a Vehicle to Auto's Direct
- * It will then require approval from an Auto's Direct Employee
-*/
-
-/*
- * Approve Vehicle Function
- * This function approves a pending vehicle
- * It will be used by user accounts with the Employee or Administrator role
- *
-*/
-
-/*
- * Edit Vehicle Function
- * This function is for editing a vehicle
- * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
- *
-*/
-
-/*
- * Remove Vehicle Function
- * This function is for removing a vehicle
- * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
- *
-*/
-
 
 module.exports = router;

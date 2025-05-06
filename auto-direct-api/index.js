@@ -1,6 +1,7 @@
 const express = require('express');
 const verifyToken = require('./middleware/authentication');
 const userRoutes = require('./routes/user-routes');
+const vehicleRoutes = require('./routes/vehicle-routes');
 const app = express();
 
 const cors = require("cors");
@@ -14,6 +15,7 @@ const pool = mysql.createPool(connectionConfig);
 app.use(cors());
 app.use(express.json()); // Needed to parse JSON bodies
 app.use('/user', userRoutes);
+app.use('/vehicle', vehicleRoutes);
 
 connectDB();
 
