@@ -96,7 +96,6 @@ function CarDetailPage() {
 
           <div className="mt-8 space-y-4">
             {[
-              { label: "Colour", value: car.colour },
               { label: "Transmission", value: car.transmission },
               { label: "Drive Type", value: car.driveType },
               { label: "Body Type", value: car.bodyType },
