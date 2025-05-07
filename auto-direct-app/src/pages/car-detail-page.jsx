@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
+import { Link } from "react-router-dom";
 
 function CarDetailPage() {
   const { id } = useParams();
@@ -22,9 +23,14 @@ function CarDetailPage() {
     );
   };
 
+  // Get 3 random cars excluding the current one
+  const similarCars = cars
+    .filter((c) => c.id !== car.id)
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 3);
+
   return (
     <div className="p-8 max-w-6xl mx-auto pt-10 space-y-16">
-
       {/* Top Section: Image + Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
         {/* Left: Image Carousel */}
@@ -49,7 +55,11 @@ function CarDetailPage() {
                 stroke="black"
                 className="w-3 h-3"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </div>
           </button>
@@ -68,7 +78,11 @@ function CarDetailPage() {
                 stroke="black"
                 className="w-3 h-3"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </div>
           </button>
@@ -81,26 +95,22 @@ function CarDetailPage() {
           <p className="text-3xl text-blue-700 font-bold mt-4">${car.price}</p>
 
           <div className="mt-8 space-y-4">
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-gray-500">Grade</span>
-              <span className="font-medium text-gray-800">{car.grade || "N/A"}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-gray-500">Colour</span>
-              <span className="font-medium text-gray-800">{car.colour || "N/A"}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-gray-500">Trim</span>
-              <span className="font-medium text-gray-800">{car.trim || "N/A"}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-gray-500">Drivetrain</span>
-              <span className="font-medium text-gray-800">{car.drivetrain || "N/A"}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500">Engine Type</span>
-              <span className="font-medium text-gray-800">{car.engineType || "N/A"}</span>
-            </div>
+            {[
+              { label: "Colour", value: car.colour },
+              { label: "Transmission", value: car.transmission },
+              { label: "Drive Type", value: car.driveType },
+              { label: "Body Type", value: car.bodyType },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className={`flex justify-between ${
+                  idx < 4 ? "border-b pb-2" : ""
+                }`}
+              >
+                <span className="text-gray-500">{item.label}</span>
+                <span className="font-medium text-gray-800">{item.value || "N/A"}</span>
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 flex gap-4">
@@ -108,54 +118,72 @@ function CarDetailPage() {
               Book a Test Drive
             </button>
             <button className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition">
-              Purcase
+              Purchase
             </button>
           </div>
         </div>
       </div>
 
-      {/* Overview Section - Left Aligned */}
-      <div className="bg-white p-8 rounded-xl shadow-sm md:mr-auto md:w-[48%]">
+      {/* Overview Section */}
+      <div className="p-8 md:mr-auto md:w-[48%] border-l border-gray-300 bg-white shadow-sm">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">Vehicle Overview</h3>
         <div className="grid grid-cols-1 gap-6 text-gray-700">
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Make</span>
-            <span>{car.make || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Model Name</span>
-            <span>{car.modelName || car.name || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Body Type</span>
-            <span>{car.bodyType || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Fuel</span>
-            <span>{car.fuel || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Drive Type</span>
-            <span>{car.driveType || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Cylinders</span>
-            <span>{car.cylinders || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Doors</span>
-            <span>{car.doors || "N/A"}</span>
-          </div>
-          <div className="flex justify-between border-b pb-2">
-            <span className="font-medium">Transmission</span>
-            <span>{car.transmission || "N/A"}</span>
-          </div>
+          {[
+            { label: "Make", value: car.make },
+            { label: "Model Name", value: car.modelName || car.name },
+            { label: "Body Type", value: car.bodyType },
+            { label: "Fuel", value: car.fuel },
+            { label: "Drive Type", value: car.driveType },
+            { label: "Cylinders", value: car.cylinders },
+            { label: "Doors", value: car.doors },
+            { label: "Transmission", value: car.transmission },
+          ].map((item, idx) => (
+            <div
+              key={idx}
+              className={`flex justify-between border-b pb-2 ${
+                idx === 7 ? "border-none pb-0" : ""
+              }`}
+            >
+              <span className="font-medium">{item.label}</span>
+              <span>{item.value || "N/A"}</span>
+            </div>
+          ))}
           <div className="mt-4">
             <p className="text-gray-600">
-              <span className="font-medium text-gray-800">Full Description:</span><br />
+              <span className="font-medium text-gray-800">Full Description:</span>
+              <br />
               {car.description || "No additional details provided."}
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Similar Vehicles Section */}
+      <div className="mt-16">
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">Similar Vehicles</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {similarCars.map((similarCar) => (
+            <Link
+              key={similarCar.id}
+              to={`/car/${similarCar.id}`}
+              className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition flex flex-col"
+            >
+              <div className="relative w-full h-48 overflow-hidden">
+                <img
+                  src={getImageUrl(`../images/${similarCar.image[0]}`)}
+                  alt={similarCar.name}
+                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-110"
+                />
+              </div>
+              <div className="p-4 flex flex-col flex-grow">
+                <h4 className="text-lg font-semibold text-gray-900">
+                  {similarCar.modelName} {similarCar.make}
+                </h4>
+                <p className="text-sm text-gray-500 mb-2">{similarCar.bodyType}</p>
+                <p className="text-blue-700 font-bold mt-auto">${similarCar.price}</p>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </div>
