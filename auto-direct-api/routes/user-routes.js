@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig');
+const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 
 /*
@@ -16,7 +16,7 @@ router.post('/register', (req, res) => {
 	console.log(req.body);
 	// ties the JSON object that we get in req.body
 	const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
-	const salt = bcrypt.genSaltSync(18);
+	const salt = bcrypt.genSaltSync(12);
 	const passwordHash = bcrypt.hashSync(password, salt);
 	
 	// Prep SQL query with added timestamp fro createdAt
@@ -82,5 +82,34 @@ router.post('/login', async (req, res) => {
 		res.status(500).json({ error: 'Login failed' });
 	}
 });
+
+/*
+ * Assign Customer Role Function
+ * This function assigns the Customer role to a user
+*/
+
+/*
+ * Assign Employee Role Function
+ * This function assigns the Employee role to a user
+*/
+
+/*
+ * Assign Manufacturer Role Function
+ * This function assigns the Manufacturer role to a user
+ * Users with the Manufacturer role can add/edit/remove vehicles that fall under
+ * the ID of their manufacturer
+*/
+
+/*
+ * Assign Administrator Role Function
+ * This function assigns the Administrator role to a user
+*/
+
+/*
+ * Remove Role Function
+ * This function removes a role from a user
+ * Can probably make it dynamic so the function can handle the removal of all
+ * role types. (We could maybe implement this for role assignment too)
+*/
 
 module.exports = router;
