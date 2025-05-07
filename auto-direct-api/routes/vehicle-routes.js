@@ -22,13 +22,14 @@ router.post('/add-vehicle', (req, res) => {
     // Prepare the passed JSON object into req.body for handling
     // Note: Make (which is the manufacturer) is hard coded for now
     const {make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description} = req.body;
+    let approvalStatus = 'Pending Approval';
     
-    const vehicleQuery = `INSERT INTO vehicles (make, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const vehicleQuery = `INSERT INTO vehicles (make, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     
     // Execute the query
-    pool.query(vehicleQuery, [make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description],
+    pool.query(vehicleQuery, [make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus],
         (err, result) => {
             console.log(JSON.stringify(result));
             if (err) {
