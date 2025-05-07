@@ -6,6 +6,20 @@ const router = express.Router();
 const mysql = require('mysql2')
 const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
+const multer = require('multer');
+const path = require('path');
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, path.join(__dirname, '..', 'vehicle-images'));
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
+        cb(null, file.fieldname + '-' + uniqueSuffix)
+    }
+})
+
+const upload = multer({ storage: storage})
 
 /*
  * Add a Vehicle Function
@@ -16,8 +30,9 @@ const pool = mysql.createPool(connectionConfig);
  * to be implemented. Just getting the functionality in for now.
 */
 
-router.post('/add-vehicle', (req, res) => {
+router.post('/add-vehicle', upload.array('images', 10), (req, res) => {
     console.log(req.body);
+    console.log(req.files);
 
     // Prepare the passed JSON object into req.body for handling
     // Note: Make (which is the manufacturer) is hard coded for now

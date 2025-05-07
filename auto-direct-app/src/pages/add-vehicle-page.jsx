@@ -16,68 +16,43 @@ const AddVehiclePage = () => {
     images: [],
   });
 
-  /*
-  const handleChange = (e) => {
-    const { name, value, files } = e.target;
-    if (name === "images") {
-      const imageNames = Array.from(files).map((file) => file.name);
-      setFormData((prev) => ({ ...prev, images: imageNames }));
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
-  };
-  */
-
-  /*
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const newCar = {
-      id: Date.now(),
-      ...formData,
-    };
-
-    const stored = JSON.parse(localStorage.getItem("pendingCars")) || [];
-    stored.push(newCar);
-    localStorage.setItem("pendingCars", JSON.stringify(stored));
-
-    alert("Car added to pending list.");
-
-
-
-    setFormData({
-      name: "",
-      make: "",
-      bodyType: "",
-      fuelType: "",
-      driveType: "",
-      cylinders: "",
-      doors: "",
-      transmission: "",
-      colour: "",
-      price: "",
-      description: "",
-      images: [],
-    });
-
-    // reset file input (manually since it's hidden)
-    document.getElementById("image-upload").value = "";
-  };
-  */
-
   // handleChange will get the form data and plug it into JSON above
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+  
+  // same as handleChange but for files
+  const handleFileChange = (e) => {
+    setFormData({ ...formData, images: e.target.files });
   };
 
   // handleSubmit that handles clicking Register and passing to the API
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // multer requires multipart/form-data so that we can send both text and files to our API
+
+    const submittedData = new FormData();
+    
+    // Add the singular inputs 
+
+    for (const key in formData) {
+      if (key !== "images") {
+        submittedData.append(key, formData[key]);
+      }
+    }
+
+    // Add the file inputs - which may included multiple
+
+    for (const file of formData.images) {
+      submittedData.append("images", file);
+    }
+    
     try {
       const response = await fetch('http://localhost:3000/vehicle/add-vehicle', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        //headers: { 'Content-Type': 'application/json' },
+        body: submittedData,
       });
 
       const result = await response.json();
@@ -91,7 +66,7 @@ const AddVehiclePage = () => {
   return (
     <div className="max-w-xl mx-auto p-6 pt-15">
       <h2 className="text-3xl font-bold mb-6">Add New Vehicle</h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" enctype="multipart/form-data">
         <input
         /*
         * This input will eventually need to detect the Manufacturer and then present
@@ -249,7 +224,7 @@ const AddVehiclePage = () => {
             type="file"
             name="images"
             multiple
-            onChange={handleChange}
+            onChange={handleFileChange}
             className="hidden"
           />
         </div>
