@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import getImageUrl from "./getImageUrl";
 
-
 // React functional component for the top navigation bar
 const Navbar = () => {
-  // state to control visibility and track last vertical scoll  
+  // state to control visibility and track last vertical scoll
   const [show, setShow] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
 
-  //function to toggle navBar visiabilty 
+  //function to toggle navBar visiabilty
   const controlNavbar = () => {
     if (window.scrollY > lastScrollY) {
       setShow(false); // scrolling down
@@ -24,22 +23,22 @@ const Navbar = () => {
       window.removeEventListener("scroll", controlNavbar);
     };
   }, [lastScrollY]);
-  
+
   return (
     // Sticky header with gradient background
     <header
-      className={`fixed top-0 left-0 w-full z-50 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-500 text-white shadow-sm transition-transform duration-300 ${
-       show ? "translate-y-0" : "-translate-y-full" }`}
+      className={`fixed top-0 left-0 w-full z-50 bg-white text-black shadow-md transition-transform duration-300 ${
+        show ? "translate-y-0" : "-translate-y-full"
+      }`}
     >
-
       <div className="w-full px-4">
-        <div className="flex items-center justify-between h-12">
+        <div className="flex items-center justify-between h-16">
           {/* Left section: logo and nav links */}
           <div className="flex items-center gap-10">
             {/* Logo and branding */}
             <div className="flex items-center space-x-3">
               <img
-                src={getImageUrl("../images/whitelogo.png")}
+                src={getImageUrl("../images/logo.png")}
                 alt="Autos Direct"
                 className="h-8 w-auto"
               />
@@ -49,39 +48,39 @@ const Navbar = () => {
             <nav className="hidden md:flex space-x-6">
               <a
                 href="/"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 Home
               </a>
               <a
                 href="/browse"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 Browse Cars
               </a>
               <a
                 href="/add"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 Add Vehicle
               </a>
 
               <a
                 href="/approve"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 Approve Cars
               </a>
 
               <a
                 href="/contact"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 Contact Us
               </a>
               <a
                 href="/profile"
-                className="hover:underline underline-offset-4 text-white"
+                className="hover:underline underline-offset-4 text-black"
               >
                 My Profile
               </a>
