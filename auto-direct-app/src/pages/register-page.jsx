@@ -1,7 +1,7 @@
 // Register component: Renders the registration form for new users
 
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // added navigate
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom"; // added navigate
 
 //function RegisterPage() {
 const RegisterPage = () => {
@@ -9,15 +9,15 @@ const RegisterPage = () => {
 
 	// Set the JSON data fields
 	const [formData, setFormData] = useState({
-		firstName: '',
-		lastName: '',
-		emailAddress: '',
-		password: '',
-		phoneNumber: '',
-		streetNo: '',
-		streetName: '',
-		suburb: '',
-		postcode: '',
+		firstName: "",
+		lastName: "",
+		emailAddress: "",
+		password: "",
+		phoneNumber: "",
+		streetNo: "",
+		streetName: "",
+		suburb: "",
+		postcode: "",
 	});
 
 	// handleChange will get the form data and plug it into JSON above
@@ -30,25 +30,25 @@ const RegisterPage = () => {
 		e.preventDefault();
 
 		try {
-      // 1️⃣ REGISTER user
-			const response = await fetch('http://localhost:3000/user/register', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+      //  REGISTER user
+			const response = await fetch("http://localhost:3000/user/register", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(formData),
 			});
 
       if (!response.ok) {
-        console.error('Registration failed');
-        alert('Registration failed. Please check your details.');
+        console.error("Registration failed");
+        alert("Registration failed. Please check your details.");
         return;
       }
 
-      console.log('Registration successful');
+      console.log("Registration successful");
 
-      // 2️⃣ LOGIN user right after registration
-      const loginResponse = await fetch('http://localhost:3000/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      // LOGIN user right after registration
+      const loginResponse = await fetch("http://localhost:3000/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           emailAddress: formData.emailAddress,
           password: formData.password,
@@ -56,27 +56,27 @@ const RegisterPage = () => {
       });
 
       const loginResult = await loginResponse.json();
-      console.log('Login response:', loginResult);
+      console.log("Login response:", loginResult);
 
       if (loginResponse.ok) {
         // Save the token to localStorage
-        localStorage.setItem('token', loginResult.token);
+        localStorage.setItem("token", loginResult.token);
         // Redirect to the home page
-        navigate('/');
+        navigate("/");
       } else {
-        console.error('Login failed after registration');
-        alert('Login failed after registration.');
+        console.error("Login failed after registration");
+        alert("Login failed after registration.");
       }
     } catch (error) {
-      console.error('Error submitting form:', error);
-      alert('An error occurred during registration.');
+      console.error("Error submitting form:", error);
+      alert("An error occurred during registration.");
     }
   };
 
-	/* Actual form now. Mitchell has added onSubmit and onChange into the fields. Additionally,
-  * I have also added a name for each field, as well as onChange. So that it populates the JSON block
-  * above
-  */
+  /* Actual form now. Mitchell has added onSubmit and onChange into the fields. Additionally,
+   * I have also added a name for each field, as well as onChange. So that it populates the JSON block
+   * above
+   */
 
   return (
     <div className="min-h-screen pt-24 px-4 bg-white">
@@ -103,7 +103,7 @@ const RegisterPage = () => {
 					{/* Last Name */}
 					<div>
 						<label className="block mb-1 text-sm font-medium text-blue-800">
-              First Name
+              Last Name
 						</label>
 						<input
 							name="lastName"

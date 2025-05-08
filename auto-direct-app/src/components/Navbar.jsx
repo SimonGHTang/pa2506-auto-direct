@@ -52,7 +52,7 @@ const Navbar = () => {
     <>
       {/* Navbar */}
       <header
-        className={`fixed top-0 left-0 w-full z-50 bg-white text-black shadow-sm transition-transform duration-300 ${
+        className={`fixed top-0 left-0 w-full z-50 bg-white text-black font-semibold shadow-sm transition-transform duration-300 ${
           show ? "translate-y-0" : "-translate-y-full"
         }`}
       >
@@ -125,7 +125,7 @@ const Navbar = () => {
 
       {/* User Slider (desktop only) */}
       <div
-        className={`fixed top-0 right-0 h-full w-64 bg-white shadow-lg z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full w-64 bg-white shadow-sm font-medium z-50 transform transition-transform duration-300 ${
           showSlider ? "translate-x-0" : "translate-x-full"
         }`}
       >

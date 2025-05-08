@@ -1,14 +1,14 @@
 // Login component: Renders the login form for user authentication
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import Cookies from 'js-cookie';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 
 function Login() {
 	const [formData, setFormData] = useState({
-		emailAddress: '',
-		password: ''
+		emailAddress: "",
+		password: "",
 	});
-	const [errorMessage, setErrorMessage] = useState(''); // To display errors
+	const [errorMessage, setErrorMessage] = useState(""); // To display errors
 	const navigate = useNavigate(); // Initialize navigate
 
   // handleChange updates formData state
@@ -19,31 +19,31 @@ function Login() {
   // handleSubmit sends form data to API
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMessage(''); // Clear any previous error
+    setErrorMessage(""); // Clear any previous error
 
     try {
-      const response = await fetch('http://localhost:3000/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("http://localhost:3000/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
       const result = await response.json();
-      console.log('Server response:', result);
+      console.log("Server response:", result);
 
       if (response.ok && result.token) {
         // Save the token (or whatever your backend returns)
 		Cookies.set('auto-direct-token', result.token, { expires: 7, secure: true });
 
         // Redirect to home page
-        navigate('/');
+        navigate("/");
       } else {
         // If login failed, show an error
-        setErrorMessage(result.message || 'Login failed. Please try again.');
+        setErrorMessage(result.message || "Login failed. Please try again.");
       }
     } catch (error) {
-      console.error('Error submitting form:', error);
-      setErrorMessage('An error occurred. Please try again.');
+      console.error("Error submitting form:", error);
+      setErrorMessage("An error occurred. Please try again.");
     }
   };
 
@@ -66,7 +66,7 @@ function Login() {
 							placeholder="you@example.com"
 							onChange={handleChange}
 							required
-							className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 						/>
 					</div>
 
@@ -81,19 +81,21 @@ function Login() {
 							placeholder="••••••••"
 							onChange={handleChange}
               required
-							className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 						/>
 					</div>
 
           {/* Error message */}
           {errorMessage && (
-            <div className="text-red-600 text-sm text-center">{errorMessage}</div>
+            <div className="text-red-600 text-sm text-center">
+              {errorMessage}
+            </div>
           )}
 
 					{/* Submit Button */}
 					<button
 						type="submit"
-						className="w-full bg-blue-700 text-white py-3 rounded font-semibold hover:bg-blue-800 transition"
+						className="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition"
 					>
             Login
 					</button>

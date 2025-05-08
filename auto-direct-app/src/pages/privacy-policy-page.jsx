@@ -1,10 +1,11 @@
 // PrivacyPolicyPage.jsx – Privacy policy content for Autos Direct
 import React from "react";
 
-const PrivacyPolicyPage = () => (
-	<div className="min-h-screen pt-24 px-6 bg-gray-100 font-sans">
-		<div className="max-w-4xl mx-auto bg-white shadow-md rounded-lg p-8">
-			<h1 className="text-3xl font-bold text-blue-800 mb-6">
+const PrivacyPolicyPage = () => {
+  return (
+    <div className="min-h-screen pt-24 px-4 bg-white">
+      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h1 className="text-3xl font-bold text-blue-800 mb-6">
           Privacy Policy
 			</h1>
 
@@ -15,7 +16,7 @@ const PrivacyPolicyPage = () => (
           services.
 			</p>
 
-			<h2 className="text-xl font-semibold text-blue-700 mt-6 mb-2">
+        <h2 className="text-xl font-semibold text-blue-800 mt-6 mb-2">
           1. Information We Collect
 			</h2>
 			<p className="text-gray-700 mb-4">
@@ -24,7 +25,7 @@ const PrivacyPolicyPage = () => (
           information when you interact with our website or register an account.
 			</p>
 
-			<h2 className="text-xl font-semibold text-blue-700 mt-6 mb-2">
+        <h2 className="text-xl font-semibold text-blue-800 mt-6 mb-2">
           2. How We Use Your Information
 			</h2>
 			<p className="text-gray-700 mb-4">
@@ -34,7 +35,7 @@ const PrivacyPolicyPage = () => (
           purposes.
 			</p>
 
-			<h2 className="text-xl font-semibold text-blue-700 mt-6 mb-2">
+        <h2 className="text-xl font-semibold text-blue-800 mt-6 mb-2">
           3. Data Sharing
 			</h2>
 			<p className="text-gray-700 mb-4">
@@ -44,7 +45,7 @@ const PrivacyPolicyPage = () => (
           agreements.
 			</p>
 
-			<h2 className="text-xl font-semibold text-blue-700 mt-6 mb-2">
+        <h2 className="text-xl font-semibold text-blue-800 mt-6 mb-2">
           4. Security
 			</h2>
 			<p className="text-gray-700 mb-4">
@@ -53,7 +54,7 @@ const PrivacyPolicyPage = () => (
           alteration, or destruction.
 			</p>
 
-			<h2 className="text-xl font-semibold text-blue-700 mt-6 mb-2">
+        <h2 className="text-xl font-semibold text-blue-800 mt-6 mb-2">
           5. Your Rights
 			</h2>
 			<p className="text-gray-700 mb-4">

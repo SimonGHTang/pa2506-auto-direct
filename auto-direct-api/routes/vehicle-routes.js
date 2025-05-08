@@ -17,7 +17,7 @@ const storage = multer.diskStorage({
     },
     filename: function (req, file, cb) {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
-        cb(null, file.fieldname + '-' + uniqueSuffix)
+        cb(null, file.fieldname + '-' + uniqueSuffix + '.jpg')
     }
 })
 
@@ -107,6 +107,28 @@ router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVeh
  * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
  *
 */
+
+/*
+* Return all Vehicles Function
+* This function returns all vehicles for the Browse page
+* I imagine this will need to be amended significantly when we implement filtering
+*/
+
+router.get('/browse-all-vehicles', (req, res) => {
+
+    const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage FROM vehicles v
+    LEFT JOIN (SELECT vehicle, path FROM vehicle_images WHERE imageOrder = 1
+    ) vi ON v.vehicleID = vi.vehicle`;
+
+    pool.query(allVehiclesQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving vehicles: ', err);
+            return res.status(500).send('Server unable to retrieve vehicles');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
 
 
 module.exports = router;
