@@ -1,10 +1,8 @@
-// glossarypage.jsx – Glossary of terms for Autos Direct
 import React, { useState } from "react";
 
 const GlossaryPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Glossary data
   const glossaryItems = [
     {
       term: "BSB (Bank State Branch)",
@@ -58,21 +56,20 @@ const GlossaryPage = () => {
     },
   ];
 
-  // Function to filter glossary items based on search term
   const filteredItems = glossaryItems.filter((item) =>
     item.term.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="min-h-screen pt-24 px-6 bg-black-100 font-sans">
-      <div className="max-w-4xl mx-auto bg-white shadow-md rounded-lg p-8">
+    <div className="min-h-screen pt-24 px-6 bg-white font-sans">
+      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
         <h1 className="text-3xl font-bold text-blue-800 mb-6">Glossary</h1>
 
         {/* Search input */}
         <input
           type="text"
           placeholder="Search glossary terms..."
-          className="mb-8 w-full p-3 border border-gray-300 rounded text-black focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="mb-8 w-full p-3 border border-gray-300 rounded-lg text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -80,7 +77,7 @@ const GlossaryPage = () => {
         <div className="space-y-6">
           {filteredItems.map((item, index) => (
             <div key={index}>
-              <h2 className="text-xl font-semibold text-blue-700">
+              <h2 className="text-xl font-semibold text-blue-800">
                 {item.term}
               </h2>
               <p className="text-gray-700">{item.description}</p>
