@@ -139,40 +139,19 @@ function CarDetailPage() {
           </p>
           <p className="text-3xl text-blue-700 font-bold mt-4">${car.price}</p>
 
-          {/* Car Info with Icons */}
           <div className="mt-8 space-y-4">
             {[
-              {
-                label: "Transmission",
-                value: car.transmission,
-                icon: getImageUrl("../images/transmissionIcon.png"), // replace with your icon
-              },
-              {
-                label: "Drive Type",
-                value: car.driveType,
-                icon: getImageUrl("../images/drive Train.png"), // replace with your icon
-              },
-              {
-                label: "Body Type",
-                value: car.bodyType,
-                icon: getImageUrl("../images/icons/body-type.png"), // replace with your icon
-              },
+              { label: "Transmission", value: car.transmission },
+              { label: "Drive Type", value: car.driveType },
+              { label: "Body Type", value: car.bodyType },
             ].map((item, idx) => (
               <div
                 key={idx}
-                className={`flex justify-between items-center gap-4 ${
+                className={`flex justify-between ${
                   idx < 4 ? "border-b pb-2" : ""
                 }`}
               >
-                {/* Icon + Label */}
-                <div className="flex items-center gap-2">
-                  <img
-                    src={item.icon}
-                    alt={`${item.label} icon`}
-                    className="w-5 h-5 object-contain"
-                  />
-                  <span className="text-gray-500">{item.label}</span>
-                </div>
+                <span className="text-gray-500">{item.label}</span>
                 <span className="font-medium text-gray-800">
                   {item.value || "N/A"}
                 </span>
