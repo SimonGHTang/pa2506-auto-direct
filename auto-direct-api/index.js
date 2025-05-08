@@ -5,6 +5,7 @@ const vehicleRoutes = require('./routes/vehicle-routes');
 const app = express();
 
 const cors = require("cors");
+const multer = require('multer');
 const connectDB = require("./service/databaseConnection");
 const PORT = process.env.PORT || 3000;
 
