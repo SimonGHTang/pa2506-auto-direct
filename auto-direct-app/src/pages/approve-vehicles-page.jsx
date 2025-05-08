@@ -2,14 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function ApproveVehiclesPage() {
-
   const navigate = useNavigate();
 
   const [pendingList, setPendingList] = useState([]);
   const [approvedList, setApprovedList] = useState([]);
   const [editingCarId, setEditingCarId] = useState(null);
   const [editData, setEditData] = useState({});
-  const [newImage, setNewImage] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
 
   useEffect(() => {
@@ -43,29 +41,11 @@ function ApproveVehiclesPage() {
   const handleEdit = (car) => {
     setEditingCarId(car.id);
     setEditData({ ...car });
-    setNewImage("");
   };
 
   const handleEditChange = (e) => {
     const { name, value } = e.target;
     setEditData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleAddImage = () => {
-    if (newImage.trim()) {
-      setEditData((prev) => ({
-        ...prev,
-        images: [...(prev.images || []), newImage.trim()],
-      }));
-      setNewImage("");
-    }
-  };
-
-  const handleDeleteImage = (imgToDelete) => {
-    setEditData((prev) => ({
-      ...prev,
-      images: prev.images.filter((img) => img !== imgToDelete),
-    }));
   };
 
   const handleSaveEdit = () => {
@@ -129,8 +109,11 @@ function ApproveVehiclesPage() {
                 <th className="py-3 px-4 font-medium">Price</th>
                 <th className="py-3 px-4 font-medium">Transmission</th>
                 <th className="py-3 px-4 font-medium">Body Type</th>
+                <th className="py-3 px-4 font-medium">Fuel</th>
+                <th className="py-3 px-4 font-medium">Drive Type</th>
+                <th className="py-3 px-4 font-medium">Cylinders</th>
+                <th className="py-3 px-4 font-medium">Doors</th>
                 <th className="py-3 px-4 font-medium">Colour</th>
-                <th className="py-3 px-4 font-medium">Images</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
               </tr>
@@ -190,47 +173,48 @@ function ApproveVehiclesPage() {
                       </td>
                       <td className="py-3 px-4">
                         <input
+                          name="fuel"
+                          value={editData.fuel || ""}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Fuel"
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
+                          name="driveType"
+                          value={editData.driveType || ""}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Drive Type"
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
+                          name="cylinders"
+                          value={editData.cylinders || ""}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Cylinders"
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
+                          name="doors"
+                          value={editData.doors || ""}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Doors"
+                        />
+                      </td>
+                      <td className="py-3 px-4">
+                        <input
                           name="colour"
                           value={editData.colour || ""}
                           onChange={handleEditChange}
                           className="border p-1 w-full rounded text-sm"
                           placeholder="Colour"
                         />
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex flex-wrap gap-1">
-                          {editData.images?.map((img, i) => (
-                            <div key={i} className="relative">
-                              <img
-                                src={`../images/${img}`}
-                                alt="Car"
-                                className="w-14 h-10 object-cover rounded border"
-                              />
-                              <button
-                                onClick={() => handleDeleteImage(img)}
-                                className="absolute -top-1 -right-1 text-xs text-gray-500 hover:text-black"
-                              >
-                                ×
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="mt-2 flex gap-1">
-                          <input
-                            type="text"
-                            placeholder="Add image filename"
-                            value={newImage}
-                            onChange={(e) => setNewImage(e.target.value)}
-                            className="border p-1 rounded text-xs w-full"
-                          />
-                          <button
-                            type="button"
-                            onClick={handleAddImage}
-                            className="text-xs border px-2 rounded hover:bg-gray-100"
-                          >
-                            Add
-                          </button>
-                        </div>
                       </td>
                       <td className="py-3 px-4">{car.status}</td>
                       <td className="py-3 px-4 text-right flex gap-2">
@@ -255,19 +239,11 @@ function ApproveVehiclesPage() {
                       <td className="py-3 px-4">${car.price}</td>
                       <td className="py-3 px-4">{car.transmission}</td>
                       <td className="py-3 px-4">{car.bodyType}</td>
+                      <td className="py-3 px-4">{car.fuel}</td>
+                      <td className="py-3 px-4">{car.driveType}</td>
+                      <td className="py-3 px-4">{car.cylinders}</td>
+                      <td className="py-3 px-4">{car.doors}</td>
                       <td className="py-3 px-4">{car.colour}</td>
-                      <td className="py-3 px-4">
-                        <div className="flex gap-1">
-                          {car.images?.map((img, i) => (
-                            <img
-                              key={i}
-                              src={`../images/${img}`}
-                              alt="Car"
-                              className="w-14 h-10 object-cover rounded border"
-                            />
-                          ))}
-                        </div>
-                      </td>
                       <td className="py-3 px-4">{car.status}</td>
                       <td className="py-3 px-4 text-right flex gap-2">
                         {car.status === "Pending" && (
