@@ -111,7 +111,7 @@ const Navbar = () => {
               {/* User Icon (desktop only) */}
               <button onClick={handleUserClick} className="focus:outline-none hidden md:block">
                 <img
-                  src={getImageUrl("../images/user-icon.png")}
+                  src={getImageUrl("../images/avatarHolder.png")}
                   alt="User"
                   className="h-8 w-8 rounded-full border border-gray-300 hover:shadow-md cursor-pointer"
                 />

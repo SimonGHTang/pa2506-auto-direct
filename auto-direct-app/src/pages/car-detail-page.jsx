@@ -9,6 +9,12 @@ function CarDetailPage() {
   const car = cars.find((c) => c.id === parseInt(id));
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
+  const [adviceForm, setAdviceForm] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+
   if (!car) return <div className="p-8">Car not found.</div>;
 
   const handlePrev = () => {
@@ -23,6 +29,26 @@ function CarDetailPage() {
     );
   };
 
+  const handleThumbnailClick = (index) => {
+    setCurrentImageIndex(index);
+  };
+
+  const handleAdviceChange = (e) => {
+    const { name, value } = e.target;
+    setAdviceForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAdviceSubmit = (e) => {
+    e.preventDefault();
+    console.log("Advice request submitted:", {
+      ...adviceForm,
+      carId: car.id,
+      carName: car.modelName,
+    });
+    alert("Thank you! Your request for advice has been sent.");
+    setAdviceForm({ name: "", email: "", message: "" });
+  };
+
   // Get 3 random cars excluding the current one
   const similarCars = cars
     .filter((c) => c.id !== car.id)
@@ -32,7 +58,7 @@ function CarDetailPage() {
   return (
     <div className="p-8 max-w-6xl mx-auto pt-10 space-y-16">
       {/* Top Section: Image + Info */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         {/* Left: Image Carousel */}
         <div className="relative w-full">
           <img
@@ -86,12 +112,31 @@ function CarDetailPage() {
               </svg>
             </div>
           </button>
+
+          {/* Thumbnails */}
+          <div className="flex justify-center gap-2 mt-4 flex-wrap">
+            {car.image.map((img, index) => (
+              <img
+                key={index}
+                src={getImageUrl(`../images/${img}`)}
+                alt={`Thumbnail ${index + 1}`}
+                onClick={() => handleThumbnailClick(index)}
+                className={`w-20 h-14 object-cover rounded cursor-pointer border ${
+                  index === currentImageIndex
+                    ? "border-blue-500 ring-2 ring-blue-400"
+                    : "border-gray-300 hover:border-gray-500"
+                } transition`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Right: Car Info */}
-        <div className="pt-4 space-y-4 text-left pt-20">
+        <div className="pt-4 space-y-4 text-left">
           <h2 className="text-4xl font-bold text-gray-900">{car.name}</h2>
-          <p className="text-md text-gray-500 leading-relaxed">{car.description}</p>
+          <p className="text-md text-gray-500 leading-relaxed">
+            {car.description}
+          </p>
           <p className="text-3xl text-blue-700 font-bold mt-4">${car.price}</p>
 
           <div className="mt-8 space-y-4">
@@ -107,12 +152,14 @@ function CarDetailPage() {
                 }`}
               >
                 <span className="text-gray-500">{item.label}</span>
-                <span className="font-medium text-gray-800">{item.value || "N/A"}</span>
+                <span className="font-medium text-gray-800">
+                  {item.value || "N/A"}
+                </span>
               </div>
             ))}
           </div>
 
-            <div className="mt-8 flex gap-4">
+          <div className="mt-8 flex gap-4">
             <Link
               to={`/testDrive`}
               state={{ car }}
@@ -124,47 +171,115 @@ function CarDetailPage() {
               Purchase
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* Overview Section */}
-      <div className="p-8 md:mr-auto md:w-[40%] border-t border-b border-gray-800  ">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">Vehicle Overview</h3>
-        <div className="grid grid-cols-1 gap-6 text-gray-700">
-          {[
-            { label: "Make", value: car.make },
-            { label: "Model Name", value: car.modelName || car.name },
-            { label: "Body Type", value: car.bodyType },
-            { label: "Fuel", value: car.fuel },
-            { label: "Drive Type", value: car.driveType },
-            { label: "Cylinders", value: car.cylinders },
-            { label: "Doors", value: car.doors },
-            { label: "Transmission", value: car.transmission },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className={`flex justify-between border-b pb-2 ${
-                idx === 7 ? "border-none pb-0" : ""
-              }`}
-            >
-              <span className="font-medium">{item.label}</span>
-              <span>{item.value || "N/A"}</span>
+      {/* Overview + Advice Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Overview Section */}
+        <div className="border-t border-b border-gray-300 p-6 bg-white">
+          <h3 className="text-2xl font-bold text-gray-800 mb-6">
+            Vehicle Overview
+          </h3>
+          <div className="grid grid-cols-1 gap-6 text-gray-700">
+            {[
+              { label: "Make", value: car.make },
+              { label: "Model Name", value: car.modelName || car.name },
+              { label: "Body Type", value: car.bodyType },
+              { label: "Fuel", value: car.fuel },
+              { label: "Drive Type", value: car.driveType },
+              { label: "Cylinders", value: car.cylinders },
+              { label: "Doors", value: car.doors },
+              { label: "Transmission", value: car.transmission },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className={`flex justify-between border-b pb-2 ${
+                  idx === 7 ? "border-none pb-0" : ""
+                }`}
+              >
+                <span className="font-medium">{item.label}</span>
+                <span>{item.value || "N/A"}</span>
+              </div>
+            ))}
+            <div className="mt-4">
+              <p className="text-gray-600">
+                <span className="font-medium text-gray-800">
+                  Full Description:
+                </span>
+                <br />
+                {car.description || "No additional details provided."}
+              </p>
             </div>
-          ))}
-          <div className="mt-4">
-            <p className="text-gray-600">
-              <span className="font-medium text-gray-800">Full Description:</span>
-              <br />
-              {car.description || "No additional details provided."}
-            </p>
           </div>
+        </div>
+
+        {/* Advice Request Section */}
+        <div className="border-t border-b border-gray-300 p-6 bg-white">
+          <h3 className="text-2xl font-bold text-gray-800 mb-6">
+            Request Advice
+          </h3>
+          <form onSubmit={handleAdviceSubmit} className="space-y-4">
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Full Name
+              </label>
+              <input
+                type="text"
+                name="name"
+                required
+                value={adviceForm.name}
+                onChange={handleAdviceChange}
+                className="w-full border border-gray-300 p-3 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                placeholder="John Doe"
+              />
+            </div>
+
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Email Address
+              </label>
+              <input
+                type="email"
+                name="email"
+                required
+                value={adviceForm.email}
+                onChange={handleAdviceChange}
+                className="w-full border border-gray-300 p-3 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Your Question
+              </label>
+              <textarea
+                name="message"
+                required
+                value={adviceForm.message}
+                onChange={handleAdviceChange}
+                rows="4"
+                className="w-full border border-gray-300 p-3 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                placeholder="What would you like to ask about this vehicle?"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded font-semibold transition"
+            >
+              Send Request
+            </button>
+          </form>
         </div>
       </div>
 
       {/* Similar Vehicles Section */}
       <div className="mt-16">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">Similar Vehicles</h3>
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Similar Vehicles
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {similarCars.map((similarCar) => (
             <Link
@@ -183,8 +298,12 @@ function CarDetailPage() {
                 <h4 className="text-lg font-semibold text-gray-900">
                   {similarCar.modelName} {similarCar.make}
                 </h4>
-                <p className="text-sm text-gray-500 mb-2">{similarCar.bodyType}</p>
-                <p className="text-blue-700 font-bold mt-auto">${similarCar.price}</p>
+                <p className="text-sm text-gray-500 mb-2">
+                  {similarCar.bodyType}
+                </p>
+                <p className="text-blue-700 font-bold mt-auto">
+                  ${similarCar.price}
+                </p>
               </div>
             </Link>
           ))}
