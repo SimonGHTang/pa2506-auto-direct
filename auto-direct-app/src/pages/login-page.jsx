@@ -1,14 +1,15 @@
 // Login component: Renders the login form for user authentication
 import React, { useState } from "react";
+import Cookies from 'js-cookie';
 import { useNavigate } from "react-router-dom"; // Import useNavigate
 
 function Login() {
-  const [formData, setFormData] = useState({
-    emailAddress: "",
-    password: "",
-  });
-  const [errorMessage, setErrorMessage] = useState(""); // To display errors
-  const navigate = useNavigate(); // Initialize navigate
+	const [formData, setFormData] = useState({
+		emailAddress: "",
+		password: "",
+	});
+	const [errorMessage, setErrorMessage] = useState(""); // To display errors
+	const navigate = useNavigate(); // Initialize navigate
 
   // handleChange updates formData state
   const handleChange = (e) => {
@@ -32,7 +33,7 @@ function Login() {
 
       if (response.ok && result.token) {
         // Save the token (or whatever your backend returns)
-        localStorage.setItem("token", result.token);
+		Cookies.set('auto-direct-token', result.token, { expires: 7, secure: true });
 
         // Redirect to home page
         navigate("/");
@@ -51,38 +52,38 @@ function Login() {
       <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
         <h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
           Login to Your Account
-        </h2>
+				</h2>
 
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          {/* Email */}
-          <div>
-            <label className="block mb-1 text-sm font-medium text-blue-800">
+				<form className="space-y-5" onSubmit={handleSubmit}>
+					{/* Email */}
+					<div>
+						<label className="block mb-1 text-sm font-medium text-blue-800">
               Email Address
-            </label>
-            <input
-              name="emailAddress"
-              type="email"
-              placeholder="you@example.com"
-              onChange={handleChange}
-              required
-              className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
+						</label>
+						<input
+							name="emailAddress"
+							type="email"
+							placeholder="you@example.com"
+							onChange={handleChange}
+							required
+							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+						/>
+					</div>
 
-          {/* Password */}
-          <div>
-            <label className="block mb-1 text-sm font-medium text-blue-800">
+					{/* Password */}
+					<div>
+						<label className="block mb-1 text-sm font-medium text-blue-800">
               Password
-            </label>
-            <input
-              name="password"
-              type="password"
-              placeholder="••••••••"
-              onChange={handleChange}
+						</label>
+						<input
+				              name="password"
+							type="password"
+							placeholder="••••••••"
+							onChange={handleChange}
               required
-              className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
+							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+						/>
+					</div>
 
           {/* Error message */}
           {errorMessage && (
@@ -91,17 +92,17 @@ function Login() {
             </div>
           )}
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition"
-          >
+					{/* Submit Button */}
+					<button
+						type="submit"
+						className="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition"
+					>
             Login
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+					</button>
+				</form>
+			</div>
+		</div>
+	);
 }
 
 export default Login;

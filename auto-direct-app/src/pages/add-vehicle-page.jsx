@@ -201,16 +201,16 @@ const AddVehiclePage = () => {
           className="w-full border p-3 rounded"
         />
 
-        {/* Styled file input */}
-        <div className="w-full">
-          <label className="block mb-2 text-sm font-medium text-gray-700">
+				{/* Styled file input */}
+				<div className="w-full">
+					<label className="block mb-2 text-sm font-medium text-gray-700">
             Upload Images
-          </label>
-          <div className="flex items-center gap-4">
-            <label
-              htmlFor="image-upload"
-              className="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg cursor-pointer hover:bg-blue-700 transition"
-            >
+					</label>
+					<div className="flex items-center gap-4">
+						<label
+							htmlFor="image-upload"
+							className="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg cursor-pointer hover:bg-blue-700 transition"
+						>
               Choose Files
             </label>
             <span className="text-sm text-gray-600">
@@ -229,15 +229,15 @@ const AddVehiclePage = () => {
           />
         </div>
 
-        <button
-          type="submit"
-          className="bg-blue-600 text-white text-lg font-semibold px-6 py-3 rounded-md hover:bg-blue-700 transition shadow-md"
-        >
+				<button
+					type="submit"
+					className="bg-blue-600 text-white text-lg font-semibold px-6 py-3 rounded-md hover:bg-blue-700 transition shadow-md"
+				>
           Add Vehicle
-        </button>
-      </form>
-    </div>
-  );
+				</button>
+			</form>
+		</div>
+	);
 }
 
 export default AddVehiclePage;

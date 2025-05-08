@@ -10,17 +10,17 @@ function ApproveVehiclesPage() {
   const [editData, setEditData] = useState({});
   const [filterStatus, setFilterStatus] = useState("All");
 
-  useEffect(() => {
-    const pending = JSON.parse(localStorage.getItem("pendingCars")) || [];
-    const approved = JSON.parse(localStorage.getItem("cars")) || [];
-    setPendingList(pending);
-    setApprovedList(approved);
-  }, []);
+	useEffect(() => {
+		const pending = JSON.parse(localStorage.getItem("pendingCars")) || [];
+		const approved = JSON.parse(localStorage.getItem("cars")) || [];
+		setPendingList(pending);
+		setApprovedList(approved);
+	}, []);
 
-  const updateLocalStorage = (pending, approved) => {
-    localStorage.setItem("pendingCars", JSON.stringify(pending));
-    localStorage.setItem("cars", JSON.stringify(approved));
-  };
+	const updateLocalStorage = (pending, approved) => {
+		localStorage.setItem("pendingCars", JSON.stringify(pending));
+		localStorage.setItem("cars", JSON.stringify(approved));
+	};
 
   const handleApprove = (car) => {
     const updatedPending = pendingList.filter((c) => c.id !== car.id);

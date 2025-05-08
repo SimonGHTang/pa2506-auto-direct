@@ -15,19 +15,19 @@ function CarDetailPage() {
     message: "",
   });
 
-  if (!car) return <div className="p-8">Car not found.</div>;
+	if (!car) return <div className="p-8">Car not found.</div>;
 
-  const handlePrev = () => {
-    setCurrentImageIndex((prev) =>
-      prev === 0 ? car.image.length - 1 : prev - 1
-    );
-  };
+	const handlePrev = () => {
+		setCurrentImageIndex((prev) =>
+			prev === 0 ? car.image.length - 1 : prev - 1
+		);
+	};
 
-  const handleNext = () => {
-    setCurrentImageIndex((prev) =>
-      prev === car.image.length - 1 ? 0 : prev + 1
-    );
-  };
+	const handleNext = () => {
+		setCurrentImageIndex((prev) =>
+			prev === car.image.length - 1 ? 0 : prev + 1
+		);
+	};
 
   const handleThumbnailClick = (index) => {
     setCurrentImageIndex(index);

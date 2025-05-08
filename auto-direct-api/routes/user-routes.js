@@ -6,6 +6,7 @@ const router = express.Router();
 const mysql = require('mysql2')
 const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
+const verifyToken = require('../middleware/authentication')
 
 /*
  * Initial Register User Function
@@ -13,7 +14,6 @@ const pool = mysql.createPool(connectionConfig);
  * testing the write functionality to the database
 */
 router.post('/register', (req, res) => {
-	console.log(req.body);
 	// ties the JSON object that we get in req.body
 	const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
 	const salt = bcrypt.genSaltSync(12);
@@ -44,40 +44,40 @@ router.post('/register', (req, res) => {
 // User login
 router.post('/login', async (req, res) => {
 	try {
-		console.log(req.body);
 		const { emailAddress, password } = req.body;
-		const query = `SELECT * FROM users WHERE (users.emailAddress = ?)`;
-
+		const query = `SELECT userID, emailAddress, passwordHash FROM users WHERE (users.emailAddress = ?)`;
 		pool.query(query, [emailAddress, password],
 			(err, rows) => {
-				console.log(rows);
 				if (!rows) {
 					return res.status(401).json({ error: 'Authentication failed: no user match' });
 				}
-
 				let user = rows[0];
 				const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
 				if (!passwordMatch) {
 					return res.status(401).json({ error: 'Authentication failed: incorrect password' });
 				}
-				const token = jwt.sign({ userId: user._id }, jwtKey, {
-					expiresIn: '1h',
-				});
-				res.status(200).json({ token });
+				const token = jwt.sign({ userId: user.userID }, jwtKey, {	expiresIn: '7d' });
+
+				res.status(200).send({ token: token });
 			}
 		);
-		
-		// if (!user) {
-		// 	return res.status(401).json({ error: 'Authentication failed' });
-		// }
-		// const passwordMatch = await bcrypt.compareSync(password, user.password);
-		// if (!passwordMatch) {
-		// 	return res.status(401).json({ error: 'Authentication failed' });
-		// }
-		// const token = jwt.sign({ userId: user._id }, 'your-secret-key', {
-		// 	expiresIn: '1h',
-		// });
-		// res.status(200).json({ token });
+	} catch (error) {
+		res.status(500).json({ error: 'Login failed' });
+	}
+});
+
+router.get('/profile', verifyToken, (req, res) => {
+	try {
+		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode FROM users WHERE (users.userID = ?)`;
+		pool.query(query, [req.userID],
+			(err, rows) => {
+				if (!rows) {
+					return res.status(401).json({ error: 'Authentication failed: no user match' });
+				}
+				let user = rows[0];
+				res.status(200).json({ user });
+			}
+		);
 	} catch (error) {
 		res.status(500).json({ error: 'Login failed' });
 	}

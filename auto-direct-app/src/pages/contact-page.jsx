@@ -1,22 +1,22 @@
 function ContactPage() {
-  return (
-    <div className="p-8 max-w-3xl mx-auto pt-20">
-      <h2 className="text-4xl font-bold text-blue-800 mb-8 text-center">
+	return (
+		<div className="p-8 max-w-3xl mx-auto pt-20">
+			<h2 className="text-4xl font-bold text-blue-800 mb-8 text-center">
         Contact Us
-      </h2>
+			</h2>
 
-      <form className="bg-white shadow-sm rounded-lg p-6 space-y-6">
-        {/* Name */}
-        <div>
-          <label className="block mb-2 text-sm font-medium text-gray-700">
+			<form className="bg-white shadow-sm rounded-lg p-6 space-y-6">
+				{/* Name */}
+				<div>
+					<label className="block mb-2 text-sm font-medium text-gray-700">
             Your Name
-          </label>
-          <input
-            type="text"
-            placeholder="Jane Doe"
-            className="w-full border border-gray-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
+					</label>
+					<input
+						type="text"
+						placeholder="Jane Doe"
+						className="w-full border border-gray-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+					/>
+				</div>
 
         {/* Email */}
         <div>
@@ -48,10 +48,10 @@ function ContactPage() {
           className="w-full bg-blue-700 text-white text-lg font-semibold py-3 rounded-lg hover:bg-blue-800 transition shadow"
         >
           Send Message
-        </button>
-      </form>
-    </div>
-  );
+				</button>
+			</form>
+		</div>
+	);
 }
 
 export default ContactPage;
