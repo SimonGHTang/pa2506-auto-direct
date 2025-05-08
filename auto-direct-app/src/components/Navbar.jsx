@@ -60,11 +60,13 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-10">
               <div className="flex items-center space-x-3">
-                <img
-                  src={getImageUrl("../images/logo.png")}
-                  alt="Autos Direct"
-                  className="h-8 w-auto"
-                />
+                <a href="/">
+                  <img
+                    src={getImageUrl("../images/logo.png")}
+                    alt="Autos Direct"
+                    className="h-8 w-auto"
+                  />
+                </a>
               </div>
 
               {/* Desktop Nav */}
