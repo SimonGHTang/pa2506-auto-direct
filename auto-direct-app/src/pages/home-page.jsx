@@ -2,9 +2,9 @@ import VehicleCategories from "../components/VehicleCategories";
 
 function HomePage() {
   return (
-    <div className="pt-20">
+    <div className="pt-1">
       {/* Banner Section */}
-      <section className="w-full bg-gradient-to-r from-blue-800 via-blue-600 to-blue-400 text-white py-16 text-center">
+      <section className="w-full bg-gradient-to-r from-blue-800 via-blue-600 to-blue-400 text-white py-40 text-center">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-4xl font-bold text-white mb-4">
             Welcome to Autos Direct

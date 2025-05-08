@@ -29,7 +29,7 @@ const categories = [
 // React functional component to render the vehicle categories section
 const VehicleCategories = () => {
   return (
-    <section className="max-w-7xl mx-auto px-4 py-16">
+    <section className="max-w-7xl mx-auto px-4 py-10">
       {/* Tabs for vehicle type selection - only 'New' is active for now */}
       <div className="mb-6 border-b border-gray-200">
         <nav className="flex space-x-8 text-lg">

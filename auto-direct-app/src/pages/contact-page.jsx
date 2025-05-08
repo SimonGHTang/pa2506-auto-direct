@@ -5,7 +5,7 @@ function ContactPage() {
         Contact Us
       </h2>
 
-      <form className="bg-white shadow-lg rounded-lg p-6 space-y-6">
+      <form className="bg-white shadow-sm rounded-lg p-6 space-y-6">
         {/* Name */}
         <div>
           <label className="block mb-2 text-sm font-medium text-gray-700">

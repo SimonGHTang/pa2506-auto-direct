@@ -56,7 +56,7 @@ function CarDetailPage() {
     .slice(0, 3);
 
   return (
-    <div className="p-8 max-w-6xl mx-auto pt-10 space-y-16">
+    <div className="p-8 max-w-6xl mx-auto pt-20 space-y-16">
       {/* Top Section: Image + Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         {/* Left: Image Carousel */}
