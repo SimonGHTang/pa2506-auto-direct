@@ -17,6 +17,7 @@ import GlossaryPage from "./pages/glossary-page";
 
 import AddVehiclePage from "./pages/add-vehicle-page";
 import ApproveVehiclesPage from "./pages/approve-vehicles-page";
+import BookingTestDrive from "./pages/booking-test-drive";
 
 import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
 
@@ -42,6 +43,7 @@ function App() {
           <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="/add" element={<AddVehiclePage />} />
           <Route path="/approve" element={<ApproveVehiclesPage />} />
+          <Route path="/testDrive" element={<BookingTestDrive />} />
           {/* Below route is just for testing db - delete before handover */}
           <Route path="/db-connection-test" element={<DbConnectionTestPage />} />
 

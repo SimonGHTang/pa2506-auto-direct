@@ -112,19 +112,24 @@ function CarDetailPage() {
             ))}
           </div>
 
-          <div className="mt-8 flex gap-4">
-            <button className="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition">
+            <div className="mt-8 flex gap-4">
+            <Link
+              to={`/testDrive`}
+              state={{ car }}
+              className="inline-block bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition text-center"
+            >
               Book a Test Drive
-            </button>
+            </Link>
             <button className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition">
               Purchase
             </button>
           </div>
+
         </div>
       </div>
 
       {/* Overview Section */}
-      <div className="p-8 md:mr-auto md:w-[48%] border-l border-gray-300 bg-white shadow-sm">
+      <div className="p-8 md:mr-auto md:w-[40%] border-t border-b border-gray-800  ">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">Vehicle Overview</h3>
         <div className="grid grid-cols-1 gap-6 text-gray-700">
           {[

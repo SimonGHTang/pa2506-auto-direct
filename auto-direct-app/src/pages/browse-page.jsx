@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
 
@@ -9,6 +9,8 @@ function BrowsePage() {
   const [transmissionFilter, setTransmissionFilter] = useState("");
   const [bodyTypeFilter, setBodyTypeFilter] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
+
+  const navigate = useNavigate();
 
   const uniqueMakes = [...new Set(cars.map((car) => car.make))];
   const uniqueTransmissions = [...new Set(cars.map((car) => car.transmission))];
@@ -20,10 +22,18 @@ function BrowsePage() {
     const matchesPrice =
       priceFilter === "" ||
       parseInt(car.price.replace(/\D/g, "")) <= parseInt(priceFilter);
-    const matchesTransmission = transmissionFilter === "" || car.transmission === transmissionFilter;
-    const matchesBodyType = bodyTypeFilter === "" || car.bodyType === bodyTypeFilter;
+    const matchesTransmission =
+      transmissionFilter === "" || car.transmission === transmissionFilter;
+    const matchesBodyType =
+      bodyTypeFilter === "" || car.bodyType === bodyTypeFilter;
     const matchesFuel = fuelFilter === "" || car.fuel === fuelFilter;
-    return matchesMake && matchesPrice && matchesTransmission && matchesBodyType && matchesFuel;
+    return (
+      matchesMake &&
+      matchesPrice &&
+      matchesTransmission &&
+      matchesBodyType &&
+      matchesFuel
+    );
   });
 
   return (
@@ -32,11 +42,15 @@ function BrowsePage() {
         {/* Filters - Left Side */}
         <aside className="lg:col-span-1">
           <div className="bg-white p-6 rounded-xl space-y-5 sticky top-24">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Filter Vehicles</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+              Filter Vehicles
+            </h2>
 
             {/* Make */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">Make</label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">
+                Make
+              </label>
               <select
                 value={makeFilter}
                 onChange={(e) => setMakeFilter(e.target.value)}
@@ -44,14 +58,18 @@ function BrowsePage() {
               >
                 <option value="">All Makes</option>
                 {uniqueMakes.map((make, index) => (
-                  <option key={index} value={make}>{make}</option>
+                  <option key={index} value={make}>
+                    {make}
+                  </option>
                 ))}
               </select>
             </div>
 
             {/* Price */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">Price</label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">
+                Price
+              </label>
               <select
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value)}
@@ -66,7 +84,9 @@ function BrowsePage() {
 
             {/* Transmission */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">Transmission</label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">
+                Transmission
+              </label>
               <select
                 value={transmissionFilter}
                 onChange={(e) => setTransmissionFilter(e.target.value)}
@@ -74,14 +94,18 @@ function BrowsePage() {
               >
                 <option value="">Any Transmission</option>
                 {uniqueTransmissions.map((type, index) => (
-                  <option key={index} value={type}>{type}</option>
+                  <option key={index} value={type}>
+                    {type}
+                  </option>
                 ))}
               </select>
             </div>
 
             {/* Body Type */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">Body Type</label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">
+                Body Type
+              </label>
               <select
                 value={bodyTypeFilter}
                 onChange={(e) => setBodyTypeFilter(e.target.value)}
@@ -89,14 +113,18 @@ function BrowsePage() {
               >
                 <option value="">Any Body Type</option>
                 {uniqueBodyTypes.map((type, index) => (
-                  <option key={index} value={type}>{type}</option>
+                  <option key={index} value={type}>
+                    {type}
+                  </option>
                 ))}
               </select>
             </div>
 
             {/* Fuel Type */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">Fuel Type</label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">
+                Fuel Type
+              </label>
               <select
                 value={fuelFilter}
                 onChange={(e) => setFuelFilter(e.target.value)}
@@ -104,7 +132,9 @@ function BrowsePage() {
               >
                 <option value="">Any Fuel Type</option>
                 {uniqueFuelTypes.map((type, index) => (
-                  <option key={index} value={type}>{type}</option>
+                  <option key={index} value={type}>
+                    {type}
+                  </option>
                 ))}
               </select>
             </div>
@@ -119,19 +149,21 @@ function BrowsePage() {
             </div>
           ) : (
             filteredCars.map((car) => (
-              <Link
-                to={`/car/${car.id}`}
+              <div
                 key={car.id}
                 className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-2xl transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
               >
                 {/* Image */}
-                <div className="relative w-full h-56 overflow-hidden">
+                <Link
+                  to={`/car/${car.id}`}
+                  className="relative w-full h-56 overflow-hidden"
+                >
                   <img
                     src={getImageUrl(`../images/${car.image[0]}`)}
                     alt={car.name}
                     className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-110"
                   />
-                </div>
+                </Link>
 
                 {/* Car Info */}
                 <div className="p-4 flex flex-col flex-grow">
@@ -142,21 +174,28 @@ function BrowsePage() {
 
                   {/* Specs */}
                   <div className="flex flex-wrap gap-2 mb-3">
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.bodyType}</span>
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.transmission}</span>
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.fuel}</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                      {car.bodyType}
+                    </span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                      {car.transmission}
+                    </span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                      {car.fuel}
+                    </span>
                   </div>
 
                   <div className="mt-auto flex items-center justify-between">
                     <p className="text-xl font-bold">${car.price}</p>
                     <button
+                      onClick={() => navigate("/testDrive", { state: { car } })}
                       className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded shadow-sm"
                     >
                       Test drive
                     </button>
                   </div>
                 </div>
-              </Link>
+              </div>
             ))
           )}
         </div>
