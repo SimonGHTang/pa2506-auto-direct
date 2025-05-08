@@ -24,7 +24,7 @@ const ProfilePage = () =>  {
 	
 	return (
 		<div className="min-h-screen pt-24 px-4 bg-white">
-			<div className="max-w-4xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden">
+			<div className="max-w-4xl mx-auto bg-white shadow-sm rounded-xl overflow-hidden">
 				<div className="flex flex-col md:flex-row">
 					{/* Sidebar Profile Image and Edit */}
 					<div className="md:w-1/3 bg-blue-100 flex flex-col items-center justify-center p-6">

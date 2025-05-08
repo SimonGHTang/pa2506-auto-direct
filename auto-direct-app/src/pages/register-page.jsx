@@ -1,9 +1,11 @@
 // Register component: Renders the registration form for new users
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // added navigate
 
 //function RegisterPage() {
 const RegisterPage = () => {
+  const navigate = useNavigate(); // useNavigate hook
 
 	// Set the JSON data fields
 	const [formData, setFormData] = useState({
@@ -28,28 +30,58 @@ const RegisterPage = () => {
 		e.preventDefault();
 
 		try {
+      // 1️⃣ REGISTER user
 			const response = await fetch('http://localhost:3000/user/register', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify(formData),
 			});
 
-			const result = await response.json();
-			console.log('Server response:', result);
-		} catch (error) {
-			console.error('Error submitting form:', error);
-		}
-	};
+      if (!response.ok) {
+        console.error('Registration failed');
+        alert('Registration failed. Please check your details.');
+        return;
+      }
+
+      console.log('Registration successful');
+
+      // 2️⃣ LOGIN user right after registration
+      const loginResponse = await fetch('http://localhost:3000/user/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          emailAddress: formData.emailAddress,
+          password: formData.password,
+        }),
+      });
+
+      const loginResult = await loginResponse.json();
+      console.log('Login response:', loginResult);
+
+      if (loginResponse.ok) {
+        // Save the token to localStorage
+        localStorage.setItem('token', loginResult.token);
+        // Redirect to the home page
+        navigate('/');
+      } else {
+        console.error('Login failed after registration');
+        alert('Login failed after registration.');
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      alert('An error occurred during registration.');
+    }
+  };
 
 	/* Actual form now. Mitchell has added onSubmit and onChange into the fields. Additionally,
   * I have also added a name for each field, as well as onChange. So that it populates the JSON block
   * above
   */
 
-	return (
-		<div className="min-h-screen pt-24 px-4 bg-white">
-			<div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
-				<h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
+  return (
+    <div className="min-h-screen pt-24 px-4 bg-white">
+      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
           Create an Account
 				</h2>
 
@@ -81,7 +113,6 @@ const RegisterPage = () => {
 							className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 						/>
 					</div>
-          
 
 					{/* Email */}
 					<div>
@@ -192,7 +223,7 @@ const RegisterPage = () => {
 							onChange={handleChange}
 							className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 						/>
-					</div>                                                  
+					</div>
 
 					{/* Submit Button */}
 					<button
@@ -205,6 +236,6 @@ const RegisterPage = () => {
 			</div>
 		</div>
 	);
-}
+};
 
 export default RegisterPage;
