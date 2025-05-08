@@ -41,12 +41,9 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
-          <Route path="/add" element={<AddVehiclePage />} />
+          <Route path="/add-vehicle" element={<AddVehiclePage />} />
           <Route path="/approve" element={<ApproveVehiclesPage />} />
           <Route path="/testDrive" element={<BookingTestDrive />} />
-          {/* Below route is just for testing db - delete before handover */}
-          <Route path="/db-connection-test" element={<DbConnectionTestPage />} />
-
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
 
