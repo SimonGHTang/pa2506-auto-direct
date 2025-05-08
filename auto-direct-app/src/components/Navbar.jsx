@@ -60,11 +60,13 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-10">
               <div className="flex items-center space-x-3">
-                <img
-                  src={getImageUrl("../images/logo.png")}
-                  alt="Autos Direct"
-                  className="h-8 w-auto"
-                />
+                <a href="/">
+                  <img
+                    src={getImageUrl("../images/logo.png")}
+                    alt="Autos Direct"
+                    className="h-8 w-auto"
+                  />
+                </a>
               </div>
 
               {/* Desktop Nav */}
@@ -111,7 +113,7 @@ const Navbar = () => {
               {/* User Icon (desktop only) */}
               <button onClick={handleUserClick} className="focus:outline-none hidden md:block">
                 <img
-                  src={getImageUrl("../images/user-icon.png")}
+                  src={getImageUrl("../images/avatarHolder.png")}
                   alt="User"
                   className="h-8 w-8 rounded-full border border-gray-300 hover:shadow-md cursor-pointer"
                 />
