@@ -75,9 +75,7 @@ const Navbar = () => {
                 <a href="/browse" className="hover:underline underline-offset-4 text-black">
                   Browse Cars
                 </a>
-                <a href="/add" className="hover:underline underline-offset-4 text-black">
-                  Add Vehicle
-                </a>
+
                 <a href="/approve" className="hover:underline underline-offset-4 text-black">
                   Approve Cars
                 </a>
