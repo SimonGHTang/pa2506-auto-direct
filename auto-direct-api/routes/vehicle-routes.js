@@ -9,6 +9,8 @@ const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
 
+// Multer implementation for naming convention and saving to location
+
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         cb(null, path.join(__dirname, '..', 'vehicle-images'));
@@ -26,39 +28,64 @@ const upload = multer({ storage: storage})
  * This function adds a Vehicle to Auto's Direct
  * It will then require approval from an Auto's Direct Employee
  * 
+ * 3 step process, insertVehicle into the DB, then the images, and lastly the route itself.
+ * 
  * NOTE: For now, it won't require a user to be authenticated - this will need
  * to be implemented. Just getting the functionality in for now.
 */
 
-router.post('/add-vehicle', upload.array('images', 10), (req, res) => {
-    console.log(req.body);
-    console.log(req.files);
-
-    // Prepare the passed JSON object into req.body for handling
-    // Note: Make (which is the manufacturer) is hard coded for now
+const insertVehicle = (req, res, next) => {
     const {make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description} = req.body;
-    let approvalStatus = 'Pending Approval';
+    const approvalStatus = 'Pending Approval';
     
     const vehicleQuery = `INSERT INTO vehicles (make, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
-    
-    // Execute the query
-    pool.query(vehicleQuery, [make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus],
-        (err, result) => {
-            console.log(JSON.stringify(result));
-            if (err) {
-                console.error('Unable to insert vehicle: ', err);
-                res.status(500).send('Server error');
-            }
-            else {
-                res.status(201).send('Vehicle has been added');
-                console.log('Vehicle has successfully been added');
-            }
-        }
-    );
 
-});
+    pool.query(vehicleQuery, [make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus], (err, result) => {
+        if (err) {
+          console.error('Unable to insert vehicle: ', err);
+          return res.status(500).send('Server error');
+        }
+    
+        req.vehicleId = result.insertId;
+        next();
+    });
+};
+
+const insertVehicleImages = (req, res) => {
+    const vehicleId = req.vehicleId;
+    const files = req.files;
+
+    if (!files || files.length === 0) {
+        return res.status(400).send('No images were uploaded.');
+    }
+
+    const insertImageQuery = `
+        INSERT INTO vehicle_images (vehicle, path, imageOrder)
+        VALUES (?, ?, ?)
+    `;
+
+    // Insert each image one by one incrementing imageOrder (we'll need to make this editable)
+    const insertPromises = files.map((file, index) => {
+        const fileName = file.filename;
+        const imageOrder = index + 1;
+
+        return new Promise((resolve, reject) => {
+            pool.query(insertImageQuery, [vehicleId, fileName, imageOrder], (err, result) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(result);
+                }
+            });
+        });
+    });
+
+    Promise.all(insertPromises);
+};
+
+router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVehicleImages);
 
 /*
  * Approve Vehicle Function

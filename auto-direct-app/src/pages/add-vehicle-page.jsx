@@ -74,7 +74,7 @@ const AddVehiclePage = () => {
         */
           type="text"
           name="make"
-          placeholder="Make - Enter 1 for now"
+          placeholder="Make - Enter 1 or 2 for now"
           value={formData.make}
           onChange={handleChange}
           required
