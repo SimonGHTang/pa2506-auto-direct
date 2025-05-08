@@ -90,7 +90,7 @@ function ApproveVehiclesPage() {
 
         {/* Add Vehicle Button */}
         <button
-          onClick={() => navigate("/add")}
+          onClick={() => navigate("/add-vehicle")}
           className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
         >
           <span className="text-xl leading-none">＋</span> Add Vehicle

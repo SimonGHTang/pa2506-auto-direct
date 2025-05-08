@@ -17,6 +17,7 @@ app.use(cors());
 app.use(express.json()); // Needed to parse JSON bodies
 app.use('/user', userRoutes);
 app.use('/vehicle', vehicleRoutes);
+app.use('/vehicle-images', express.static('vehicle-images'));
 
 connectDB();
 
