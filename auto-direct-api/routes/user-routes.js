@@ -17,7 +17,6 @@ router.post('/register', (req, res) => {
 	// ties the JSON object that we get in req.body
 	const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
 	const salt = bcrypt.genSaltSync(12);
-	const salt = bcrypt.genSaltSync(12);
 	const passwordHash = bcrypt.hashSync(password, salt);
 	
 	// Prep SQL query with added timestamp fro createdAt
@@ -68,31 +67,20 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/profile', verifyToken, (req, res) => {
-	console.log(JSON.stringify(req.userId));
-	res.status(200).send("profile response");
-	// try {
-	// 	console.log(req);
-	// 	const { emailAddress, password } = req.body;
-	// 	const query = `SELECT userID, emailAddress, passwordHash FROM users WHERE (users.emailAddress = ?)`;
-	// 	pool.query(query, [emailAddress, password],
-	// 		(err, rows) => {
-	// 			if (!rows) {
-	// 				return res.status(401).json({ error: 'Authentication failed: no user match' });
-	// 			}
-	// 			let user = rows[0];
-	// 			const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
-	// 			if (!passwordMatch) {
-	// 				return res.status(401).json({ error: 'Authentication failed: incorrect password' });
-	// 			}
-	// 			const token = jwt.sign({ userId: user.userID }, jwtKey, {
-	// 				expiresIn: '7d',
-	// 			});
-	// 			res.status(200).json({ token });
-	// 		}
-	// 	);
-	// } catch (error) {
-	// 	res.status(500).json({ error: 'Login failed' });
-	// }
+	try {
+		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode FROM users WHERE (users.userID = ?)`;
+		pool.query(query, [req.userID],
+			(err, rows) => {
+				if (!rows) {
+					return res.status(401).json({ error: 'Authentication failed: no user match' });
+				}
+				let user = rows[0];
+				res.status(200).json({ user });
+			}
+		);
+	} catch (error) {
+		res.status(500).json({ error: 'Login failed' });
+	}
 });
 
 /*

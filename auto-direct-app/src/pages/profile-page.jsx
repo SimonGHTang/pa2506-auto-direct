@@ -3,8 +3,7 @@ import React, { useState } from "react";
 import Cookies from 'js-cookie';
 
 const ProfilePage = () =>  {
-	const [formData, setFormData] = useState(async () => {
-		let profile;
+	const [profileData, setProfileData] = useState(async () => {
 		try {
 			const token = Cookies.get("auto-direct-token");
 			const response = await fetch('http://localhost:3000/user/profile', {
@@ -14,12 +13,15 @@ const ProfilePage = () =>  {
 				},
 			});
 
-			
+			const result = await response.json()
+			console.log(result); // plox delete this before handover
+			// setProfileData(result.user);
+			return result.user;
 		} catch (error) {
 			console.error('Error requesting profile data:', error);
 		}
 
-		return profile;
+		return null;
 	});
 	
 	return (
