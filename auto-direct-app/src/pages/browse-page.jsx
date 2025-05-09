@@ -169,7 +169,7 @@ function BrowsePage() {
                   className="relative w-full h-56 overflow-hidden"
                 >
                   <img
-                    src={`http://localhost:3000/vehicle-images/${car.mainImage}`} // Adjust if needed
+                    src={`http://localhost:3000/vehicle-images/${car.mainImage}`}
                     alt={car.modelName}
                     className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-110"
                   />
