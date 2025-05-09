@@ -177,7 +177,7 @@ function BrowsePage() {
 
                 <div className="p-4 flex flex-col flex-grow">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                    {car.modelName} {car.make}
+                    {car.modelName}
                   </h3>
                   <p className="text-sm text-gray-500 mb-3">{car.description}</p>
 

@@ -130,5 +130,20 @@ router.get('/browse-all-vehicles', (req, res) => {
     });
 });
 
+/*
+ * Individual Vehicle Page Function
+ * 
+ *
+ * 
+ */
+
+router.get('/vehicle/:id', async (req, res) => {
+    const {id} = req.params;
+    const car = await pool.query('SELECT * FROM vehicles WHERE vehicleID = ?', [id]);
+    if (!car) return res.status(404).json({ error: "Unable to retrieve vehicle!" });
+    res.json(car[0]);
+    console.log(car[0]);
+  });  
+
 
 module.exports = router;
