@@ -23,14 +23,14 @@ function BrowsePage() {
   }, []);
 
   // Generate filter options from live car data
-  const uniqueMakes = [...new Set(cars.map((car) => car.make))];
+  const uniqueMakes = [...new Set(cars.map((car) => car.makeName))];
   const uniqueTransmissions = [...new Set(cars.map((car) => car.transmission))];
   const uniqueBodyTypes = [...new Set(cars.map((car) => car.bodyType))];
   const uniqueFuelTypes = [...new Set(cars.map((car) => car.fuel))];
 
   // Apply filters
   const filteredCars = cars.filter((car) => {
-    const matchesMake = makeFilter === "" || car.make === makeFilter;
+    const matchesMake = makeFilter === "" || car.makeName === makeFilter;
     const matchesPrice =
       priceFilter === "" || parseInt(car.price) <= parseInt(priceFilter);
     const matchesTransmission =
@@ -165,7 +165,7 @@ function BrowsePage() {
                 className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-2xl transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
               >
                 <Link
-                  to={`/car/${car.vehicleID}`}
+                  to={`/car/${car.vehicleID}`} // this directs the user to the individual car page
                   className="relative w-full h-56 overflow-hidden"
                 >
                   <img
@@ -177,7 +177,7 @@ function BrowsePage() {
 
                 <div className="p-4 flex flex-col flex-grow">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                    {car.modelName}
+                    {car.makeName + ' ' + car.modelName}
                   </h3>
                   <p className="text-sm text-gray-500 mb-3">{car.description}</p>
 

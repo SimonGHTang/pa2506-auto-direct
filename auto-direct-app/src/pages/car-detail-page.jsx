@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router";
-import cars from "../data/carData";
-import getImageUrl from "../components/getImageUrl";
+//import cars from "../data/carData";
+//import getImageUrl from "../components/getImageUrl";
 import { Link } from "react-router-dom";
 
 function CarDetailPage() {
   const { id } = useParams();
-  const car = cars.find((c) => c.id === parseInt(id));
+  //const car = cars.find((c) => c.id === parseInt(id));
+  const [car, setCar] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    fetch(`http://localhost:3000/vehicle-information/${parseInt(id)}`)
+      .then((res) => res.json())
+      .then((data) => setCar(data))
+      .catch((err) => console.error("Error fetching car:", err));
+  }, [id]);
 
   const [adviceForm, setAdviceForm] = useState({
     name: "",

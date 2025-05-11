@@ -116,9 +116,10 @@ router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVeh
 
 router.get('/browse-all-vehicles', (req, res) => {
 
-    const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage FROM vehicles v
+    const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage, m.makeName FROM vehicles v
     LEFT JOIN (SELECT vehicle, path FROM vehicle_images WHERE imageOrder = 1
-    ) vi ON v.vehicleID = vi.vehicle`;
+    ) vi ON v.vehicleID = vi.vehicle
+     JOIN Makes m ON v.make = m.makeID`;
 
     pool.query(allVehiclesQuery, (err, result) => {
         if (err) {
@@ -137,7 +138,7 @@ router.get('/browse-all-vehicles', (req, res) => {
  * 
  */
 
-router.get('/vehicle/:id', async (req, res) => {
+router.get('/vehicle-information/:id', async (req, res) => {
     const {id} = req.params;
     const car = await pool.query('SELECT * FROM vehicles WHERE vehicleID = ?', [id]);
     if (!car) return res.status(404).json({ error: "Unable to retrieve vehicle!" });
