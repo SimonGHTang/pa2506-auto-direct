@@ -1,21 +1,15 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
-//import cars from "../data/carData";
-//import getImageUrl from "../components/getImageUrl";
+import cars from "../data/carData";
+import getImageUrl from "../components/getImageUrl";
 import { Link } from "react-router-dom";
 
 function CarDetailPage() {
   const { id } = useParams();
   //const car = cars.find((c) => c.id === parseInt(id));
   const [car, setCar] = useState(null);
+  const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  useEffect(() => {
-    fetch(`http://localhost:3000/vehicle-information/${parseInt(id)}`)
-      .then((res) => res.json())
-      .then((data) => setCar(data))
-      .catch((err) => console.error("Error fetching car:", err));
-  }, [id]);
 
   const [adviceForm, setAdviceForm] = useState({
     name: "",
@@ -23,19 +17,29 @@ function CarDetailPage() {
     message: "",
   });
 
-  if (!car) return <div className="p-8">Car not found.</div>;
+  useEffect(() => {
+    fetch(`http://localhost:3000/vehicle/vehicle-information/${parseInt(id)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setCar(data.vehicle);
+        setImages(data.images);
+      })
+      .catch((err) => console.error("Error fetching car:", err));
+  }, [id]);
 
-  const handlePrev = () => {
-    setCurrentImageIndex((prev) =>
-      prev === 0 ? car.image.length - 1 : prev - 1
-    );
-  };
+	if (!car) return <div className="p-8">Car not found.</div>;
 
-  const handleNext = () => {
-    setCurrentImageIndex((prev) =>
-      prev === car.image.length - 1 ? 0 : prev + 1
-    );
-  };
+	const handlePrev = () => {
+		setCurrentImageIndex((prev) =>
+			prev === 0 ? images.length - 1 : prev - 1
+		);
+	};
+
+	const handleNext = () => {
+		setCurrentImageIndex((prev) =>
+			prev === images.length - 1 ? 0 : prev + 1
+		);
+	};
 
   const handleThumbnailClick = (index) => {
     setCurrentImageIndex(index);
@@ -50,7 +54,7 @@ function CarDetailPage() {
     e.preventDefault();
     console.log("Advice request submitted:", {
       ...adviceForm,
-      carId: car.id,
+      carId: car.vehicleID,
       carName: car.modelName,
     });
     alert("Thank you! Your request for advice has been sent.");
@@ -70,7 +74,8 @@ function CarDetailPage() {
         {/* Left: Image Carousel */}
         <div className="relative w-full">
           <img
-            src={getImageUrl(`../images/${car.image[currentImageIndex]}`)}
+            //src={getImageUrl(`../images/${car.image[currentImageIndex]}`)}
+            src={`http://localhost:3000/vehicle-images/${images[currentImageIndex].path}`}
             alt={car.name}
             className="w-full h-[400px] object-cover rounded-xl shadow-sm"
           />
@@ -123,10 +128,10 @@ function CarDetailPage() {
 
           {/* Thumbnails */}
           <div className="flex justify-center gap-2 mt-4 flex-wrap">
-            {car.image.map((img, index) => (
+            {images.map((img, index) => (
               <img
                 key={index}
-                src={getImageUrl(`../images/${img}`)}
+                src={`http://localhost:3000/vehicle-images/${img.path}`}
                 alt={`Thumbnail ${index + 1}`}
                 onClick={() => handleThumbnailClick(index)}
                 className={`w-20 h-14 object-cover rounded cursor-pointer border ${
@@ -141,7 +146,7 @@ function CarDetailPage() {
 
         {/* Right: Car Info */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900">{car.name}</h2>
+          <h2 className="text-4xl font-bold text-gray-900">{car.modelName}</h2>
           <p className="text-md text-gray-500 leading-relaxed">
             {car.description}
           </p>
@@ -302,7 +307,7 @@ function CarDetailPage() {
           </form>
         </div>
       </div>
-
+      
       {/* Similar Vehicles Section */}
       <div className="mt-16">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
