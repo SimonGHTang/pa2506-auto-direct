@@ -139,12 +139,34 @@ router.get('/browse-all-vehicles', (req, res) => {
  */
 
 router.get('/vehicle-information/:id', async (req, res) => {
-    const {id} = req.params;
-    const car = await pool.query('SELECT * FROM vehicles WHERE vehicleID = ?', [id]);
-    if (!car) return res.status(404).json({ error: "Unable to retrieve vehicle!" });
-    res.json(car[0]);
-    console.log(car[0]);
-  });  
+    const { id } = req.params;
+
+    const carQuery = 'SELECT * FROM vehicles WHERE vehicleID = ?';
+    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicle = ?';
+
+    pool.query(carQuery, [id], (err, carResult) => {
+        if (err) {
+            console.error('Error retrieving vehicle: ', err);
+            return res.status(500).send('Server unable to retrieve vehicle');
+        }
+
+        if (carResult.length === 0) {
+            return res.status(404).send('Vehicle not found');
+        }
+
+        pool.query(imagesQuery, [id], (imgErr, imageResults) => {
+            if (imgErr) {
+                console.error('Error retrieving images: ', imgErr);
+                return res.status(500).send('Server unable to retrieve vehicle images');
+            }
+
+            res.status(200).json({
+                vehicle: carResult[0],
+                images: imageResults
+            });
+        });
+    });
+});
 
 
 module.exports = router;
