@@ -23,19 +23,19 @@ function CarDetailPage() {
     message: "",
   });
 
-	if (!car) return <div className="p-8">Car not found.</div>;
+  if (!car) return <div className="p-8">Car not found.</div>;
 
-	const handlePrev = () => {
-		setCurrentImageIndex((prev) =>
-			prev === 0 ? car.image.length - 1 : prev - 1
-		);
-	};
+  const handlePrev = () => {
+    setCurrentImageIndex((prev) =>
+      prev === 0 ? car.image.length - 1 : prev - 1
+    );
+  };
 
-	const handleNext = () => {
-		setCurrentImageIndex((prev) =>
-			prev === car.image.length - 1 ? 0 : prev + 1
-		);
-	};
+  const handleNext = () => {
+    setCurrentImageIndex((prev) =>
+      prev === car.image.length - 1 ? 0 : prev + 1
+    );
+  };
 
   const handleThumbnailClick = (index) => {
     setCurrentImageIndex(index);
@@ -191,25 +191,45 @@ function CarDetailPage() {
           </h3>
           <div className="grid grid-cols-1 gap-6 text-gray-700">
             {[
-              { label: "Make", value: car.make },
-              { label: "Model Name", value: car.modelName || car.name },
-              { label: "Body Type", value: car.bodyType },
-              { label: "Fuel", value: car.fuel },
-              { label: "Drive Type", value: car.driveType },
-              { label: "Cylinders", value: car.cylinders },
-              { label: "Doors", value: car.doors },
-              { label: "Transmission", value: car.transmission },
+              { label: "Make", value: car.make, icon: "make.png" },
+              {
+                label: "Model Name",
+                value: car.modelName || car.name,
+                icon: "model.png",
+              },
+              { label: "Body Type", value: car.bodyType, icon: "body.png" },
+              { label: "Fuel", value: car.fuel, icon: "fuel.png" },
+              { label: "Drive Type", value: car.driveType, icon: "drive.png" },
+              {
+                label: "Cylinders",
+                value: car.cylinders,
+                icon: "cylinders.png",
+              },
+              { label: "Doors", value: car.doors, icon: "doors.png" },
+              {
+                label: "Transmission",
+                value: car.transmission,
+                icon: "transmission.png",
+              },
             ].map((item, idx) => (
               <div
                 key={idx}
-                className={`flex justify-between border-b pb-2 ${
+                className={`flex justify-between items-center border-b pb-2 ${
                   idx === 7 ? "border-none pb-0" : ""
                 }`}
               >
-                <span className="font-medium">{item.label}</span>
+                <span className="flex items-center font-medium text-gray-700">
+                  <img
+                    src={getImageUrl(`../assets/icons/${item.icon}`)}
+                    alt={item.label}
+                    className="w-5 h-5 mr-2"
+                  />
+                  {item.label}
+                </span>
                 <span>{item.value || "N/A"}</span>
               </div>
             ))}
+
             <div className="mt-4">
               <p className="text-gray-600">
                 <span className="font-medium text-gray-800">
