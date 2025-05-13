@@ -1,0 +1,77 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const express = require('express');
+const router = express.Router();
+const mysql = require('mysql2')
+const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
+const pool = mysql.createPool(connectionConfig);
+const multer = require('multer');
+const path = require('path');
+
+/*
+ * View All Unassigned Requests Function
+ * This function returns all of the advice requests that have been submitted by
+ * customers.
+*/
+
+router.get('/advice-requests/pending', (req, res) => {
+
+    // Once session management is fully implemented, we will probably need to
+    // check the that the accessing user has Employee or Administrator role
+
+    const pendingRequestsQuery = `SELECT * FROM advice_requests WHERE status = 'Pending',
+    employee = NULL`;
+
+    pool.query(pendingRequestsQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve advice requests');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
+/*
+ * Assign Advice Request Function
+ * This function assigns an advice request to an employee
+*/
+
+router.post('/advice-requests/assign/:id', async (req, res) => {
+    const {id} = req.params;
+    const employee = ''; // need to figure out how to get employeeID
+
+    const pickUpQuery = `UPDATE advice_requests SET employee = ? WHERE
+     requestID = ?`;
+    
+    pool.query(pickUpQuery), employee, [id], (err, result) => {
+        if (err) {
+            console.error('Error picking up advice request: ', err);
+            return res.status(500).send('Server unable to allocate advice request');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    }
+});
+
+/*
+ * View Advice Request Function
+ * This returns details of a singular advice request
+*/
+
+router.get('/advice-requests/:id', (req, res) => {
+    const {id} = req.params;
+
+    const getRequestQuery = `SELECT * FROM advice_requests WHERE requestID = ?`;
+
+    pool.query(getRequestQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error retrieving advice request: ', err);
+            return res.status(500).send('Server unable to retrieve advice request');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
+
