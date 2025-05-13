@@ -74,8 +74,10 @@ const insertVehicleImages = (req, res) => {
         return new Promise((resolve, reject) => {
             pool.query(insertImageQuery, [vehicleId, fileName, imageOrder], (err, result) => {
                 if (err) {
+                    console.log('Unable to insert image: ', err);
                     reject(err);
                 } else {
+                    console.log('Image inserted successfully:', result);
                     resolve(result);
                 }
             });

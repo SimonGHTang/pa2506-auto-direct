@@ -8,6 +8,8 @@ const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showSlider, setShowSlider] = useState(false); // user slider (desktop)
   const [showMobileMenu, setShowMobileMenu] = useState(false); // mobile menu slider
+  const [showAdminSubmenu, setShowAdminSubmenu] = useState(false); // admin submenu (desktop)
+  const [showAdminSubmenuMobile, setShowAdminSubmenuMobile] = useState(false); // admin submenu (mobile)
 
   const navigate = useNavigate();
 
@@ -71,13 +73,22 @@ const Navbar = () => {
 
               {/* Desktop Nav */}
               <nav className="hidden md:flex space-x-6">
-                <a href="/" className="hover:underline underline-offset-4 text-black">
+                <a
+                  href="/"
+                  className="hover:underline underline-offset-4 text-black"
+                >
                   Home
                 </a>
-                <a href="/browse" className="hover:underline underline-offset-4 text-black">
+                <a
+                  href="/browse"
+                  className="hover:underline underline-offset-4 text-black"
+                >
                   Browse Cars
                 </a>
-                <a href="/contact" className="hover:underline underline-offset-4 text-black">
+                <a
+                  href="/contact"
+                  className="hover:underline underline-offset-4 text-black"
+                >
                   Contact Us
                 </a>
               </nav>
@@ -107,7 +118,10 @@ const Navbar = () => {
               </button>
 
               {/* User Icon (desktop only) */}
-              <button onClick={handleUserClick} className="focus:outline-none hidden md:block">
+              <button
+                onClick={handleUserClick}
+                className="focus:outline-none hidden md:block"
+              >
                 <img
                   src={getImageUrl("../images/avatarHolder.png")}
                   alt="User"
@@ -127,7 +141,10 @@ const Navbar = () => {
       >
         <div className="p-4 flex justify-between items-center border-b">
           <h3 className="text-lg font-semibold text-gray-800">Welcome</h3>
-          <button onClick={closeSlider} className="text-gray-600 hover:text-gray-900 text-xl">
+          <button
+            onClick={closeSlider}
+            className="text-gray-600 hover:text-gray-900 text-xl"
+          >
             &times;
           </button>
         </div>
@@ -166,14 +183,57 @@ const Navbar = () => {
                 Profile Page
               </button>
               <button
-                onClick={() => {
-                  navigate("/approve");
-                  setShowSlider(false);
-                }}
+                onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
               >
-                Admin Page
+                Admin Options
               </button>
+
+              <div
+                className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                  showAdminSubmenu ? "max-h-[500px]" : "max-h-0"
+                }`}
+              >
+                <div className="pl-8 text-sm text-gray-700">
+                  <button
+                    onClick={() => navigate("/approve")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Vehicles
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/users")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Users
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/manufacturers")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Manufacturers
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/advice-queue")}
+                    className="block py-2 hover:underline"
+                  >
+                    Advice Request Queue
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/dealerships")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Dealerships
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/my-requests")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage My Requests
+                  </button>
+                </div>
+              </div>
+
               <button
                 onClick={handleLogout}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
@@ -193,13 +253,15 @@ const Navbar = () => {
       >
         <div className="p-4 flex justify-between items-center border-b">
           <h3 className="text-lg font-semibold text-gray-800">Menu</h3>
-          <button onClick={() => setShowMobileMenu(false)} className="text-gray-600 hover:text-gray-900 text-xl">
+          <button
+            onClick={() => setShowMobileMenu(false)}
+            className="text-gray-600 hover:text-gray-900 text-xl"
+          >
             &times;
           </button>
         </div>
 
         <div className="p-2 flex flex-col">
-          {/* Nav links */}
           <a
             href="/"
             onClick={() => setShowMobileMenu(false)}
@@ -222,13 +284,6 @@ const Navbar = () => {
             Add Vehicle
           </a>
           <a
-            href="/approve"
-            onClick={() => setShowMobileMenu(false)}
-            className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
-          >
-            Approve Cars
-          </a>
-          <a
             href="/contact"
             onClick={() => setShowMobileMenu(false)}
             className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
@@ -236,8 +291,6 @@ const Navbar = () => {
             Contact Us
           </a>
 
-
-          {/* User menu */}
           {!isLoggedIn ? (
             <>
               <button
@@ -271,14 +324,59 @@ const Navbar = () => {
                 Profile Page
               </button>
               <button
-                onClick={() => {
-                  navigate("/approve");
-                  setShowMobileMenu(false);
-                }}
+                onClick={() =>
+                  setShowAdminSubmenuMobile(!showAdminSubmenuMobile)
+                }
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
               >
-                Admin Page
+                Admin Options
               </button>
+
+              <div
+                className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                  showAdminSubmenuMobile ? "max-h-[500px]" : "max-h-0"
+                }`}
+              >
+                <div className="pl-8 text-sm text-gray-700">
+                  <button
+                    onClick={() => navigate("/approve")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Vehicles
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/users")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Users
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/manufacturers")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Manufacturers
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/advice-queue")}
+                    className="block py-2 hover:underline"
+                  >
+                    Advice Request Queue
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/dealerships")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage Dealerships
+                  </button>
+                  <button
+                    onClick={() => navigate("/admin/my-requests")}
+                    className="block py-2 hover:underline"
+                  >
+                    Manage My Requests
+                  </button>
+                </div>
+              </div>
+
               <button
                 onClick={handleLogout}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
