@@ -261,7 +261,7 @@ function CarDetailPage() {
             Nearby Dealerships
           </h3>
           <div className="w-full h-[400px] rounded-lg overflow-hidden shadow">
-            <LoadScript googleMapsApiKey="YOUR_GOOGLE_MAPS_API_KEY">
+            <LoadScript googleMapsApiKey="YOUR_GOOGLE_MAPS_API_KEY"> {/*You'll need to store this into and pull from config/connectionsConfig*/}
               <GoogleMap
                 mapContainerStyle={{ width: "100%", height: "100%" }}
                 center={{ lat: -33.8688, lng: 151.2093 }}
