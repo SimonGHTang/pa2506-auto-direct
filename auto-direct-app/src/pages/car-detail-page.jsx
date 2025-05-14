@@ -40,7 +40,7 @@ function CarDetailPage() {
   if (!car) return <div className="p-8">Car not found.</div>;
 
   // Image gallery controls
-  const handlePrev = () => {
+  const handlePrev = () =>
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
   const handleNext = () => {
@@ -51,11 +51,11 @@ function CarDetailPage() {
   };
 
   // Update form values as the user types
+  // Advice handlers
   const handleAdviceChange = (e) => {
     const { name, value } = e.target;
-    setAdviceForm((prev) => ({ ...prev, [name]: value }));
+    setAdviceForm((p) => ({ ...p, [name]: value }));
   };
-
   // Handle form submission: save advice request to localStorage
   const handleAdviceSubmit = (e) => {
     e.preventDefault();
@@ -91,6 +91,7 @@ function CarDetailPage() {
       {/* 🔹 Image + Car Info Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         {/* Image Gallery */}
+        {/* Image Carousel */}
         <div className="relative w-full">
           <img
             src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
@@ -150,7 +151,7 @@ function CarDetailPage() {
                   {item.value || "N/A"}
                 </span>
               </div>
-            ))}
+            </form>
           </div>
 
           {/* Action buttons: Test drive, purchase, advice */}
@@ -264,7 +265,7 @@ function CarDetailPage() {
                 </span>
                 <span>{item.value || "N/A"}</span>
               </div>
-            ))}
+            </form>
           </div>
         </div>
 
