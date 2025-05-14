@@ -194,7 +194,12 @@ function BrowsePage() {
                   </div>
 
                   <div className="mt-auto flex items-center justify-between">
-                    <p className="text-xl font-bold">${car.price}</p>
+                    <p className="text-xl font-bold">
+                      {new Intl.NumberFormat('en-AU', { // Format as currency
+                        style: 'currency',
+                        currency: 'AUD',
+                        }).format(car.price)}
+                    </p>
                     <button
                       onClick={() => navigate("/testDrive", { state: { car } })}
                       className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded shadow-sm"

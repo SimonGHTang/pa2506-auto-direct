@@ -143,7 +143,8 @@ router.get('/browse-all-vehicles', (req, res) => {
 router.get('/vehicle-information/:id', async (req, res) => {
     const { id } = req.params;
 
-    const carQuery = 'SELECT * FROM vehicles WHERE vehicleID = ?';
+    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.make = m.makeID 
+    WHERE vehicleID = ?`;
     const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicle = ?';
 
     pool.query(carQuery, [id], (err, carResult) => {

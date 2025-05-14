@@ -38,6 +38,13 @@ function CarDetailPage() {
 
   if (!car) return <div className="p-8">Car not found.</div>;
 
+  // Format car.price to display properly as currency
+
+  const priceFormat = new Intl.NumberFormat('en-AU', {
+    style: 'currency',
+    currency: 'AUD',
+  }).format(car.price);
+
   const handlePrev = () =>
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   const handleNext = () =>
@@ -173,11 +180,11 @@ function CarDetailPage() {
 
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900">{car.modelName}</h2>
+          <h2 className="text-4xl font-bold text-gray-900">{car.makeName + " " + car.modelName}</h2>
           <p className="text-md text-gray-500 leading-relaxed">
             {car.description}
           </p>
-          <p className="text-3xl text-blue-700 font-bold mt-4">${car.price}</p>
+          <p className="text-3xl text-blue-700 font-bold mt-4">{priceFormat}</p>
 
           <div className="mt-8 space-y-4">
             {[
@@ -225,7 +232,7 @@ function CarDetailPage() {
           </h3>
           <div className="grid gap-6 text-gray-700">
             {[
-              { label: "Make", value: car.make, icon: "make.svg" },
+              { label: "Make", value: car.makeName, icon: "make.svg" },
               { label: "Model Name", value: car.modelName, icon: "model.svg" },
               { label: "Body Type", value: car.bodyType, icon: "body.svg" },
               { label: "Fuel", value: car.fuel, icon: "fuel.svg" },
