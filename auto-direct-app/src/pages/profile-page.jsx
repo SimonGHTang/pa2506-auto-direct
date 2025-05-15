@@ -1,28 +1,25 @@
 // Description: This is a simple profile page component that displays user information and allows for editing the account.
 import React, { useState } from "react";
 import Cookies from 'js-cookie';
+import { useEffect } from "react";
 
 const ProfilePage = () =>  {
-	const [profileData, setProfileData] = useState(async () => {
-		try {
-			const token = Cookies.get("auto-direct-token");
-			const response = await fetch('http://localhost:3000/user/profile', {
-				method: 'GET',
-				headers: {
-					'Authorization': token,
-				},
-			});
+	const [profileData, setProfileData] = useState(null);
 
-			const result = await response.json()
-			console.log(result); // plox delete this before handover
-			// setProfileData(result.user);
-			return result.user;
-		} catch (error) {
-			console.error('Error requesting profile data:', error);
-		}
-
-		return null;
+	useEffect(() => {
+		const token = Cookies.get("auto-direct-token");
+		fetch('http://localhost:3000/user/profile', {
+			method: 'GET',
+			headers: {
+				'Authorization': token,
+			},
+		})
+		.then((res) => res.json())
+		.then((data) => {setProfileData(data.user)})
+		.catch((err) => console.error("Error retrieving user profile:", err));
 	});
+	
+  if (!profileData) return <div className="p-8">empty profile.</div>;
 	
 	return (
 		<div className="min-h-screen pt-24 px-4 bg-white">
@@ -48,31 +45,31 @@ const ProfilePage = () =>  {
 								<span className="block text-sm font-medium text-gray-500">
                   First Name
 								</span>
-								<p className="text-lg text-gray-800">John</p>
+								<p className="text-lg text-gray-800">{profileData.firstName}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">
                   Last Name
 								</span>
-								<p className="text-lg text-gray-800">Doe</p>
+								<p className="text-lg text-gray-800">{profileData.lastName}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">
                   Suburb / Postcode
 								</span>
-								<p className="text-lg text-gray-800">Parramatta 2150</p>
+								<p className="text-lg text-gray-800">{profileData.suburb} / {profileData.postcode}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">
                   Email Address
 								</span>
-								<p className="text-lg text-gray-800">user@example.com</p>
+								<p className="text-lg text-gray-800">{profileData.emailAddress}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">
                   Phone Number
 								</span>
-								<p className="text-lg text-gray-800">+61 412 345 678</p>
+								<p className="text-lg text-gray-800">{profileData.phoneNumber}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">
