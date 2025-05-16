@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import Cookies from 'js-cookie';
 import { useNavigate } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 
@@ -14,8 +15,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
+    setIsLoggedIn(!!Cookies.get("auto-direct-token"));
   }, []);
 
   const controlNavbar = () => {
