@@ -212,4 +212,4 @@ function ManageDealershipsPage() {
   );
 }
 
-export default AdviceRequestQueue;
+export default ManageDealershipsPage;
