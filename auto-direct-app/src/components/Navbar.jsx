@@ -135,11 +135,11 @@ const Navbar = () => {
 
       {/* User Slider (desktop only) */}
       <div
-        className={`fixed top-0 right-0 h-full w-64 bg-white shadow-sm font-medium z-50 transform transition-transform duration-300 ${
+        className={`fixed top-16 right-0 h-full w-64 bg-white border border-gray-300 font-normal z-50 transform transition-transform duration-300 ${
           showSlider ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="p-4 flex justify-between items-center border-b">
+        <div className="p-4  flex justify-between items-center border-b">
           <h3 className="text-lg font-semibold text-gray-800">Welcome</h3>
           <button
             onClick={closeSlider}
@@ -149,7 +149,7 @@ const Navbar = () => {
           </button>
         </div>
 
-        <div className="p-2 flex flex-col">
+        <div className=" flex flex-col">
           {!isLoggedIn ? (
             <>
               <button
@@ -157,7 +157,7 @@ const Navbar = () => {
                   navigate("/login");
                   setShowSlider(false);
                 }}
-                className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
+                className="text-gray-800 py-4 border-b hover:bg-gray-300 transition text-left px-4"
               >
                 Login
               </button>
@@ -166,7 +166,7 @@ const Navbar = () => {
                   navigate("/register");
                   setShowSlider(false);
                 }}
-                className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
+                className="text-gray-800 py-4 border-b hover:bg-gray-300 transition text-left px-4"
               >
                 Register
               </button>
