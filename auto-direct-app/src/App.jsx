@@ -19,7 +19,10 @@ import AddVehiclePage from "./pages/add-vehicle-page";
 import ApproveVehiclesPage from "./pages/approve-vehicles-page";
 import BookingTestDrive from "./pages/booking-test-drive";
 import AdviceRequestQueue from "./pages/advice-request-queue";
-
+import ManageUsersPage from "./pages/manage-users-page";
+// import ManageManufacturersPage from "./pages/manage-manufacturers-page";
+import ManageDealershipsPage from "./pages/manage-dealerships-page";
+// import ManageMyRequestsPage from "./pages/manage-myrequests-page"; // this is a regular user page to view and manage sent requests and their status
 import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
 
 // Main App component: Sets up routing and page layout structure
@@ -45,6 +48,13 @@ function App() {
           <Route path="/approve" element={<ApproveVehiclesPage />} />
           <Route path="/testDrive" element={<BookingTestDrive />} />
           <Route path="/advice-queue" element={<AdviceRequestQueue />} />
+          <Route path="/manage-users" element={<ManageUsersPage />} />
+          {/* <Route path="/manufacturers" element={<ManageManufacturersPage />} /> */}
+          <Route
+            path="/manage-dealerships"
+            element={<ManageDealershipsPage />}
+          />
+          {/* <Route path="/my-requests" element={<ManageMyRequestsPage />} /> */}
 
           {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
 
@@ -93,10 +103,7 @@ function App() {
             path="/all-listings-admin"
             element={<Placeholder text="Admin Listings Placeholder" />}
           />
-          <Route
-            path="/all-users"
-            element={<Placeholder text="View All Users (Admin) Placeholder" />}
-          />
+
           <Route
             path="/admin-approval"
             element={<Placeholder text="Admin Approval Page Placeholder" />}

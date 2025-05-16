@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import Cookies from 'js-cookie';
 import { useNavigate } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 
@@ -14,8 +15,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
+    setIsLoggedIn(!!Cookies.get("auto-direct-token"));
   }, []);
 
   const controlNavbar = () => {
@@ -202,7 +202,7 @@ const Navbar = () => {
                     Manage Vehicles
                   </button>
                   <button
-                    onClick={() => navigate("/users")}
+                    onClick={() => navigate("/manage-users")}
                     className="block py-2 hover:underline"
                   >
                     Manage Users
@@ -220,7 +220,7 @@ const Navbar = () => {
                     Advice Request Queue
                   </button>
                   <button
-                    onClick={() => navigate("/dealerships")}
+                    onClick={() => navigate("/manage-dealerships")}
                     className="block py-2 hover:underline"
                   >
                     Manage Dealerships
