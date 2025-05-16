@@ -162,7 +162,7 @@ function BrowsePage() {
             filteredCars.map((car) => (
               <div
                 key={car.vehicleID}
-                className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-2xl transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
+                className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-md transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
               >
                 <Link
                   to={`/car/${car.vehicleID}`} // this directs the user to the individual car page

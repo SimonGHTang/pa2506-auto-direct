@@ -54,14 +54,14 @@ const Navbar = () => {
     <>
       {/* Navbar */}
       <header
-        className={`fixed top-0 left-0 w-full z-50 bg-white text-black font-semibold shadow-sm transition-transform duration-300 ${
+        className={`fixed top-0 left-0 w-full z-50 bg-white text-black font-semibold  transition-transform duration-300 ${
           show ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="w-full px-4">
+        <div className="w-full px-4 ">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-10">
-              <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-5 ">
+              <div className="flex items-center space-x-3 hover:bg-gray-200 inline-block rounded transition">
                 <a href="/">
                   <img
                     src={getImageUrl("../images/logo.png")}
@@ -72,22 +72,22 @@ const Navbar = () => {
               </div>
 
               {/* Desktop Nav */}
-              <nav className="hidden md:flex space-x-6">
+              <nav className="hidden md:flex space-x-4  ">
                 <a
                   href="/"
-                  className="hover:underline underline-offset-4 text-black"
+                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
                 >
                   Home
                 </a>
                 <a
                   href="/browse"
-                  className="hover:underline underline-offset-4 text-black"
+                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
                 >
                   Browse Cars
                 </a>
                 <a
                   href="/contact"
-                  className="hover:underline underline-offset-4 text-black"
+                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
                 >
                   Contact Us
                 </a>
