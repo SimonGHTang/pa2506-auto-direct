@@ -202,7 +202,7 @@ const Navbar = () => {
                     Manage Vehicles
                   </button>
                   <button
-                    onClick={() => navigate("/users")}
+                    onClick={() => navigate("/manage-users")}
                     className="block py-2 hover:underline"
                   >
                     Manage Users
@@ -220,7 +220,7 @@ const Navbar = () => {
                     Advice Request Queue
                   </button>
                   <button
-                    onClick={() => navigate("/dealerships")}
+                    onClick={() => navigate("/manage-dealerships")}
                     className="block py-2 hover:underline"
                   >
                     Manage Dealerships
