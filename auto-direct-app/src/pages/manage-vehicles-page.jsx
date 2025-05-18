@@ -20,7 +20,7 @@ function ManageVehiclesPage() {
   }
 
   const handleEdit = (car) => {
-    setEditingCarId(car.id);
+    setEditingCarId(car.vehicleID);
     setEditData({ ...car });
   };
 
@@ -33,12 +33,61 @@ function ManageVehiclesPage() {
     setEditingCarId(null);
   };
 
-  const handleApprove = (car) => { // placeholder for approving vehicle
+  const handleApprove = async (car) => { // placeholder for approving vehicle
     console.log("Approving:", car);
+    try {
+      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/approve/${car.vehicleID}`, {
+        method: 'POST'
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to approve vehicle");
+      }
+
+      const result = response.json();
+      console.log('Server response:', result);
+      window.location.reload();
+    } catch (error) {
+      console.error('Error approving:', error);
+    }
   };
 
-  const handleReject = (car) => { //placeholder for rejecting vehicle
+  const handleReject = async (car) => { //placeholder for rejecting vehicle
     console.log("Rejecting:", car);
+        try {
+      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/reject/${car.vehicleID}`, {
+        method: 'POST'
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to reject vehicle");
+      }
+
+      const result = response.json();
+      console.log('Server response:', result);
+      window.location.reload();
+    } catch (error) {
+      console.error('Error rejecting:', error);
+    }
+  };
+
+const handleDelete = async (car) => { //placeholder for deleting vehicle
+    console.log("Deleting:", car);
+        try {
+      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/delete/${car.vehicleID}`, {
+        method: 'POST'
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to delete vehicle");
+      }
+
+      const result = response.json();
+      console.log('Server response:', result);
+      window.location.reload();
+    } catch (error) {
+      console.error('Error deleting:', error);
+    }
   };
 
   const filteredCars =
@@ -55,7 +104,7 @@ function ManageVehiclesPage() {
       {/* Filter + Search + Add Vehicle Row */}
       <div className="mb-4 flex justify-between items-center">
         <div className="flex gap-3">
-          {["All", "Pending Approval", "Approved"].map((approvalStatus) => (
+          {["All", "Pending Approval", "Approved", "Denied"].map((approvalStatus) => (
             <button
               key={approvalStatus}
               onClick={() => setFilterStatus(approvalStatus)}
@@ -110,10 +159,10 @@ function ManageVehiclesPage() {
             <tbody>
               {filteredCars.map((car) => (
                 <tr
-                  key={car.id}
+                  key={car.vehicleID}
                   className="border-b border-gray-200 hover:bg-gray-50 transition"
                 >
-                  {editingCarId === car.id ? (
+                  {editingCarId === car.vehicleID ? (
                     <>
                       <td className="py-3 px-4">
                         <input
@@ -234,34 +283,55 @@ function ManageVehiclesPage() {
                       <td className="py-3 px-4">{car.doors}</td>
                       <td className="py-3 px-4">{car.colour}</td>
                       <td className="py-3 px-4">{car.approvalStatus}</td>
-                      <td className="py-3 px-4 text-right flex gap-2">
+                      <td className="py-3 px-4 text-right flex items-center gap-2">
                         {car.approvalStatus === "Pending Approval" && (
                           <>
                             <button
                               onClick={() => handleApprove(car)}
-                              className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
+                              className="hover:bg-gray-100"
                             >
                             <img
-                                src="./images/approve_icon.png"
+                                src="http://localhost:5173/src/images/approve_icon.png"
                                 alt="Approve Vehicle"
-                                className="w-4 h-4"
+                                title="Approve Vehicle"
+                                className="w-6 h-6"
                             />
-                              Approve
                             </button>
                             <button
                               onClick={() => handleReject(car)}
-                              className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
+                              className="hover:bg-gray-100"
                             >
-                              Reject
+                            <img
+                                src="http://localhost:5173/src/images/reject_icon.png"
+                                alt="Reject Vehicle"
+                                title="Reject Vehicle"
+                                className="w-6 h-6"
+                            />
                             </button>
                           </>
                         )}
                         <button
                           onClick={() => handleEdit(car)}
-                          className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
+                          className="hover:bg-gray-100"
                         >
-                          Edit
+                        <img
+                            src="http://localhost:5173/src/images/edit_icon.png"
+                            alt="Edit Vehicle"
+                            title="Edit Vehicle"
+                            className="w-6 h-6"
+                        />
                         </button>
+                        <button
+                          onClick={() => handleDelete(car)}
+                          className="hover:bg-gray-100"
+                        >
+                        <img
+                            src="http://localhost:5173/src/images/delete_icon.png"
+                            alt="Delete Vehicle"
+                            title="Delete Vehicle"
+                            className="w-6 h-6"
+                        />
+                        </button>                        
                       </td>
                     </>
                   )}

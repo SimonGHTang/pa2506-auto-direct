@@ -191,5 +191,74 @@ router.get('/manage-vehicles', (req, res) => {
     });
 });
 
+/*
+* Approve Vehicle
+* This function is used to approve a vehicle listing within the Manage Vehicles
+* admin panel
+*/
+
+router.post('/manage-vehicles/approve/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Approved'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error approving vehicle:', err);
+            return res.status(500).send('Server unable to approve vehicle');
+        }
+        console.log("Approve result:", result);
+        res.status(200).json(result);
+    });
+
+});
+
+/*
+* Reject/Deny Vehicle
+* This function is used to reject/deny a vehicle listing within the Manage Vehicles
+* admin panel
+*/
+
+router.post('/manage-vehicles/reject/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error rejecting vehicle:', err);
+            return result.status(500).send('Server unable to reject vehicle');
+        }
+        console.log("Reject result:", result);
+        res.status(200).json(result);
+    });
+
+});
+
+/*
+* Reject/Deny Vehicle
+* This function is used to reject/deny a vehicle listing within the Manage Vehicles
+* admin panel
+* THIS IS ON HOLD FOR NOW, NEED TO ASK MARVIS ABOUT HARD DELETE VS SOFT DELETE
+*/
+
+router.post('/manage-vehicles/reject/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error rejecting vehicle:', err);
+            return result.status(500).send('Server unable to reject vehicle');
+        }
+        console.log("Reject result:", result);
+        res.status(200).json(result);
+    });
+
+});
 
 module.exports = router;
