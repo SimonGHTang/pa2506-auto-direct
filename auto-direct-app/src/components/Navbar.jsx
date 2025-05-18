@@ -196,7 +196,7 @@ const Navbar = () => {
               >
                 <div className="pl-8 text-sm text-gray-700">
                   <button
-                    onClick={() => navigate("/approve")}
+                    onClick={() => navigate("/manage-vehicles")}
                     className="block py-2 hover:underline"
                   >
                     Manage Vehicles

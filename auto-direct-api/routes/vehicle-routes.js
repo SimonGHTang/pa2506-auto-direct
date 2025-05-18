@@ -171,5 +171,25 @@ router.get('/vehicle-information/:id', async (req, res) => {
     });
 });
 
+/*
+* Manage Vehicles - Return all vehicles function
+* This function is used by the admin panel
+*/
+
+router.get('/manage-vehicles', (req, res) => {
+
+    const allVehiclesQuery = `SELECT v.*, m.makeName FROM vehicles v
+    JOIN Makes m ON v.make = m.makeID`;
+
+    pool.query(allVehiclesQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving vehicles: ', err);
+            return res.status(500).send('Server unable to retrieve vehicles');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
 
 module.exports = router;

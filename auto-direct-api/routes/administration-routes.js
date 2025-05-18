@@ -74,4 +74,27 @@ router.get('/advice-requests/:id', (req, res) => {
     });
 });
 
+/*
+* Manage Vehicles - Return all vehicles function
+*
+
+router.get('/manage-vehicles', (req, res) => {
+
+    const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage, m.makeName FROM vehicles v
+    LEFT JOIN (SELECT vehicle, path FROM vehicle_images WHERE imageOrder = 1
+    ) vi ON v.vehicleID = vi.vehicle
+     JOIN Makes m ON v.make = m.makeID`;
+
+    pool.query(allVehiclesQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving vehicles: ', err);
+            return res.status(500).send('Server unable to retrieve vehicles');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
+*/
+
 
