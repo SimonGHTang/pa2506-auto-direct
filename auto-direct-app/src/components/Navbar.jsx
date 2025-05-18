@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Cookies from 'js-cookie';
+import Cookies from "js-cookie";
 import { useNavigate } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 
@@ -208,7 +208,7 @@ const Navbar = () => {
                     Manage Users
                   </button>
                   <button
-                    onClick={() => navigate("/manufacturers")}
+                    onClick={() => navigate("/manage-manufacturers")}
                     className="block py-2 hover:underline"
                   >
                     Manage Manufacturers
