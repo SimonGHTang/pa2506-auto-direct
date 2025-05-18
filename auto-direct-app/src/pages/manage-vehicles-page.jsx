@@ -104,7 +104,7 @@ function ManageVehiclesPage() {
                 <th className="py-3 px-4 font-medium">Doors</th>
                 <th className="py-3 px-4 font-medium">Colour</th>
                 <th className="py-3 px-4 font-medium">Status</th>
-                <th className="py-3 px-4 font-medium text-right">Actions</th>
+                <th className="py-3 px-4 font-medium text-middle">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -241,6 +241,11 @@ function ManageVehiclesPage() {
                               onClick={() => handleApprove(car)}
                               className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
                             >
+                            <img
+                                src="./images/approve_icon.png"
+                                alt="Approve Vehicle"
+                                className="w-4 h-4"
+                            />
                               Approve
                             </button>
                             <button
