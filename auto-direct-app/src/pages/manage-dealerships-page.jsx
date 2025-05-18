@@ -10,6 +10,7 @@ function ManageDealershipsPage() {
       status: "Inactive",
     },
   ]);
+
   const [filterStatus, setFilterStatus] = useState("All");
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({
@@ -17,6 +18,15 @@ function ManageDealershipsPage() {
     location: "",
     status: "Active",
   });
+
+  const [showAddDealerForm, setShowAddDealerForm] = useState(false);
+  const [addDealerForm, setAddDealerForm] = useState({
+    dealerName: '',
+    streetNo: '',
+    streetName: '',
+    suburb: '',
+    postcode: ''
+  })
 
   const handleEdit = (dealership) => {
     setEditingId(dealership.id);
@@ -39,6 +49,8 @@ function ManageDealershipsPage() {
     setEditingId(null);
   };
 
+  /* Elwin's original Add a Dealer
+
   const handleAdd = () => {
     const newId = Date.now();
     setDealerships([
@@ -48,6 +60,23 @@ function ManageDealershipsPage() {
     setEditingId(newId);
     setEditData({ name: "", location: "", status: "Active" });
   };
+
+  */
+
+  const handleAddDealer = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/manage-dealerships/add', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify()
+      });
+
+      setShowAddDealerForm(false);
+    }
+    catch (error) {
+      console.error(error);
+    }
+  }
 
   const handleDelete = (id) => {
     setDealerships(dealerships.filter((d) => d.id !== id));
@@ -82,7 +111,7 @@ function ManageDealershipsPage() {
         </div>
         <div className="flex gap-3">
           <button
-            onClick={handleAdd}
+            onClick={() => setShowAddDealerForm(true)}
             className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
           >
             <span className="text-xl leading-none">＋</span> Add Dealership
@@ -178,7 +207,78 @@ function ManageDealershipsPage() {
           </tbody>
         </table>
       </div>
+
+    {/*Pop-up for Add Dealer form*/}
+
+      {showAddDealerForm && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm" onClick={() => setShowAddDealerForm(false)}>
+          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold mb-4">Add New Dealership</h3>
+            <input
+              name="name"
+              value={addDealerForm.dealerName}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, name: e.target.value })
+              }
+              placeholder="Dealership Name"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <input
+              name="streetno"
+              value={addDealerForm.streetNo}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Street Number"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <input
+              name="streetname"
+              value={addDealerForm.streetName}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Street Name"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <input
+              name="suburb"
+              value={addDealerForm.suburb}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Suburb"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <input
+              name="postcode"
+              value={addDealerForm.postcode}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Postcode"
+              className="w-full mb-3 border p-2 rounded"
+            />                                    
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setShowAddDealerForm(false)}
+                className="px-4 py-2 border rounded hover:bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddDealer}
+                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+      )}    
+
     </div>
+    
   );
 }
 
