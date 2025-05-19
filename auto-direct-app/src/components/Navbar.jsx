@@ -183,6 +183,15 @@ const Navbar = () => {
                 Profile Page
               </button>
               <button
+                onClick={() => {
+                  navigate("manage-my-requests"); //this is a regular user page
+                  setShowSlider(false);
+                }}
+                className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
+              >
+                Manage my requests
+              </button>
+              <button
                 onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
               >
@@ -224,12 +233,6 @@ const Navbar = () => {
                     className="block py-2 hover:underline"
                   >
                     Manage Dealerships
-                  </button>
-                  <button
-                    onClick={() => navigate("/my-requests")}
-                    className="block py-2 hover:underline"
-                  >
-                    Manage My Requests
                   </button>
                 </div>
               </div>
