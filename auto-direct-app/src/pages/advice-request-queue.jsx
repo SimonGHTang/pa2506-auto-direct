@@ -7,6 +7,7 @@ function AdviceRequestQueue() {
   const [filterStatus, setFilterStatus] = useState("All");
   const [replyBoxOpen, setReplyBoxOpen] = useState(null);
   const [replies, setReplies] = useState({});
+  const [employees, setEmployees] = useState(null)
 
   // Load from localStorage or use dummy data
   useEffect(() => {
@@ -39,11 +40,35 @@ function AdviceRequestQueue() {
         status: "Rejected",
       },
     ];
-
     setPendingList(data.filter((r) => r.status === "Pending"));
     setResolvedList(data.filter((r) => r.status === "Resolved"));
     setRejectedList(data.filter((r) => r.status === "Rejected"));
   }, []);
+
+  // Below retrieves the Employees for assigning advice requests
+
+  useEffect(() => {
+    fetch("http://localhost:3000/admin-routes/advice-requests/employees")
+      .then((res) => res.json())
+      .then((data) => setEmployees(data))
+      .catch((err) => console.error("Error fetching employees:", err));
+  }, []);
+
+  // Need to plug this in when an Employee selects an Employee in 'Assign To'
+
+  const handleAssignEmployee = (request, employee) => {
+    fetch(`http://localhost:3000/admin-routes/advice-requests/assign/${request}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employee }),
+    })
+    .then((res) => {
+      if (!res.ok) throw new Error("Unable to assign employee");
+      return res.json();
+    })
+    .catch((err) => console.error(err));
+
+  };
 
   // Save all to localStorage
   const updateLocalStorage = (pending, resolved, rejected) => {
@@ -139,6 +164,7 @@ function AdviceRequestQueue() {
                 <th className="py-3 px-4 font-medium">Message</th>
                 <th className="py-3 px-4 font-medium">Submitted</th>
                 <th className="py-3 px-4 font-medium">Status</th>
+                <th className="py-3 px-4 font-medium">Assigned To</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
@@ -154,6 +180,21 @@ function AdviceRequestQueue() {
                       {new Date(req.submittedAt).toLocaleString()}
                     </td>
                     <td className="py-3 px-4">{req.status}</td>
+                    <td> {/* This td will be the drop-down for Staff Assignment */}
+                      <select
+                        value={req.employee || ""}
+                        onChange={(e) => handleAssignEmployee(req.id, e.target.value)}
+                        className="border p-1 rounded"
+                      >
+                        <option value="">Assign employee</option>
+                        {employees &&
+                          employees.map((emp) => (
+                            <option key={emp.employeeID} value={emp.employeeID}>
+                              {emp.firstName + ' ' + emp.lastName}
+                            </option>
+                          ))}
+                      </select>
+                    </td>                    
                     <td className="py-3 px-4 text-right flex gap-2 justify-end">
                       {req.status === "Pending" && (
                         <>

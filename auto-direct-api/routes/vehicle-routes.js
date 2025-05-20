@@ -111,26 +111,58 @@ router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVeh
 */
 
 /*
-* Return all Vehicles Function
-* This function returns all vehicles for the Browse page
-* I imagine this will need to be amended significantly when we implement filtering
+* Browse Vehicles Function
+* This function returns all vehicles for the Browse page. At the beginning it
+* will return all vehicles. Applying filters calls this function again, but filter
+* parameters are handled and passed to the query.
 */
 
-router.get('/browse-all-vehicles', (req, res) => {
+router.get('/browse-vehicles', (req, res) => {
 
-    const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage, m.makeName FROM vehicles v
-    LEFT JOIN (SELECT vehicle, path FROM vehicle_images WHERE imageOrder = 1
-    ) vi ON v.vehicleID = vi.vehicle
-     JOIN Makes m ON v.make = m.makeID`;
+  const { make, price, transmission, bodyType, fuel } = req.query;
 
-    pool.query(allVehiclesQuery, (err, result) => {
-        if (err) {
-            console.error('Error retrieving vehicles: ', err);
-            return res.status(500).send('Server unable to retrieve vehicles');
-        }
-        console.log("Query result:", result);
-        res.status(200).json(result);
-    });
+  let browseQuery = `
+    SELECT v.*, vi.path AS mainImage, m.makeName
+    FROM vehicles v
+    LEFT JOIN (
+      SELECT vehicleID, path FROM vehicle_images WHERE imageOrder = 1
+    ) vi ON v.vehicleID = vi.vehicleID
+    JOIN Makes m ON v.makeID = m.makeID
+    WHERE 1=1
+  `;
+
+  const values = [];
+
+  if (make) {
+    browseQuery += " AND m.makeName = ?";
+    values.push(make);
+  }
+  if (price) {
+    browseQuery += " AND v.price <= ?";
+    values.push(price);
+  }
+  if (transmission) {
+    browseQuery += " AND v.transmission = ?";
+    values.push(transmission);
+  }
+  if (bodyType) {
+    browseQuery += " AND v.bodyType = ?";
+    values.push(bodyType);
+  }
+  if (fuel) {
+    browseQuery += " AND v.fuel = ?";
+    values.push(fuel);
+  }
+
+  pool.query(browseQuery, values, (err, result) => {
+    if (err) {
+      console.error('Error retrieving vehicles: ', err);
+      return res.status(500).send('Server unable to retrieve vehicles');
+    }
+
+    res.status(200).json(result);
+  });    
+
 });
 
 /*
@@ -143,9 +175,9 @@ router.get('/browse-all-vehicles', (req, res) => {
 router.get('/vehicle-information/:id', async (req, res) => {
     const { id } = req.params;
 
-    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.make = m.makeID 
+    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
-    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicle = ?';
+    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?';
 
     pool.query(carQuery, [id], (err, carResult) => {
         if (err) {
@@ -171,5 +203,94 @@ router.get('/vehicle-information/:id', async (req, res) => {
     });
 });
 
+/*
+* Manage Vehicles - Return all vehicles function
+* This function is used by the admin panel
+*/
+
+router.get('/manage-vehicles', (req, res) => {
+
+    const allVehiclesQuery = `SELECT v.*, m.makeName FROM vehicles v
+    JOIN Makes m ON v.makeID = m.makeID`;
+
+    pool.query(allVehiclesQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving vehicles: ', err);
+            return res.status(500).send('Server unable to retrieve vehicles');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
+/*
+* Approve Vehicle
+* This function is used to approve a vehicle listing within the Manage Vehicles
+* admin panel
+*/
+
+router.post('/manage-vehicles/approve/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Approved'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error approving vehicle:', err);
+            return res.status(500).send('Server unable to approve vehicle');
+        }
+        console.log("Approve result:", result);
+        res.status(200).json(result);
+    });
+
+});
+
+/*
+* Reject/Deny Vehicle
+* This function is used to reject/deny a vehicle listing within the Manage Vehicles
+* admin panel
+*/
+
+router.post('/manage-vehicles/reject/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error rejecting vehicle:', err);
+            return result.status(500).send('Server unable to reject vehicle');
+        }
+        console.log("Reject result:", result);
+        res.status(200).json(result);
+    });
+
+});
+
+/*
+* Delete Vehicle
+* This function is used to reject/deny a vehicle listing within the Manage Vehicles
+* admin panel
+* THIS IS ON HOLD FOR NOW, NEED TO ASK MARVIS ABOUT HARD DELETE VS SOFT DELETE
+*/
+
+router.post('/manage-vehicles/delete/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    WHERE vehicleID = ?`;
+
+    pool.query(approveQuery, [id], (err, result) => {
+        if (err) {
+            console.error('Error rejecting vehicle:', err);
+            return result.status(500).send('Server unable to reject vehicle');
+        }
+        console.log("Reject result:", result);
+        res.status(200).json(result);
+    });
+
+});
 
 module.exports = router;

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Cookies from 'js-cookie';
+import Cookies from "js-cookie";
 import { useNavigate } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 
@@ -43,7 +43,8 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+	Cookies.remove("auto-direct-token", { path: '' })
+	Cookies.remove('auto-direct-userID', { path: '' });
     setIsLoggedIn(false);
     setShowSlider(false);
     setShowMobileMenu(false);
@@ -183,6 +184,15 @@ const Navbar = () => {
                 Profile Page
               </button>
               <button
+                onClick={() => {
+                  navigate("manage-my-requests"); //this is a regular user page
+                  setShowSlider(false);
+                }}
+                className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
+              >
+                Manage my requests
+              </button>
+              <button
                 onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
               >
@@ -196,7 +206,7 @@ const Navbar = () => {
               >
                 <div className="pl-8 text-sm text-gray-700">
                   <button
-                    onClick={() => navigate("/approve")}
+                    onClick={() => navigate("/manage-vehicles")}
                     className="block py-2 hover:underline"
                   >
                     Manage Vehicles
@@ -208,7 +218,7 @@ const Navbar = () => {
                     Manage Users
                   </button>
                   <button
-                    onClick={() => navigate("/manufacturers")}
+                    onClick={() => navigate("/manage-manufacturers")}
                     className="block py-2 hover:underline"
                   >
                     Manage Manufacturers
@@ -224,12 +234,6 @@ const Navbar = () => {
                     className="block py-2 hover:underline"
                   >
                     Manage Dealerships
-                  </button>
-                  <button
-                    onClick={() => navigate("/my-requests")}
-                    className="block py-2 hover:underline"
-                  >
-                    Manage My Requests
                   </button>
                 </div>
               </div>

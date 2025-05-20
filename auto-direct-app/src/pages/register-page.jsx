@@ -8,6 +8,7 @@ const RegisterPage = () => {
   const navigate = useNavigate(); // useNavigate hook
 
 	// Set the JSON data fields
+	const [errorMessage, setErrorMessage] = useState(""); // To display errors
 	const [formData, setFormData] = useState({
 		firstName: "",
 		lastName: "",
@@ -37,11 +38,17 @@ const RegisterPage = () => {
 				body: JSON.stringify(formData),
 			});
 
-      if (!response.ok) {
-        console.error("Registration failed");
-        alert("Registration failed. Please check your details.");
-        return;
-      }
+			const data = response.json();
+			console.log(data);
+
+			if (!response.ok) {
+				console.error("Registration failed");
+				alert("Registration failed. Please check your details.");
+				
+				// If login failed, show an error
+				setErrorMessage(response.json().error || "Registration failed. Please try again.");
+				return;
+			}
 
       console.log("Registration successful");
 
@@ -224,6 +231,7 @@ const RegisterPage = () => {
 							className="w-full border border-blue-300 p-3 rounded text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
 						/>
 					</div>
+					{errorMessage && (<div className="text-red-600 text-sm text-center">{errorMessage}</div>)}
 
 					{/* Submit Button */}
 					<button

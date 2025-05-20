@@ -33,7 +33,8 @@ function Login() {
 
       if (response.ok && result.token) {
         // Save the token (or whatever your backend returns)
-		Cookies.set('auto-direct-token', result.token, { expires: 7, secure: true });
+		Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
+		Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
 
         // Redirect to home page
         navigate("/");

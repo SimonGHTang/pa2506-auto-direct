@@ -10,12 +10,35 @@ function ApproveVehiclesPage() {
   const [editData, setEditData] = useState({});
   const [filterStatus, setFilterStatus] = useState("All");
 
+  /*
 	useEffect(() => {
 		const pending = JSON.parse(localStorage.getItem("pendingCars")) || [];
 		const approved = JSON.parse(localStorage.getItem("cars")) || [];
 		setPendingList(pending);
 		setApprovedList(approved);
 	}, []);
+  */
+
+  useEffect(() => {
+  fetch("http://localhost:3000/vehicle/manage-vehicles")
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error("Failed to fetch vehicles");
+      }
+      return res.json();
+    })
+    .then((data) => {
+      // Split vehicles by approval status
+      const pending = data.filter((car) => car.status === "Pending");
+      const approved = data.filter((car) => car.status === "Approved");
+
+      setPendingList(pending);
+      setApprovedList(approved);
+    })
+    .catch((error) => {
+      console.error("Error fetching vehicles:", error);
+    });
+}, []);
 
 	const updateLocalStorage = (pending, approved) => {
 		localStorage.setItem("pendingCars", JSON.stringify(pending));

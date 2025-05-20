@@ -1,6 +1,8 @@
 const express = require('express');
 const userRoutes = require('./routes/user-routes');
 const vehicleRoutes = require('./routes/vehicle-routes');
+// const manufacturerRoutes = require('./routes/manufacturer-routes');
+const adminRoutes = require('./routes/admin-routes');
 const app = express();
 
 const cors = require("cors");
@@ -16,7 +18,9 @@ app.use(cors());
 app.use(express.json()); // Needed to parse JSON bodies
 app.use('/user', userRoutes);
 app.use('/vehicle', vehicleRoutes);
+// app.use('/manufacturer', manufacturerRoutes);
 app.use('/vehicle-images', express.static('vehicle-images'));
+app.use('./admin-routes', adminRoutes);
 
 connectDB();
 
