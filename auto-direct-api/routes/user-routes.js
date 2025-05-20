@@ -7,7 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 const { jwtKey } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication')
 const authorizeUser = require('../middleware/authorization')
-const { getRoleID, getUserRoles, createUserRole, getRoles } = require('../service/role-services.js')
+const { getRoleID, getUserRoles, createUserRole } = require('../service/role-services.js')
 const { getUserByEmail, createUser, getEmailPasswordRole, getUser } = require('../service/user-services.js')
 
 /*
