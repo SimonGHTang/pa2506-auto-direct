@@ -37,7 +37,7 @@ router.get('/advice-requests/pending', (req, res) => {
     // check the that the accessing user has Employee or Administrator role
 
     const pendingRequestsQuery = `SELECT * FROM advice_requests WHERE status = 'Pending',
-    employee = NULL`;
+    employeeID = NULL`;
 
     pool.query(pendingRequestsQuery, (err, result) => {
         if (err) {
@@ -58,7 +58,7 @@ router.post('/advice-requests/assign/:id', async (req, res) => {
     const {id} = req.params;
     const {employee} = req.body; // need to figure out how to get employeeID
 
-    const pickUpQuery = `UPDATE advice_requests SET employee = ? WHERE
+    const pickUpQuery = `UPDATE advice_requests SET employeeID = ? WHERE
      requestID = ?`;
     
     pool.query(pickUpQuery), [employee, id], (err, result) => {

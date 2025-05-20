@@ -8,6 +8,7 @@ const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
+const { v4: uuidv4 } = require('uuid');
 
 // Multer implementation for naming convention and saving to location
 
@@ -38,11 +39,12 @@ const insertVehicle = (req, res, next) => {
     const {make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description} = req.body;
     const approvalStatus = 'Pending Approval';
     
-    const vehicleQuery = `INSERT INTO vehicles (make, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus)
+	const vehicleNewID = uuidv4();
+    const vehicleQuery = `INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    pool.query(vehicleQuery, [make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus], (err, result) => {
+    pool.query(vehicleQuery, [vehicleNewID, make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus], (err, result) => {
         if (err) {
           console.error('Unable to insert vehicle: ', err);
           return res.status(500).send('Server error');
@@ -57,12 +59,13 @@ const insertVehicleImages = (req, res) => {
     const vehicleId = req.vehicleId;
     const files = req.files;
 
+	const imageNewID = uuidv4();
     if (!files || files.length === 0) {
         return res.status(400).send('No images were uploaded.');
     }
 
     const insertImageQuery = `
-        INSERT INTO vehicle_images (vehicle, path, imageOrder)
+        INSERT INTO vehicle_images (imageID, vehicleID, path, imageOrder)
         VALUES (?, ?, ?)
     `;
 

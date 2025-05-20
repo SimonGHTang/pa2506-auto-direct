@@ -7,4 +7,5 @@ const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
+const { v4: uuidv4 } = require('uuid');
 
