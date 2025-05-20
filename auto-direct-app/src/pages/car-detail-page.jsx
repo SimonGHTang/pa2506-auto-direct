@@ -29,7 +29,7 @@ function CarDetailPage() {
   const [purchaseForm, setPurchaseForm] = useState({ email: "" });
 
   useEffect(() => {
-    fetch(`http://localhost:3000/vehicle/vehicle-information`, { method: 'GET', body: {id: id}})
+    fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setCar(data.vehicle);
