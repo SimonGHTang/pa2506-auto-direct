@@ -43,7 +43,8 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+	Cookies.remove("auto-direct-token", { path: '' })
+	Cookies.remove('auto-direct-userID', { path: '' });
     setIsLoggedIn(false);
     setShowSlider(false);
     setShowMobileMenu(false);

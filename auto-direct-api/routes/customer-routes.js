@@ -1,25 +1,21 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
+const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
-const path = require('path');
 
 /*
  * View My Advice Requests Function
  * This function returns all of the advice requests that have been submitted by
  * a customer.
 */
-
 router.get('/view-advice-requests', (req, res) => {
 
     // Once session management where the user ID is stored is figured out
     // we will plug it into this API
 
-    const allRequestsQuery = `SELECT * FROM advice_requests WHERE requester
+    const allRequestsQuery = `SELECT * FROM advice_requests WHERE requesterID
     = ?`;
 
     pool.query(allRequestsQuery, (err, result) => {
@@ -36,7 +32,6 @@ router.get('/view-advice-requests', (req, res) => {
  * Cancel Advice Request Function
  * This function cancels an advice request that the customer has submitted.
 */
-
 router.post('/cancel-advice-request/:id', async (req, res) => {
     const {id} = req.params;
 

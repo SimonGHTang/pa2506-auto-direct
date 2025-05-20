@@ -3,106 +3,91 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
-const mysql = require('mysql2');
-// const { v4: uuidv4 } = require('uuid');
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
-const pool = mysql.createPool(connectionConfig);
+const { v4: uuidv4 } = require('uuid');
+const { jwtKey } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication')
 const authorizeUser = require('../middleware/authorization')
+const { getRoleID, getUserRoles, createUserRole, getRoles } = require('../service/role-services.js')
+const { getUserByEmail, createUser, getEmailPasswordRole, getUser } = require('../service/user-services.js')
 
 /*
  * Initial Register User Function
- * This function serves as an initial test for creating user accounts, and essentially
- * testing the write functionality to the database
 */
-router.post('/register', (req, res, next) => {
-	// ties the JSON object that we get in req.body
+router.post('/register', async (req, res) => {
 	try {
-		const {firstName, lastName, emailAddress, password, phoneNumber, streetNo, streetName, suburb, postcode} = req.body;
-		const salt = bcrypt.genSaltSync(12);
-		const passwordHash = bcrypt.hashSync(password, salt);
-		
-		// Prep SQL query with added timestamp fro createdAt
-		let createdTime = new Date(Date.now()).toISOString().replace('T', ' ').slice(0, 19);
-		const query = `INSERT INTO users (firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		`;
+		const { emailAddress, password } = req.body;
+		const emailExists = await getUserByEmail(emailAddress);
+		if (emailExists.length > 0) {
+			throw "Your chosen email is already registered";
+		}
+		req.body.passwordHash = bcrypt.hashSync(password, bcrypt.genSaltSync(12));
+		const userNewID = uuidv4();
+		const userRolesNewID = uuidv4();
+		const customerRoleID = await getRoleID('Customer');
 		
 		// Execute the query
-		pool.query(query, [firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode],
-			(err, result) => {
-				res.status(201).send('User has been added');
-			}
-		);
+		await createUser(userNewID, req.body);
+		await createUserRole( userRolesNewID, userNewID, customerRoleID )
+		res.status(201).send('User has been added');
 	} catch (err) {
-		console.error('Unable to insert user: ', err);
-		res.status(500).send('Server error');
+		res.status(400).json({error: "Server error: " + err});
 	}
 });
 
 // User login
 router.post('/login', async (req, res) => {
+	const { emailAddress, password } = req.body;
 	try {
-		const { emailAddress, password } = req.body;
-		const query = `SELECT userID, emailAddress, passwordHash FROM users WHERE (users.emailAddress = ?)`;
-		pool.query(query, [emailAddress, password],
-			(err, rows) => {
-				if (!rows) {
-					return res.status(401).json({ error: 'Authentication failed: no user match' });
-				}
-				let user = rows[0];
-				const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
-				if (!passwordMatch) {
-					return res.status(401).json({ error: 'Authentication failed: incorrect password' });
-				}
-				const token = jwt.sign({ userId: user.userID }, jwtKey, {	expiresIn: '7d' });
+		const rows = await getEmailPasswordRole(emailAddress, password);
+		if (rows.length == 0) {
+			return res.status(401).json({ message: 'There is no user by this email.' });
+		}
 
-				res.status(200).send({ token: token });
-			}
-		);
+		let user = rows[0];
+		const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
+		if (!passwordMatch) {
+			return res.status(401).json({ message: 'Email and password do not match.' });
+		}
+
+		const token = jwt.sign({ userId: user.userID }, jwtKey, {	expiresIn: '1d' });
+		const rolesData = await getUserRoles(user.userID);
+		roles = rolesData.map((row) => row.label);
+
+		res.status(200).send({ token: token, userID: user.userID, roles });
 	} catch (error) {
-		res.status(500).json({ error: 'Login failed' });
+		res.status(500).json({ error: 'Login failed: ' + error });
 	}
 });
 
-router.get('/profile', [ verifyToken, authorizeUser ], (req, res) => {
+// returns user profile
+router.get('/profile', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
-		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode FROM users WHERE (users.userID = ?)`;
-		pool.query(query, [req.userID, req.roles],
-			(err, rows) => {
-				if (!rows) {
-					return res.status(401).json({ error: 'Authentication failed: no user match' });
-				}
-				let user = rows[0];
-				res.status(200).json({ user: user });
-			}
-		);
+		const user = await getUser(req.userID);
+		res.status(200).json({ user: user });
 	} catch (error) {
-		res.status(500).json({ error: 'Login failed' });
+		res.status(500).json({ error: 'view profile failed: ' + error });
 	}
 });
 
-/*
- * Assign Customer Role Function
- * This function assigns the Customer role to a user
-*/
+router.put('/roles', [ verifyToken, authorizeUser ], async(req, res)=> {
+	try {
+		const userRoles = getUserRoles(req.userID);
+		if(!userRoles.includes('Adminstrator')) throw 'User is not an Administrator';
 
-/*
- * Assign Employee Role Function
- * This function assigns the Employee role to a user
-*/
+		const { userID, roles } = req.body;
 
-/*
- * Assign Manufacturer Role Function
- * This function assigns the Manufacturer role to a user
- * Users with the Manufacturer role can add/edit/remove vehicles that fall under
- * the ID of their manufacturer
-*/
+		roles.forEach(async (role) => {
+			const userRolesNewID = uuidv4();
+			const customerRoleID = await getRoleID(role);
 
-/*
- * Assign Administrator Role Function
- * This function assigns the Administrator role to a user
-*/
+			await createUserRole(userRolesNewID, userID, customerRoleID)
+		});
+
+		res.status(200).json({ roles: req.roles });
+	} catch (error) {
+		res.status(500).json({ error: 'roles update failed: ' + error });
+	}
+})
 
 /*
  * Remove Role Function

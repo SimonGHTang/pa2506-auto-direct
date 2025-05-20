@@ -15,9 +15,16 @@ const ProfilePage = () =>  {
 			},
 		})
 		.then((res) => res.json())
-		.then((data) => {setProfileData(data.user)})
+		.then((data) => {
+			if(data.message == 'jwt expired') {
+				Cookies.remove("auto-direct-token", { path: '' })
+				Cookies.remove('auto-direct-userID', { path: '' });
+				return;
+			}
+			setProfileData(data.user[0])}
+		)
 		.catch((err) => console.error("Error retrieving user profile:", err));
-	});
+	}, []);
 	
   if (!profileData) return <div className="p-8">empty profile.</div>;
 	

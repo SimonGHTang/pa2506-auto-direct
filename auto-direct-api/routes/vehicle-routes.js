@@ -119,9 +119,9 @@ router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVeh
 router.get('/browse-all-vehicles', (req, res) => {
 
     const allVehiclesQuery = `SELECT v.*, vi.path AS mainImage, m.makeName FROM vehicles v
-    LEFT JOIN (SELECT vehicle, path FROM vehicle_images WHERE imageOrder = 1
-    ) vi ON v.vehicleID = vi.vehicle
-     JOIN Makes m ON v.make = m.makeID`;
+    LEFT JOIN (SELECT vehicleID, path FROM vehicle_images WHERE imageOrder = 1
+    ) vi ON v.vehicleID = vi.vehicleID
+     JOIN Makes m ON v.makeID = m.makeID`;
 
     pool.query(allVehiclesQuery, (err, result) => {
         if (err) {
@@ -143,9 +143,9 @@ router.get('/browse-all-vehicles', (req, res) => {
 router.get('/vehicle-information/:id', async (req, res) => {
     const { id } = req.params;
 
-    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.make = m.makeID 
+    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
-    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicle = ?';
+    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?';
 
     pool.query(carQuery, [id], (err, carResult) => {
         if (err) {
@@ -179,7 +179,7 @@ router.get('/vehicle-information/:id', async (req, res) => {
 router.get('/manage-vehicles', (req, res) => {
 
     const allVehiclesQuery = `SELECT v.*, m.makeName FROM vehicles v
-    JOIN Makes m ON v.make = m.makeID`;
+    JOIN Makes m ON v.makeID = m.makeID`;
 
     pool.query(allVehiclesQuery, (err, result) => {
         if (err) {

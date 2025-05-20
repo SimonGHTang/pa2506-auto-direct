@@ -1,7 +1,7 @@
 // PA2506 Autos Direct Prototype
 // This is a React application with Tailwind CSS that serves as a prototype for an online car dealership platform.
 
-import React from "react";
+import { createContext } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
