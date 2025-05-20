@@ -146,7 +146,7 @@ function BrowsePage() {
             cars.map((car) => (
               <div
                 key={car.vehicleID}
-                className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-2xl transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
+                className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-md transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
               >
                 <Link to={`/car/${car.vehicleID}`} className="relative w-full h-56 overflow-hidden">
                   <img
