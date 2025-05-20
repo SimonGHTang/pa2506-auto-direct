@@ -10,7 +10,6 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema autos-direct
 -- -----------------------------------------------------
-DROP SCHEMA IF EXISTS `autos-direct` ;
 
 -- -----------------------------------------------------
 -- Schema autos-direct
@@ -21,8 +20,6 @@ USE `autos-direct` ;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`users`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`users` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`users` (
   `userID` VARCHAR(36) NOT NULL,
   `firstName` VARCHAR(45) NOT NULL,
@@ -45,8 +42,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`employees`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`employees` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`employees` (
   `employeeID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
@@ -65,8 +60,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`manufacturers`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`manufacturers` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturers` (
   `manufacturerID` VARCHAR(36) NOT NULL,
   `manufacturerName` VARCHAR(45) NOT NULL,
@@ -80,8 +73,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`makes`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`makes` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`makes` (
   `makeID` VARCHAR(36) NOT NULL,
   `manufacturerID` VARCHAR(36) NOT NULL,
@@ -99,8 +90,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`vehicles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`vehicles` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`vehicles` (
   `vehicleID` VARCHAR(36) NOT NULL,
   `makeID` VARCHAR(36) NOT NULL,
@@ -128,27 +117,25 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`advice_requests`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`advice_requests` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`advice_requests` (
   `requestID` VARCHAR(36) NOT NULL,
-  `requester` VARCHAR(36) NOT NULL,
-  `employee` VARCHAR(36) NULL DEFAULT NULL,
-  `vehicle` VARCHAR(36) NOT NULL,
+  `requesterID` VARCHAR(36) NOT NULL,
+  `employeeID` VARCHAR(36) NULL DEFAULT NULL,
+  `vehicleID` VARCHAR(36) NOT NULL,
   `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
   `description` LONGTEXT NOT NULL,
   PRIMARY KEY (`requestID`),
-  INDEX `requesterID-idx` (`requester` ASC) VISIBLE,
-  INDEX `employeeID-idx` (`employee` ASC) VISIBLE,
-  INDEX `vehicleID-idx` (`vehicle` ASC) VISIBLE,
+  INDEX `requesterID-idx` (`requesterID` ASC) VISIBLE,
+  INDEX `employeeID-idx` (`employeeID` ASC) VISIBLE,
+  INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
   CONSTRAINT `adviceRequests-employeeID`
-    FOREIGN KEY (`employee`)
+    FOREIGN KEY (`employeeID`)
     REFERENCES `autos-direct`.`employees` (`employeeID`),
   CONSTRAINT `adviceRequests-requesterID`
-    FOREIGN KEY (`requester`)
+    FOREIGN KEY (`requesterID`)
     REFERENCES `autos-direct`.`users` (`userID`),
   CONSTRAINT `adviceRequests-vehicleID`
-    FOREIGN KEY (`vehicle`)
+    FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
@@ -158,8 +145,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`bank_details`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`bank_details` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`bank_details` (
   `detailsID` VARCHAR(36) NOT NULL,
   `manufacturerID` VARCHAR(36) NOT NULL,
@@ -178,20 +163,18 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`dealers`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`dealers` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`dealers` (
   `dealerID` VARCHAR(36) NOT NULL,
-  `manufacturer` VARCHAR(36) NOT NULL,
+  `manufacturerID` VARCHAR(36) NOT NULL,
   `dealerName` VARCHAR(45) NOT NULL,
   `streetNo` VARCHAR(45) NOT NULL,
   `streetName` VARCHAR(45) NOT NULL,
   `suburb` VARCHAR(45) NOT NULL,
   `postcode` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`dealerID`),
-  INDEX `manufacturerID-idx` (`manufacturer` ASC) VISIBLE,
+  INDEX `manufacturerID-idx` (`manufacturerID` ASC) VISIBLE,
   CONSTRAINT `dealers-manufacturerID`
-    FOREIGN KEY (`manufacturer`)
+    FOREIGN KEY (`manufacturerID`)
     REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
@@ -199,20 +182,18 @@ COLLATE = utf8mb4_0900_ai_ci;
 
 
 -- -----------------------------------------------------
--- Table `autos-direct`.`manufacturer_images`
+-- Table `autos-direct`.`makes_images`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`manufacturer_images` ;
-
-CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturer_images` (
-  `imageID` VARCHAR(36) NOT NULL,
-  `manufacturer` VARCHAR(36) NOT NULL,
+CREATE TABLE IF NOT EXISTS `autos-direct`.`makes_images` (
+  `makesImageID` VARCHAR(36) NOT NULL,
+  `makesID` VARCHAR(36) NOT NULL,
   `path` VARCHAR(60) NOT NULL,
   `uploadedAt` DATETIME NOT NULL,
-  PRIMARY KEY (`imageID`),
-  INDEX `manufacturer_idx` (`manufacturer` ASC) VISIBLE,
-  CONSTRAINT `manufacturer`
-    FOREIGN KEY (`manufacturer`)
-    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`))
+  PRIMARY KEY (`makesImageID`),
+  INDEX `manufacturer_idx` (`makesID` ASC) VISIBLE,
+  CONSTRAINT `makes`
+    FOREIGN KEY (`makesID`)
+    REFERENCES `autos-direct`.`makes` (`makeID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -221,8 +202,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`notifications`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`notifications` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`notifications` (
   `notificationID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
@@ -243,8 +222,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`purchases`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`purchases` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`purchases` (
   `purchaseID` VARCHAR(36) NOT NULL,
   `purchaserID` VARCHAR(36) NOT NULL,
@@ -272,8 +249,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`roles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`roles` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`roles` (
   `roleID` VARCHAR(36) NOT NULL,
   `label` VARCHAR(45) NOT NULL,
@@ -286,8 +261,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`saved_vehicle`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`saved_vehicle` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`saved_vehicle` (
   `savedID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
@@ -310,8 +283,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`test_drive_bookings`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`test_drive_bookings` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
   `bookingID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
@@ -341,16 +312,14 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`user_images`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`user_images` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`user_images` (
   `imageID` VARCHAR(36) NOT NULL,
-  `user` VARCHAR(36) NOT NULL,
+  `userID` VARCHAR(36) NOT NULL,
   `uploadedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`imageID`),
-  INDEX `user_idx` (`user` ASC) VISIBLE,
+  INDEX `user_idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `user`
-    FOREIGN KEY (`user`)
+    FOREIGN KEY (`userID`)
     REFERENCES `autos-direct`.`users` (`userID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
@@ -360,8 +329,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`user_roles`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`user_roles` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
   `userRoleID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
@@ -388,8 +355,6 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`vehicle_images`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`vehicle_images` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`vehicle_images` (
   `imageID` VARCHAR(36) NOT NULL,
   `vehicleID` VARCHAR(36) NOT NULL,
@@ -405,6 +370,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`vehicle_images` (
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
+
 
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;

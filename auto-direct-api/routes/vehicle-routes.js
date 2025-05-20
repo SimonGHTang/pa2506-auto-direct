@@ -1,10 +1,8 @@
 // '/vehicle' api route
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
+const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
@@ -179,8 +177,8 @@ router.get('/browse-vehicles', (req, res) => {
  * 
  */
 
-router.get('/vehicle-information/:id', async (req, res) => {
-    const { id } = req.params;
+router.get('/vehicle-information/', async (req, res) => {
+    const { id } = req.body;
 
     const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
