@@ -21,12 +21,12 @@ function ManageDealershipsPage() {
 
   const [showAddDealerForm, setShowAddDealerForm] = useState(false);
   const [addDealerForm, setAddDealerForm] = useState({
-    dealerName: '',
-    streetNo: '',
-    streetName: '',
-    suburb: '',
-    postcode: ''
-  })
+    dealerName: "",
+    streetNo: "",
+    streetName: "",
+    suburb: "",
+    postcode: "",
+  });
 
   const handleEdit = (dealership) => {
     setEditingId(dealership.id);
@@ -65,18 +65,20 @@ function ManageDealershipsPage() {
 
   const handleAddDealer = async () => {
     try {
-      const response = await fetch('http://localhost:3000/manage-dealerships/add', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify()
-      });
+      const response = await fetch(
+        "http://localhost:3000/manage-dealerships/add",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(),
+        }
+      );
 
       setShowAddDealerForm(false);
-    }
-    catch (error) {
+    } catch (error) {
       console.error(error);
     }
-  }
+  };
 
   const handleDelete = (id) => {
     setDealerships(dealerships.filter((d) => d.id !== id));
@@ -208,11 +210,17 @@ function ManageDealershipsPage() {
         </table>
       </div>
 
-    {/*Pop-up for Add Dealer form*/}
+      {/*Pop-up for Add Dealer form*/}
 
       {showAddDealerForm && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm" onClick={() => setShowAddDealerForm(false)}>
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowAddDealerForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-lg font-semibold mb-4">Add New Dealership</h3>
             <input
               name="name"
@@ -258,7 +266,7 @@ function ManageDealershipsPage() {
               }
               placeholder="Postcode"
               className="w-full mb-3 border p-2 rounded"
-            />                                    
+            />
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowAddDealerForm(false)}
@@ -275,10 +283,8 @@ function ManageDealershipsPage() {
             </div>
           </div>
         </div>
-      )}    
-
+      )}
     </div>
-    
   );
 }
 

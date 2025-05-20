@@ -3,7 +3,9 @@ import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
 import { Link } from "react-router-dom";
-import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+
+import "leaflet/dist/leaflet.css";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 
 function CarDetailPage() {
   const { id } = useParams();
@@ -13,9 +15,16 @@ function CarDetailPage() {
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
-  const [bookingForm, setBookingForm] = useState({ time: "", customerNotes: "" });
+  const [bookingForm, setBookingForm] = useState({
+    time: "",
+    customerNotes: "",
+  });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
-  const [adviceForm, setAdviceForm] = useState({ name: "", email: "", message: "" });
+  const [adviceForm, setAdviceForm] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [purchaseForm, setPurchaseForm] = useState({ email: "" });
 
@@ -32,8 +41,9 @@ function CarDetailPage() {
   if (!car) return <div className="p-8">Car not found.</div>;
 
   // Format car.price for AUD
-  const priceFormat = new Intl.NumberFormat('en-AU', {
-    style: 'currency', currency: 'AUD'
+  const priceFormat = new Intl.NumberFormat("en-AU", {
+    style: "currency",
+    currency: "AUD",
   }).format(car.price);
 
   const handlePrev = () =>
@@ -70,7 +80,10 @@ function CarDetailPage() {
       status: "Pending",
     };
     const existing = JSON.parse(localStorage.getItem("adviceRequests")) || [];
-    localStorage.setItem("adviceRequests", JSON.stringify([...existing, newRequest]));
+    localStorage.setItem(
+      "adviceRequests",
+      JSON.stringify([...existing, newRequest])
+    );
     alert("Thank you! Your request for advice has been sent.");
     setAdviceForm({ name: "", email: "", message: "" });
     setShowAdviceForm(false);
@@ -83,7 +96,9 @@ function CarDetailPage() {
   };
   const handlePurchaseSubmit = (e) => {
     e.preventDefault();
-    alert(`Thank you! We'll contact you at ${purchaseForm.email} to complete your purchase.`);
+    alert(
+      `Thank you! We'll contact you at ${purchaseForm.email} to complete your purchase.`
+    );
     setPurchaseForm({ email: "" });
     setShowPurchaseForm(false);
   };
@@ -104,17 +119,43 @@ function CarDetailPage() {
             alt={car.name}
             className="w-full h-[400px] object-cover rounded-xl shadow-sm"
           />
-          <button onClick={handlePrev} className="absolute top-0 left-0 w-[10%] h-full flex items-center justify-start hover:bg-black/10 transition">
+          <button
+            onClick={handlePrev}
+            className="absolute top-0 left-0 w-[10%] h-full flex items-center justify-start hover:bg-black/10 transition"
+          >
             <div className="bg-white/60 rounded-full p-2 m-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="black"
+                strokeWidth="2"
+                className="w-3 h-3"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </div>
           </button>
-          <button onClick={handleNext} className="absolute top-0 right-0 w-[10%] h-full flex items-center justify-end hover:bg-black/10 transition">
+          <button
+            onClick={handleNext}
+            className="absolute top-0 right-0 w-[10%] h-full flex items-center justify-end hover:bg-black/10 transition"
+          >
             <div className="bg-white/60 rounded-full p-2 m-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="black"
+                strokeWidth="2"
+                className="w-3 h-3"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </div>
           </button>
@@ -138,7 +179,9 @@ function CarDetailPage() {
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
           <h2 className="text-4xl font-bold text-gray-900">{`${car.makeName} ${car.modelName}`}</h2>
-          <p className="text-md text-black leading-relaxed">{car.description}</p>
+          <p className="text-md text-black leading-relaxed">
+            {car.description}
+          </p>
           <p className="text-3xl text-black font-bold mt-4">{priceFormat}</p>
 
           <div className="mt-8 space-y-4">
@@ -149,7 +192,9 @@ function CarDetailPage() {
             ].map((it, i) => (
               <div key={i} className="flex justify-between border-b pb-2">
                 <span className="text-gray-500">{it.label}</span>
-                <span className="font-medium text-gray-800">{it.value || "N/A"}</span>
+                <span className="font-medium text-gray-800">
+                  {it.value || "N/A"}
+                </span>
               </div>
             ))}
           </div>
@@ -179,7 +224,9 @@ function CarDetailPage() {
 
       {/* Overview */}
       <div className="border border-gray-200 rounded-md p-6 bg-white">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">Vehicle Overview</h3>
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Vehicle Overview
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-gray-700">
           {[
             { label: "Make", value: car.makeName, icon: "make.svg" },
@@ -189,7 +236,11 @@ function CarDetailPage() {
             { label: "Drive Type", value: car.driveType, icon: "drive.svg" },
             { label: "Cylinders", value: car.cylinders, icon: "engine.svg" },
             { label: "Doors", value: car.doors, icon: "doors.svg" },
-            { label: "Transmission", value: car.transmission, icon: "transmission.svg" },
+            {
+              label: "Transmission",
+              value: car.transmission,
+              icon: "transmission.svg",
+            },
           ].map((it, i) => (
             <div key={i} className="flex items-center">
               <img
@@ -198,7 +249,9 @@ function CarDetailPage() {
                 className="w-5 h-5 mr-2"
               />
               <span className="font-normal text-gray-800">{it.label}:</span>
-              <span className="ml-auto font-medium text-gray-700">{it.value || "N/A"}</span>
+              <span className="ml-auto font-medium text-gray-700">
+                {it.value || "N/A"}
+              </span>
             </div>
           ))}
         </div>
@@ -206,25 +259,39 @@ function CarDetailPage() {
 
       {/* Map below overview */}
       <div className=" p-6 bg-white">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">Nearby Dealerships</h3>
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Nearby Dealerships
+        </h3>
         <div className="w-full h-[400px] rounded-lg overflow-hidden shadow">
-          <LoadScript googleMapsApiKey="YOUR_GOOGLE_MAPS_API_KEY">
-            <GoogleMap
-              mapContainerStyle={{ width: "100%", height: "100%" }}
-              center={{ lat: -33.8688, lng: 151.2093 }}
-              zoom={11}
-            >
-              <Marker position={{ lat: -33.8688, lng: 151.2093 }} />
-              <Marker position={{ lat: -33.8731, lng: 151.2065 }} />
-              <Marker position={{ lat: -33.865, lng: 151.2165 }} />
-            </GoogleMap>
-          </LoadScript>
+          {/* Map, this is now using Leaflet instead of google maps */}
+          <MapContainer
+            center={[-33.8688, 151.2093]}
+            zoom={13}
+            scrollWheelZoom={false}
+            style={{ width: "100%", height: "100%" }}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+            />
+            <Marker position={[-33.811557, 151.025636]}>
+              <Popup>Main Dealership</Popup>
+            </Marker>
+            <Marker position={[-33.8731, 151.2065]}>
+              <Popup>Dealership 2</Popup>
+            </Marker>
+            <Marker position={[-33.865, 151.2165]}>
+              <Popup>Dealership 3</Popup>
+            </Marker>
+          </MapContainer>
         </div>
       </div>
 
       {/* Similar Vehicles */}
       <div className="mt-16">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">Similar Vehicles</h3>
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Similar Vehicles
+        </h3>
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
           {similarCars.map((c) => (
             <Link
@@ -244,7 +311,12 @@ function CarDetailPage() {
                   {c.modelName} {c.make}
                 </h4>
                 <p className="text-sm text-gray-500 mb-2">{c.bodyType}</p>
-                <p className="text-blue-700 font-bold mt-auto">{new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(c.price)}</p>
+                <p className="text-blue-700 font-bold mt-auto">
+                  {new Intl.NumberFormat("en-AU", {
+                    style: "currency",
+                    currency: "AUD",
+                  }).format(c.price)}
+                </p>
               </div>
             </Link>
           ))}
@@ -253,15 +325,45 @@ function CarDetailPage() {
 
       {/* Booking Modal */}
       {showBookingForm && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm" onClick={() => setShowBookingForm(false)}>
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowBookingForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-xl font-bold mb-4">Book a Test Drive</h3>
             <form onSubmit={handleBookingSubmit} className="space-y-4">
-              <input type="datetime-local" name="time" required value={bookingForm.time} onChange={handleBookingChange} className="w-full border p-2 rounded" />
-              <textarea name="customerNotes" placeholder="Any notes or preferences?" value={bookingForm.customerNotes} onChange={handleBookingChange} className="w-full border p-2 rounded" />
+              <input
+                type="datetime-local"
+                name="time"
+                required
+                value={bookingForm.time}
+                onChange={handleBookingChange}
+                className="w-full border p-2 rounded"
+              />
+              <textarea
+                name="customerNotes"
+                placeholder="Any notes or preferences?"
+                value={bookingForm.customerNotes}
+                onChange={handleBookingChange}
+                className="w-full border p-2 rounded"
+              />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowBookingForm(false)} className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Cancel</button>
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+                <button
+                  type="button"
+                  onClick={() => setShowBookingForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Submit
+                </button>
               </div>
             </form>
           </div>
@@ -270,16 +372,59 @@ function CarDetailPage() {
 
       {/* Advice Modal */}
       {showAdviceForm && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm" onClick={() => setShowAdviceForm(false)}>
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-xl font-bold mb-4">Ask a Question about this Vehicle</h3>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowAdviceForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4">
+              Ask a Question about this Vehicle
+            </h3>
             <form onSubmit={handleAdviceSubmit} className="space-y-4">
-              <input type="text" name="name" required value={adviceForm.name} onChange={handleAdviceChange} placeholder="Your Name" className="w-full border p-2 rounded" />
-              <input type="email" name="email" required value={adviceForm.email} onChange={handleAdviceChange} placeholder="you@example.com" className="w-full border p-2 rounded" />
-              <textarea name="message" rows={3} required value={adviceForm.message} onChange={handleAdviceChange} placeholder="Your question..." className="w-full border p-2 rounded" />
+              <input
+                type="text"
+                name="name"
+                required
+                value={adviceForm.name}
+                onChange={handleAdviceChange}
+                placeholder="Your Name"
+                className="w-full border p-2 rounded"
+              />
+              <input
+                type="email"
+                name="email"
+                required
+                value={adviceForm.email}
+                onChange={handleAdviceChange}
+                placeholder="you@example.com"
+                className="w-full border p-2 rounded"
+              />
+              <textarea
+                name="message"
+                rows={3}
+                required
+                value={adviceForm.message}
+                onChange={handleAdviceChange}
+                placeholder="Your question..."
+                className="w-full border p-2 rounded"
+              />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowAdviceForm(false)} className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Cancel</button>
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Send</button>
+                <button
+                  type="button"
+                  onClick={() => setShowAdviceForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Send
+                </button>
               </div>
             </form>
           </div>
@@ -288,14 +433,39 @@ function CarDetailPage() {
 
       {/* Purchase Modal */}
       {showPurchaseForm && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm" onClick={() => setShowPurchaseForm(false)}>
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowPurchaseForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
             <form onSubmit={handlePurchaseSubmit} className="space-y-4">
-              <input type="email" name="email" required value={purchaseForm.email} onChange={handlePurchaseChange} placeholder="Your email address" className="w-full border p-2 rounded" />
+              <input
+                type="email"
+                name="email"
+                required
+                value={purchaseForm.email}
+                onChange={handlePurchaseChange}
+                placeholder="Your email address"
+                className="w-full border p-2 rounded"
+              />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowPurchaseForm(false)} className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Cancel</button>
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+                <button
+                  type="button"
+                  onClick={() => setShowPurchaseForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Submit
+                </button>
               </div>
             </form>
           </div>

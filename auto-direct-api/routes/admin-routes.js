@@ -6,6 +6,26 @@ const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 
 /*
+* Retrieve all Employees Function
+* This function returns all Employees of Auto's Direct. It will primarily be used
+* for Advice Request Assignment.
+*/
+
+router.get('/advice-requests/employees', (req, res) => {
+    const allEmployeesQuery = `SELECT employees.*, users.firstName, users.lastName
+    FROM employees JOIN users ON employees.userID = users.userID`;
+
+    pool.query(allEmployeesQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving employees:', err);
+            return res.status(500).send('Server unable to retrieve employees');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    })
+})
+
+/*
  * View All Unassigned Requests Function
  * This function returns all of the advice requests that have been submitted by
  * customers.
@@ -36,12 +56,12 @@ router.get('/advice-requests/pending', (req, res) => {
 
 router.post('/advice-requests/assign/:id', async (req, res) => {
     const {id} = req.params;
-    const employee = ''; // need to figure out how to get employeeID
+    const {employee} = req.body; // need to figure out how to get employeeID
 
     const pickUpQuery = `UPDATE advice_requests SET employee = ? WHERE
      requestID = ?`;
     
-    pool.query(pickUpQuery), employee, [id], (err, result) => {
+    pool.query(pickUpQuery), [employee, id], (err, result) => {
         if (err) {
             console.error('Error picking up advice request: ', err);
             return res.status(500).send('Server unable to allocate advice request');
@@ -94,4 +114,4 @@ router.get('/manage-vehicles', (req, res) => {
 
 */
 
-
+module.exports = router;

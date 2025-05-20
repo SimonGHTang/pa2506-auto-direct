@@ -9,43 +9,47 @@ function BrowsePage() {
   const [bodyTypeFilter, setBodyTypeFilter] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
 
+  const [filterOptions, setFilterOptions] = useState({
+    makes: [],
+    transmissions: [],
+    bodyTypes: [],
+    fuels: []
+  });
+
   const navigate = useNavigate();
 
-  // Fetch vehicle data from backend
+  // Fetch filter options on load
   useEffect(() => {
-    fetch("http://localhost:3000/vehicle/browse-all-vehicles")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch vehicles");
-        return res.json();
+    fetch("http://localhost:3000/vehicle/browse-vehicles")
+      .then((res) => res.json())
+      .then((data) => {
+        setCars(data);
+
+        // Extract filter values from the fetched cars
+        setFilterOptions({
+          makes: [...new Set(data.map((car) => car.makeName))],
+          transmissions: [...new Set(data.map((car) => car.transmission))],
+          bodyTypes: [...new Set(data.map((car) => car.bodyType))],
+          fuels: [...new Set(data.map((car) => car.fuel))]
+        });
       })
-      .then((data) => setCars(data))
-      .catch((error) => console.error("Error fetching vehicles:", error));
+      .catch((err) => console.error("Failed to fetch vehicles:", err));
   }, []);
 
-  // Generate filter options from live car data
-  const uniqueMakes = [...new Set(cars.map((car) => car.makeName))];
-  const uniqueTransmissions = [...new Set(cars.map((car) => car.transmission))];
-  const uniqueBodyTypes = [...new Set(cars.map((car) => car.bodyType))];
-  const uniqueFuelTypes = [...new Set(cars.map((car) => car.fuel))];
+  // Re-fetch vehicles when filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (makeFilter) params.append("make", makeFilter);
+    if (priceFilter) params.append("price", priceFilter);
+    if (transmissionFilter) params.append("transmission", transmissionFilter);
+    if (bodyTypeFilter) params.append("bodyType", bodyTypeFilter);
+    if (fuelFilter) params.append("fuel", fuelFilter);
 
-  // Apply filters
-  const filteredCars = cars.filter((car) => {
-    const matchesMake = makeFilter === "" || car.makeName === makeFilter;
-    const matchesPrice =
-      priceFilter === "" || parseInt(car.price) <= parseInt(priceFilter);
-    const matchesTransmission =
-      transmissionFilter === "" || car.transmission === transmissionFilter;
-    const matchesBodyType =
-      bodyTypeFilter === "" || car.bodyType === bodyTypeFilter;
-    const matchesFuel = fuelFilter === "" || car.fuel === fuelFilter;
-    return (
-      matchesMake &&
-      matchesPrice &&
-      matchesTransmission &&
-      matchesBodyType &&
-      matchesFuel
-    );
-  });
+    fetch(`http://localhost:3000/vehicle/browse-vehicles?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => setCars(data))
+      .catch((err) => console.error("Error fetching filtered cars:", err));
+  }, [makeFilter, priceFilter, transmissionFilter, bodyTypeFilter, fuelFilter]);
 
   return (
     <div className="p-8 pt-20 max-w-7xl mx-auto text-black">
@@ -53,34 +57,26 @@ function BrowsePage() {
         {/* Filter Sidebar */}
         <aside className="lg:col-span-1">
           <div className="bg-white p-6 rounded-xl space-y-5 sticky top-24">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Filter Vehicles
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">Filter Vehicles</h2>
 
             {/* Make Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
-                Make
-              </label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Make</label>
               <select
                 value={makeFilter}
                 onChange={(e) => setMakeFilter(e.target.value)}
                 className="w-full p-3 border-b border-gray-300 rounded-none focus:outline-none focus:border-blue-500"
               >
                 <option value="">All Makes</option>
-                {uniqueMakes.map((make, idx) => (
-                  <option key={idx} value={make}>
-                    {make}
-                  </option>
+                {filterOptions.makes.map((make, id) => (
+                  <option key={id} value={make}>{make}</option>
                 ))}
               </select>
             </div>
 
             {/* Price Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
-                Price
-              </label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Price</label>
               <select
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value)}
@@ -95,57 +91,45 @@ function BrowsePage() {
 
             {/* Transmission Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
-                Transmission
-              </label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Transmission</label>
               <select
                 value={transmissionFilter}
                 onChange={(e) => setTransmissionFilter(e.target.value)}
                 className="w-full p-3 border-b border-gray-300 rounded-none focus:outline-none focus:border-blue-500"
               >
                 <option value="">Any Transmission</option>
-                {uniqueTransmissions.map((type, idx) => (
-                  <option key={idx} value={type}>
-                    {type}
-                  </option>
+                {filterOptions.transmissions.map((type, id) => (
+                  <option key={id} value={type}>{type}</option>
                 ))}
               </select>
             </div>
 
             {/* Body Type Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
-                Body Type
-              </label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Body Type</label>
               <select
                 value={bodyTypeFilter}
                 onChange={(e) => setBodyTypeFilter(e.target.value)}
                 className="w-full p-3 border-b border-gray-300 rounded-none focus:outline-none focus:border-blue-500"
               >
                 <option value="">Any Body Type</option>
-                {uniqueBodyTypes.map((type, idx) => (
-                  <option key={idx} value={type}>
-                    {type}
-                  </option>
+                {filterOptions.bodyTypes.map((type, id) => (
+                  <option key={id} value={type}>{type}</option>
                 ))}
               </select>
             </div>
 
             {/* Fuel Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-1">
-                Fuel Type
-              </label>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Fuel Type</label>
               <select
                 value={fuelFilter}
                 onChange={(e) => setFuelFilter(e.target.value)}
                 className="w-full p-3 border-b border-gray-300 rounded-none focus:outline-none focus:border-blue-500"
               >
                 <option value="">Any Fuel Type</option>
-                {uniqueFuelTypes.map((type, idx) => (
-                  <option key={idx} value={type}>
-                    {type}
-                  </option>
+                {filterOptions.fuels.map((type, id) => (
+                  <option key={id} value={type}>{type}</option>
                 ))}
               </select>
             </div>
@@ -154,20 +138,17 @@ function BrowsePage() {
 
         {/* Vehicle Listings */}
         <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[500px]">
-          {filteredCars.length === 0 ? (
+          {cars.length === 0 ? (
             <div className="col-span-full text-center text-gray-500 text-lg my-auto">
               No cars found. Please adjust your filters.
             </div>
           ) : (
-            filteredCars.map((car) => (
+            cars.map((car) => (
               <div
                 key={car.vehicleID}
                 className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-2xl transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
               >
-                <Link
-                  to={`/car/${car.vehicleID}`} // this directs the user to the individual car page
-                  className="relative w-full h-56 overflow-hidden"
-                >
+                <Link to={`/car/${car.vehicleID}`} className="relative w-full h-56 overflow-hidden">
                   <img
                     src={`http://localhost:3000/vehicle-images/${car.mainImage}`}
                     alt={car.modelName}
@@ -177,7 +158,7 @@ function BrowsePage() {
 
                 <div className="p-4 flex flex-col flex-grow">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                    {car.makeName + ' ' + car.modelName}
+                    {car.makeName + " " + car.modelName}
                   </h3>
                   <p className="text-sm text-gray-500 mb-3">{car.description}</p>
 
@@ -195,10 +176,10 @@ function BrowsePage() {
 
                   <div className="mt-auto flex items-center justify-between">
                     <p className="text-xl font-bold">
-                      {new Intl.NumberFormat('en-AU', { // Format as currency
-                        style: 'currency',
-                        currency: 'AUD',
-                        }).format(car.price)}
+                      {new Intl.NumberFormat("en-AU", {
+                        style: "currency",
+                        currency: "AUD",
+                      }).format(car.price)}
                     </p>
                     <button
                       onClick={() => navigate("/testDrive", { state: { car } })}
@@ -218,4 +199,5 @@ function BrowsePage() {
 }
 
 export default BrowsePage;
+
 
