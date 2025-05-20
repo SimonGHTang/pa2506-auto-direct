@@ -9,6 +9,7 @@ const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const { getMakeID } = require('../service/make-services.js')
 
 // Multer implementation for naming convention and saving to location
 
@@ -35,22 +36,25 @@ const upload = multer({ storage: storage})
  * to be implemented. Just getting the functionality in for now.
 */
 
-const insertVehicle = (req, res, next) => {
-    const {make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description} = req.body;
+const insertVehicle =  async (req, res, next) => {
+    const {makeName, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description} = req.body;
     const approvalStatus = 'Pending Approval';
     
 	const vehicleNewID = uuidv4();
+	const makeID = await getMakeID(makeName);
     const vehicleQuery = `INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    pool.query(vehicleQuery, [vehicleNewID, make, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus], (err, result) => {
+
+
+    pool.query(vehicleQuery, [vehicleNewID, makeID, modelName, bodyType, fuelType, driveType, cylinders, doors, transmission, colour, price, description, approvalStatus], (err, result) => {
         if (err) {
           console.error('Unable to insert vehicle: ', err);
           return res.status(500).send('Server error');
         }
     
-        req.vehicleId = result.insertId;
+        req.vehicleId = vehicleNewID;
         next();
     });
 };
@@ -66,7 +70,7 @@ const insertVehicleImages = (req, res) => {
 
     const insertImageQuery = `
         INSERT INTO vehicle_images (imageID, vehicleID, path, imageOrder)
-        VALUES (?, ?, ?)
+        VALUES (?, ?, ?, ?)
     `;
 
     // Insert each image one by one incrementing imageOrder (we'll need to make this editable)
@@ -75,7 +79,7 @@ const insertVehicleImages = (req, res) => {
         const imageOrder = index + 1;
 
         return new Promise((resolve, reject) => {
-            pool.query(insertImageQuery, [vehicleId, fileName, imageOrder], (err, result) => {
+            pool.query(insertImageQuery, [imageNewID, vehicleId, fileName, imageOrder], (err, result) => {
                 if (err) {
                     console.log('Unable to insert image: ', err);
                     reject(err);

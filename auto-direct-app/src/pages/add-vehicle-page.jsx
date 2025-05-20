@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 const AddVehiclePage = () => {
   const [formData, setFormData] = useState({
-    make: "",
+    makeName: "",
     modelName: "",
     bodyType: "",
     fuelType: "",
@@ -73,9 +73,9 @@ const AddVehiclePage = () => {
         * a dropdown list of their available Makes
         */
           type="text"
-          name="make"
+          name="makeName"
           placeholder="Make - Enter 1 or 2 for now"
-          value={formData.make}
+          value={formData.makeName}
           onChange={handleChange}
           required
           className="w-full border p-3 rounded"
