@@ -416,3 +416,21 @@ COLLATE = utf8mb4_0900_ai_ci;
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
+
+INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN)
+VALUES 
+	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Fake Motors PTY LTD', '12345678987'),
+	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Test Motors PTY LTD', '98765432112');
+
+INSERT INTO makes (makeID, manufacturerID, makeName)
+VALUES 
+	('31cef30a-6d27-41af-b254-c8e1f467608f', '5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Fakesubishi'),
+	('692c6fe5-7360-4fea-bda1-53198d715629', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Testaru'),
+	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Testla');
+
+INSERT INTO roles(roleID, label)
+VALUES
+	('a18e5017-31fe-4f2b-b8c9-428c53e4159f', 'Administrator'),
+	('51b08f1e-7858-4f6a-8bae-22da44ad6925', 'Customer'),
+	('ffa43c74-e167-428f-8095-913669af4004', 'Dealer'),
+	('f717e308-64de-4a7a-a050-892221e982bf', 'Employee')
