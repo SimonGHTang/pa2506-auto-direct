@@ -67,8 +67,8 @@ const AddVehiclePage = () => {
 	fetch('http://localhost:3000/vehicle/makes')
 	.then((res) => { return res.json() })
 	.then((data) => {
-		console.log(data.makes);
-		setmakesData(data.makes);
+		let makesData = [ '', ...data.makes ];
+		setmakesData(makesData);
 	});
   }, [])
 
@@ -89,7 +89,7 @@ const AddVehiclePage = () => {
           required
           className="w-full border p-3 rounded"
         >
-			{ makes.length > 0 ? makes.map((make) => {return <option value={make.makeName}>{make.makeName}</option>}) : <></>}
+			{ makes.length > 0 ? makes.map((make, i) => {return <option value={make.makeName} key={i}>{make.makeName}</option>}) : <></>}
 		</select>
         <input
           type="text"
