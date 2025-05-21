@@ -20,7 +20,7 @@ app.use('/user', userRoutes);
 app.use('/vehicle', vehicleRoutes);
 // app.use('/manufacturer', manufacturerRoutes);
 app.use('/vehicle-images', express.static('vehicle-images'));
-app.use('./admin-routes', adminRoutes);
+app.use('/admin-routes', adminRoutes);
 
 connectDB();
 

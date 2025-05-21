@@ -135,7 +135,7 @@ router.get('/browse-vehicles', (req, res) => {
       SELECT vehicleID, path FROM vehicle_images WHERE imageOrder = 1
     ) vi ON v.vehicleID = vi.vehicleID
     JOIN Makes m ON v.makeID = m.makeID
-    WHERE 1=1
+    WHERE 1=1 AND v.approvalStatus = 'Approved'
   `;
 
   const values = [];
