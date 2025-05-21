@@ -75,7 +75,7 @@ const AddVehiclePage = () => {
   return (
     <div className="max-w-xl mx-auto p-6 pt-15">
       <h2 className="text-3xl font-bold mb-6">Add New Vehicle</h2>
-      <form onSubmit={handleSubmit} className="space-y-4" enctype="multipart/form-data">
+      <form onSubmit={handleSubmit} className="space-y-4" encType="multipart/form-data">
         <select
         /*
         * This input will eventually need to detect the Manufacturer and then present
