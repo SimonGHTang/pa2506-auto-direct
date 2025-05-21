@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 
 const AddVehiclePage = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +15,7 @@ const AddVehiclePage = () => {
     description: "",
     images: [],
   });
+  const [makes, setmakesData] = useState([]);
 
   // handleChange will get the form data and plug it into JSON above
   const handleChange = (e) => {
@@ -62,24 +63,34 @@ const AddVehiclePage = () => {
     }
   };
 
+  useEffect(() => {
+	fetch('http://localhost:3000/vehicle/makes')
+	.then((res) => { return res.json() })
+	.then((data) => {
+		let makesData = [ '', ...data.makes ];
+		setmakesData(makesData);
+	});
+  }, [])
 
   return (
     <div className="max-w-xl mx-auto p-6 pt-15">
       <h2 className="text-3xl font-bold mb-6">Add New Vehicle</h2>
       <form onSubmit={handleSubmit} className="space-y-4" enctype="multipart/form-data">
-        <input
+        <select
         /*
         * This input will eventually need to detect the Manufacturer and then present
         * a dropdown list of their available Makes
         */
           type="text"
           name="makeName"
-          placeholder="Make - Enter 1 or 2 for now"
+          placeholder="Select Make Name"
           value={formData.makeName}
           onChange={handleChange}
           required
           className="w-full border p-3 rounded"
-        />
+        >
+			{ makes.length > 0 ? makes.map((make, i) => {return <option value={make.makeName} key={i}>{make.makeName}</option>}) : <></>}
+		</select>
         <input
           type="text"
           name="modelName"

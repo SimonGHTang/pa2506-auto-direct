@@ -267,6 +267,37 @@ function ManageDealershipsPage() {
               placeholder="Postcode"
               className="w-full mb-3 border p-2 rounded"
             />
+            <input
+              name="Longitude"
+              value={addDealerForm.postcode}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Longitude"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <input
+              name="Latitude"
+              value={addDealerForm.postcode}
+              onChange={(e) =>
+                setAddDealerForm({ ...addDealerForm, location: e.target.value })
+              }
+              placeholder="Latitude"
+              className="w-full mb-3 border p-2 rounded"
+            />
+            <h4 className="text-lg font-semibold mb-4">
+              If you need help filling out Long and Lat visit{" "}
+              <a
+                href="https://www.openstreetmap.org/"
+                className="text-blue-600 hover:text-blue-800 underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                OpenStreetMap
+              </a>{" "}
+              for help
+            </h4>
+
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowAddDealerForm(false)}

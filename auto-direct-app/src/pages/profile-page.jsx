@@ -76,7 +76,7 @@ const ProfilePage = () =>  {
 								<span className="block text-sm font-medium text-gray-500">
                   Phone Number
 								</span>
-								<p className="text-lg text-gray-800">{profileData.phoneNumber}</p>
+								<p className="text-lg text-gray-800">{profileData.phone}</p>
 							</div>
 							<div>
 								<span className="block text-sm font-medium text-gray-500">

@@ -76,19 +76,19 @@ const Navbar = () => {
               <nav className="hidden md:flex space-x-4  ">
                 <a
                   href="/"
-                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
+                  className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Home
                 </a>
                 <a
                   href="/browse"
-                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
+                  className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Browse Cars
                 </a>
                 <a
                   href="/contact"
-                  className="inline-block  py-2  text-black hover:bg-gray-200 rounded transition"
+                  className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Contact Us
                 </a>
