@@ -308,4 +308,27 @@ router.get('/makes', async (req, res) => {
 	}
 })
 
+/* Function for submitting an advice request - needs to be complete */
+
+router.post('/request-advice/', async (req, res) => {
+
+    const adviceRequestQuery = `INSERT INTO advice_requests (requesterID, vehicleID, status, description)
+    VALUES (?, ?, ?, ?)`;
+
+    let status = 'Pending'
+
+    const { requester, vehicle, description } = req.body;
+
+    
+    pool.query(adviceRequestQuery, [requester, vehicle, status, description], (err, result) => {
+        if (err) {
+          console.error('Unable to submit advice request: ', err);
+          return res.status(500).send('Server error');
+        }
+        console.log("Submitted request:", result);
+        res.status(200).json(result);
+    });
+
+});
+
 module.exports = router;
