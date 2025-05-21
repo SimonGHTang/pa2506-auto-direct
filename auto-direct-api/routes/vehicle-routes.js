@@ -308,4 +308,10 @@ router.get('/makes', async (req, res) => {
 	}
 })
 
+router.post('/request-advice/:id', async (req, res) => {
+
+
+
+});
+
 module.exports = router;
