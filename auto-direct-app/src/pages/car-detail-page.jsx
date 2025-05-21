@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
 import { Link } from "react-router-dom";
+import Cookies from 'js-cookie';
 
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
@@ -12,6 +13,7 @@ function CarDetailPage() {
   const [car, setCar] = useState(null);
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const userID = Cookies.get('userID');
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -21,8 +23,6 @@ function CarDetailPage() {
   });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
   const [adviceForm, setAdviceForm] = useState({
-    name: "",
-    email: "",
     message: "",
   });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
@@ -74,18 +74,22 @@ function CarDetailPage() {
     const newRequest = {
       id: Date.now(),
       ...adviceForm,
-      carId: car.vehicleID,
-      carModel: car.modelName,
-      submittedAt: new Date().toISOString(),
-      status: "Pending",
+      carId: id,
+      user: userID
     };
-    const existing = JSON.parse(localStorage.getItem("adviceRequests")) || [];
-    localStorage.setItem(
-      "adviceRequests",
-      JSON.stringify([...existing, newRequest])
-    );
+
+    const adviceResponse = fetch("http://localhost:3000/vehicle/request-advice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requester: userID,
+          vehicleID: id,
+          description: adviceForm.message
+        }),
+      });
+    console.log(adviceResponse);
     alert("Thank you! Your request for advice has been sent.");
-    setAdviceForm({ name: "", email: "", message: "" });
+    setAdviceForm({message: "" });
     setShowAdviceForm(false);
   };
 
@@ -384,6 +388,7 @@ function CarDetailPage() {
               Ask a Question about this Vehicle
             </h3>
             <form onSubmit={handleAdviceSubmit} className="space-y-4">
+              {/*}
               <input
                 type="text"
                 name="name"
@@ -402,6 +407,7 @@ function CarDetailPage() {
                 placeholder="you@example.com"
                 className="w-full border p-2 rounded"
               />
+              */}
               <textarea
                 name="message"
                 rows={3}
