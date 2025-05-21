@@ -18,7 +18,23 @@ const getMakeID = async (makeName) => {
 	}
 };
 
-const getMakes = async (makeName) => {
+const getAllMakes = async () => {
+	try {
+		const query = `SELECT * FROM makes`
+		return new Promise((resolve, reject) => {
+			pool.query(query,
+			(err, result) => {
+				if (err) {reject(err)};
+				resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'error while querying roles: ' + err;
+	}
+};
+
+const getMakeByName = async (makeName) => {
 	try {
 		const query = `SELECT makeID, manufacturerID, makeName FROM makes WHERE makes.makeName = ?`
 		return new Promise((resolve, reject) => {
@@ -34,4 +50,4 @@ const getMakes = async (makeName) => {
 	}
 };
 
-module.exports = { getMakeID, getMakes };
+module.exports = { getMakeID, getAllMakes, getMakeByName };

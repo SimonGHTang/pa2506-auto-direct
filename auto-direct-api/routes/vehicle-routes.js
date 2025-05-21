@@ -9,7 +9,7 @@ const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
-const { getMakeID } = require('../service/make-services.js')
+const { getMakeID, getAllMakes } = require('../service/make-services.js')
 
 // Multer implementation for naming convention and saving to location
 
@@ -298,5 +298,14 @@ router.post('/manage-vehicles/delete/:id', async (req, res) => {
     });
 
 });
+
+router.get('/makes', async (req, res) => {
+	try {
+		const makes = await getAllMakes();
+		res.status(200).json({ makes: makes });
+	} catch (error) {
+		res.status(500).json({ error: 'Login failed: ' + error });
+	}
+})
 
 module.exports = router;
