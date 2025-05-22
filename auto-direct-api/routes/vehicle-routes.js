@@ -1,4 +1,6 @@
 // '/vehicle' api route
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
@@ -310,15 +312,15 @@ router.get('/makes', async (req, res) => {
 
 router.post('/request-advice/', async (req, res) => {
 
-    const adviceRequestQuery = `INSERT INTO advice_requests (requesterID, vehicleID, status, description)
-    VALUES (?, ?, ?, ?)`;
+    const adviceRequestQuery = `INSERT INTO advice_requests (requestID, requesterID, vehicleID, status, description)
+    VALUES (?, ?, ?, ?, ?)`;
 
     let status = 'Pending'
-
-    const { requester, vehicle, description } = req.body;
+    const requestID = uuidv4();
+    const { requester, vehicleID, description } = req.body;
 
     
-    pool.query(adviceRequestQuery, [requester, vehicle, status, description], (err, result) => {
+    pool.query(adviceRequestQuery, [requestID, requester, vehicleID, status, description], (err, result) => {
         if (err) {
           console.error('Unable to submit advice request: ', err);
           return res.status(500).send('Server error');

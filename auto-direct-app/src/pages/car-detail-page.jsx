@@ -14,7 +14,7 @@ function CarDetailPage() {
   const [car, setCar] = useState(null);
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const userID = Cookies.get('userID');
+  const userID = Cookies.get('auto-direct-userID');
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -97,7 +97,7 @@ function CarDetailPage() {
         }),
       });
     console.log(adviceResponse);
-    alert("Thank you! Your request for advice has been sent.");
+    alert(`Thank you! ${userID} Your request for advice on vehicle ${id} has been sent.`);
     setAdviceForm({message: "" });
     setShowAdviceForm(false);
   };
