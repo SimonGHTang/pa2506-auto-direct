@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Heart } from "lucide-react";
 
 function BrowsePage() {
   const [allCars, setAllCars] = useState([]);
@@ -16,6 +17,15 @@ function BrowsePage() {
     bodyTypes: [],
     fuels: []
   });
+
+   // Favorite state: track favorited car IDs
+  const [favorites, setFavorites] = useState([]);
+  const toggleFavorite = (id) => {
+    setFavorites(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
+  };
+
 
   // page values change itemsPerPage to show more or less items
   const [currentPage, setCurrentPage] = useState(1);
@@ -203,18 +213,31 @@ function BrowsePage() {
                       <p className="text-xl font-bold">
                         {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(car.price)}
                       </p>
-                      <button
-                        onClick={() => navigate("/testDrive", { state: { car } })}
-                        className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded shadow-sm"
-                      >
-                        Test drive
-                      </button>
+                      <div className="flex items-center space-x-2 px-1">
+                        {/* Favorite button */}
+                        <button
+                          onClick={() => toggleFavorite(car.vehicleID)}
+                          className={`p-2 rounded-full ${favorites.includes(car.vehicleID) ? ' bg-red-200 hover:bg-red-300' : ' hover:bg-gray-300'}`}
+                        >
+                          <Heart
+                            className={`w-5 h-5 ${favorites.includes(car.vehicleID) ? 'text-red-600' : 'text-gray-600'}`}
+                          />
+                        </button>
+                        {/* Test drive button */}
+                        <button
+                          onClick={() => navigate("/testDrive", { state: { car } })}
+                          className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded shadow-sm flex items-center"
+                        >
+                          Test drive
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
               ))
             )}
           </div>
+
           {/* page Controls with arrows */}
           {totalPages > 1 && (
             <div className="flex justify-center items-center space-x-4 mt-6">
@@ -247,4 +270,3 @@ function BrowsePage() {
 }
 
 export default BrowsePage;
-

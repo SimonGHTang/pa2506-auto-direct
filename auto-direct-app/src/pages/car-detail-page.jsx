@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { Heart } from "lucide-react";
 
 function CarDetailPage() {
   const { id } = useParams();
@@ -27,6 +28,14 @@ function CarDetailPage() {
   });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [purchaseForm, setPurchaseForm] = useState({ email: "" });
+
+  // Favorite state
+  const [favorites, setFavorites] = useState([]);
+  const toggleFavorite = carId => {
+    setFavorites(prev =>
+      prev.includes(carId) ? prev.filter(id => id !== carId) : [...prev, carId]
+    );
+  };
 
   useEffect(() => {
     fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
@@ -182,11 +191,18 @@ function CarDetailPage() {
 
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900">{`${car.makeName} ${car.modelName}`}</h2>
-          <p className="text-md text-black leading-relaxed">
-            {car.description}
-          </p>
+          <h2 className="text-4xl font-bold text-gray-900 flex items-center justify-between">
+            <span>{`${car.makeName} ${car.modelName}`}</span>
+            {/* Favorite button */}
+            <button onClick={() => toggleFavorite(car.id)} className="p-2">
+              <Heart className={`w-6 h-6 ${favorites.includes(car.id) ? 'text-red-600' : 'text-gray-600'}`} />
+            </button>
+          </h2>
+          <p className="text-md text-black leading-relaxed">{car.description}</p>
           <p className="text-3xl text-black font-bold mt-4">{priceFormat}</p>
+
+
+
 
           <div className="mt-8 space-y-4">
             {[
