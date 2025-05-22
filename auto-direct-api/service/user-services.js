@@ -2,22 +2,6 @@ const mysql = require('mysql2');
 const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 
-const getUserByEmail = (emailAddress) => {
-	try {
-		const query = `SELECT * FROM users WHERE (users.emailAddress = ?)`;
-		return new Promise((resolve, reject) => {
-			pool.query(query, [emailAddress],
-				(err, result) => {
-					if (err) {reject(err)};
-					resolve(result);
-				}
-			);
-		})
-	} catch (err) {
-		throw 'error while querying users: ' + err;
-	}
-};
-
 const createUser = async (userNewID, user ) => {
 	try {
 		const {firstName, lastName, emailAddress, passwordHash, phoneNumber, streetNo, streetName, suburb, postcode} = user;
@@ -31,7 +15,38 @@ const createUser = async (userNewID, user ) => {
 			pool.query(query, [
 				userNewID, firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode],
 				(err, result) => {
-					if (err) {reject(err)};
+				if (err) reject(err);
+					resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'error while creating user: ' + err;
+	}
+}
+
+const getAllUsers = () => {
+	try {
+		const query = `SELECT userID, firstName, lastName, emailAddress, phone, createdTime FROM users`;
+
+		return new Promise((resolve, reject) => {
+			pool.query(query, (err, result) => {
+				if (err) reject(err);
+				resolve(result);
+			})
+		})
+	} catch (err) {
+		throw 'error while querying user'
+	}
+}
+
+const getUserByEmail = (emailAddress) => {
+	try {
+		const query = `SELECT * FROM users WHERE (users.emailAddress = ?)`;
+		return new Promise((resolve, reject) => {
+			pool.query(query, [emailAddress],
+				(err, result) => {
+				if (err) reject(err);
 					resolve(result);
 				}
 			);
@@ -39,7 +54,7 @@ const createUser = async (userNewID, user ) => {
 	} catch (err) {
 		throw 'error while querying users: ' + err;
 	}
-}
+};
 
 const getEmailPasswordRole = async (emailAddress, password) => {
 	try {
@@ -47,7 +62,7 @@ const getEmailPasswordRole = async (emailAddress, password) => {
 		return new Promise((resolve, reject) => { 
 		pool.query(query, [emailAddress, password],
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result);
 			}
 		);
@@ -63,7 +78,7 @@ const getUser = async (userID) => {
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result);
 			}
 		);
@@ -82,7 +97,7 @@ const getUserAuth = async (userID) => {
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result);
 			}
 		);
@@ -92,4 +107,8 @@ const getUserAuth = async (userID) => {
 	}
 }
 
-module.exports = { getUserByEmail, createUser, getEmailPasswordRole, getUser, getUserAuth };
+const updateUserRole = async (newUserRoleID, userID, roleID) => {
+	const query = 'INSERT INTO '
+}
+
+module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUser, getUserAuth, updateUserRole };

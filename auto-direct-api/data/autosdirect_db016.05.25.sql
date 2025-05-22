@@ -391,5 +391,5 @@ INSERT INTO roles(roleID, label)
 VALUES
 	('a18e5017-31fe-4f2b-b8c9-428c53e4159f', 'Administrator'),
 	('51b08f1e-7858-4f6a-8bae-22da44ad6925', 'Customer'),
-	('ffa43c74-e167-428f-8095-913669af4004', 'Dealer'),
-	('f717e308-64de-4a7a-a050-892221e982bf', 'Manufacturer')
+	('ffa43c74-e167-428f-8095-913669af4004', 'Employee'),
+	('f717e308-64de-4a7a-a050-892221e982bf', 'Manufacturer');

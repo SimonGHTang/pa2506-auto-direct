@@ -5,10 +5,10 @@ const express = require('express');
 const router = express.Router();
 const { v4: uuidv4 } = require('uuid');
 const { jwtKey } = require('../config/connectionsConfig.js');
-const verifyToken = require('../middleware/authentication')
-const authorizeUser = require('../middleware/authorization')
-const { getRoleID, getUserRoles, createUserRole } = require('../service/role-services.js')
-const { getUserByEmail, createUser, getEmailPasswordRole, getUser } = require('../service/user-services.js')
+const verifyToken = require('../middleware/authentication');
+const authorizeUser = require('../middleware/authorization');
+const { getRoleIDByLabel, getUserRolesByID, createUserRole } = require('../service/role-services.js');
+const { getUserByEmail, createUser, getEmailPasswordRole, getUser } = require('../service/user-services.js');
 
 /*
  * Initial Register User Function
@@ -23,7 +23,7 @@ router.post('/register', async (req, res) => {
 		req.body.passwordHash = bcrypt.hashSync(password, bcrypt.genSaltSync(12));
 		const userNewID = uuidv4();
 		const userRolesNewID = uuidv4();
-		const customerRoleID = await getRoleID('Customer');
+		const customerRoleID = await getRoleIDByLabel('Customer');
 		
 		// Execute the query
 		await createUser(userNewID, req.body);
@@ -50,7 +50,7 @@ router.post('/login', async (req, res) => {
 		}
 
 		const token = jwt.sign({ userId: user.userID }, jwtKey, {	expiresIn: '1d' });
-		const rolesData = await getUserRoles(user.userID);
+		const rolesData = await getUserRolesByID(user.userID);
 		roles = rolesData.map((row) => row.label);
 
 		res.status(200).send({ token: token, userID: user.userID, roles });
@@ -78,7 +78,7 @@ router.put('/roles', [ verifyToken, authorizeUser ], async(req, res)=> {
 
 		roles.forEach(async (role) => {
 			const userRolesNewID = uuidv4();
-			const customerRoleID = await getRoleID(role);
+			const customerRoleID = await getRoleIDByLabel(role);
 
 			await createUserRole(userRolesNewID, userID, customerRoleID)
 		});

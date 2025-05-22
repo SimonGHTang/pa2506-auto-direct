@@ -8,7 +8,7 @@ const createUserRole = async ( userRolesNewID, userNewID, customerRoleID ) => {
 		return new Promise((resolve, reject) => {
 			pool.query(query, [ userRolesNewID, userNewID, customerRoleID ], 
 				(err, result) => {
-					if (err) {reject(err)};
+				if (err) reject(err);
 					resolve(result);
 				}
 			);
@@ -18,13 +18,13 @@ const createUserRole = async ( userRolesNewID, userNewID, customerRoleID ) => {
 	}
 }
 
-const getRoleID = async (roleLabel) => {
+const getRoleIDByLabel = async (roleLabel) => {
 	try {
 		const query = `SELECT roleID FROM roles WHERE roles.label = ?`
 		return new Promise((resolve, reject) => {
 			pool.query(query, [roleLabel], 
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result[0].roleID);
 				}
 			);
@@ -34,13 +34,13 @@ const getRoleID = async (roleLabel) => {
 	}
 };
 
-const getUserRoles = async (userID) => {
+const getUserRolesByID = async (userID) => {
 	try {
 		const query = `SELECT * FROM user_roles JOIN roles ON user_roles.roleID = roles.roleID WHERE user_roles.userID = ?;`
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result);
 				}
 			);
@@ -56,7 +56,7 @@ const getRoles = async () => {
 		return new Promise((resolve, reject) => {
 			pool.query(query,
 			(err, result) => {
-				if (err) {reject(err)};
+				if (err) reject(err);
 				resolve(result);
 				}
 			);
@@ -66,4 +66,4 @@ const getRoles = async () => {
 	}
 };
 
-module.exports = { getRoles, getRoleID, getUserRoles, createUserRole };
+module.exports = { getRoles, getRoleIDByLabel, getUserRolesByID, createUserRole };
