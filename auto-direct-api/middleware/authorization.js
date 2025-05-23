@@ -4,7 +4,7 @@ async function authorizeUser(req, res, next) {
 	try {
 		const roles = await getUserAuth(req.userID);
 		if (!roles) throw 'Authorization error: no user roles';
-		req.roles = roles.map((row) => row.role);
+		req.roles = roles.map((row) => row.label);
 
 		next();
 	} catch (error) {

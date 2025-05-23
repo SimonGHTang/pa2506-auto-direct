@@ -48,7 +48,7 @@ function AdviceRequestQueue() {
   // Below retrieves the Employees for assigning advice requests
 
   useEffect(() => {
-    fetch("http://localhost:3000/admin-routes/advice-requests/employees")
+    fetch("http://localhost:3000/admin/advice-requests/employees")
       .then((res) => res.json())
       .then((data) => setEmployees(data))
       .catch((err) => console.error("Error fetching employees:", err));
@@ -57,7 +57,7 @@ function AdviceRequestQueue() {
   // Need to plug this in when an Employee selects an Employee in 'Assign To'
 
   const handleAssignEmployee = (request, employee) => {
-    fetch(`http://localhost:3000/admin-routes/advice-requests/assign/${request}`, {
+    fetch(`http://localhost:3000/admin/advice-requests/assign/${request}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ employee }),

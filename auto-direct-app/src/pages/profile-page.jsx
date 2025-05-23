@@ -1,7 +1,6 @@
 // Description: This is a simple profile page component that displays user information and allows for editing the account.
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
-import { useEffect } from "react";
 
 const ProfilePage = () =>  {
 	const [profileData, setProfileData] = useState(null);
