@@ -3,14 +3,17 @@ const router = express.Router();
 const mysql = require('mysql2')
 const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
-const multer = require('multer');
+const { v4: uuidv4 } = require('uuid');
 
+const verifyToken = require('../middleware/authentication');
+const authorizeUser = require('../middleware/authorization');
+const { createUserRole, getAllUserRoles, getRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
+const { getAllUsers, updateUser } = require('../service/user-services.js');
 /*
 * Retrieve all Employees Function
 * This function returns all Employees of Auto's Direct. It will primarily be used
 * for Advice Request Assignment.
 */
-
 router.get('/advice-requests/employees', (req, res) => {
     const allEmployeesQuery = `SELECT employees.*, users.firstName, users.lastName
     FROM employees JOIN users ON employees.userID = users.userID`;
@@ -23,7 +26,7 @@ router.get('/advice-requests/employees', (req, res) => {
         console.log("Query result:", result);
         res.status(200).json(result);
     })
-})
+});
 
 /*
  * View All Unassigned Requests Function
@@ -31,7 +34,7 @@ router.get('/advice-requests/employees', (req, res) => {
  * customers.
 */
 
-router.get('/advice-requests/pending', (req, res) => {
+router.get('/advice-requests/pending', [ verifyToken, authorizeUser ], (req, res) => {
 
     // Once session management is fully implemented, we will probably need to
     // check the that the accessing user has Employee or Administrator role
@@ -53,15 +56,16 @@ router.get('/advice-requests/pending', (req, res) => {
  * Assign Advice Request Function
  * This function assigns an advice request to an employee
 */
-
-router.post('/advice-requests/assign/:id', async (req, res) => {
-    const {id} = req.params;
-    const {employee} = req.body; // need to figure out how to get employeeID
+router.post('/advice-requests/assign/:id', [ verifyToken, authorizeUser ], async (req, res) => {
+    const {requestID} = req.params;
+    const {employeeID} = req.userID;
+	const userRoles = await getUserRolesByID(userID);
+	if (!userRoles.includes('Employee')) throw 'User not an employee';
 
     const pickUpQuery = `UPDATE advice_requests SET employeeID = ? WHERE
      requestID = ?`;
     
-    pool.query(pickUpQuery), [employee, id], (err, result) => {
+    pool.query(pickUpQuery), [employeeID, requestID], (err, result) => {
         if (err) {
             console.error('Error picking up advice request: ', err);
             return res.status(500).send('Server unable to allocate advice request');
@@ -75,7 +79,6 @@ router.post('/advice-requests/assign/:id', async (req, res) => {
  * View Advice Request Function
  * This returns details of a singular advice request
 */
-
 router.get('/advice-requests/:id', (req, res) => {
     const {id} = req.params;
 
@@ -113,5 +116,76 @@ router.get('/manage-vehicles', (req, res) => {
 });
 
 */
+
+// -------- Manage Users --------
+
+//get users and roles
+router.get("/users", [ verifyToken, authorizeUser ], async (req, res) => {
+	try {
+		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
+		const users = await getAllUsers();
+		const usersRoles = await getAllUserRoles();
+		resUsers = users.map((user) => {
+			let userRoles = usersRoles.filter((role) => role.userID == user.userID)
+			user.roles = userRoles.map((roles) => roles.label);
+
+			return user;
+		});
+
+		res.status(200).json({users: resUsers});
+	} catch (err) {
+		res.status(500).json({error: 'get users error: ' + err})
+	}
+});
+
+//update user and roles
+router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
+	try {
+		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
+
+		const { userID, firstName, lastName, emailAddress, phone, roles: changedUserRoles } = req.body.user;
+		const allRoles = await getAllRoles();
+
+		let currentUserRoles = await getUserRolesByID(userID);
+		currentUserRoles = currentUserRoles.map((role) => role.label);
+		let deleteRoles = currentUserRoles.filter(x => !changedUserRoles.includes(x));
+		let addedRoles = changedUserRoles.filter(x => !currentUserRoles.includes(x));
+
+		if(deleteRoles.length > 0) {
+			deleteRoles.array.forEach( async (roleLabel) => {
+				let deleteRoleID = allRoles.find((role) => role.label = roleLabel)
+				await deleteUserRoleByUserIDAndLabel(userID, deleteRoleID)
+			});
+		}
+
+		if(addedRoles.length > 0) {
+			addedRoles.array.forEach( async (roleLabel) => {
+				const newUserRoleID = uuidv4();
+				const addRoleID = allRoles.find((role) => role.label = roleLabel)
+				await createUserRole( newUserRoleID, userID, addRoleID );
+			});
+		}
+
+		const query = await updateUser(userID, firstName, lastName, emailAddress, phone);
+		res.status(200).json({message: query})
+	} catch (err) {
+		res.status(500).json({error: 'insert user roles failure: ' + err})
+	}
+});
+
+//delete user
+router.delete("/user", [ verifyToken, authorizeUser ], async (req, res) => {
+	try {
+		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
+
+		// const { userID } = req.body;
+		// const role = rolesData.find((role) => { role.label == newRoleLabel });
+
+		// const query = await updateUserRole(newUserRoleID, userID, role.roleID);
+		res.status(200)//.json({message: query})
+	} catch (err) {
+		res.status(500).json({error: 'insert user roles failure: ' + err})
+	}
+});
 
 module.exports = router;

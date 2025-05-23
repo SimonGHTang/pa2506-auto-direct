@@ -88,14 +88,11 @@ const getUser = async (userID) => {
 	}
 }
 
-const getUserAuth = async (userID) => {
+const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber) => {
 	try {
-		const query = `SELECT label FROM users 
-			LEFT OUTER JOIN user_roles ON users.userID = user_roles.userID
-			JOIN roles ON user_roles.roleID = roles.roleID
-			WHERE (users.userID = ?)`;
+		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ? WHERE userID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [userID],
+			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, userID],
 			(err, result) => {
 				if (err) reject(err);
 				resolve(result);
@@ -107,8 +104,4 @@ const getUserAuth = async (userID) => {
 	}
 }
 
-const updateUserRole = async (newUserRoleID, userID, roleID) => {
-	const query = 'INSERT INTO '
-}
-
-module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUser, getUserAuth, updateUserRole };
+module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUser, updateUser };
