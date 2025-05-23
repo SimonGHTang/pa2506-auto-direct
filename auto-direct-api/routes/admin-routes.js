@@ -29,6 +29,28 @@ router.get('/advice-requests/employees', (req, res) => {
 });
 
 /*
+* View All Advice Requests Function
+*
+*/
+
+router.get('/advice-requests/all', (req, res) => {
+
+    // Once session management is fully implemented, we will probably need to
+    // check the that the accessing user has Employee or Administrator role
+
+    const pendingRequestsQuery = `SELECT * FROM advice_requests`;
+
+    pool.query(pendingRequestsQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve advice requests');
+        }
+        console.log("Query result:", result);
+        res.status(200).json(result);
+    });
+});
+
+/*
  * View All Unassigned Requests Function
  * This function returns all of the advice requests that have been submitted by
  * customers.

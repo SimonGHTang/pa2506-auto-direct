@@ -190,7 +190,7 @@ const Navbar = () => {
                 }}
                 className="text-gray-800 py-4 border-b hover:bg-gray-50 transition text-left px-4"
               >
-                Manage my requests
+                Manage My Requests
               </button>
               <button
                 onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}

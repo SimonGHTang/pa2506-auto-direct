@@ -8,6 +8,8 @@ function AdviceRequestQueue() {
   const [replyBoxOpen, setReplyBoxOpen] = useState(null);
   const [replies, setReplies] = useState({});
   const [employees, setEmployees] = useState(null)
+  const [assignments, setAssignments] = useState({});
+  const [showSave, setShowSave] = useState({});
 
   // Load from localStorage or use dummy data
   useEffect(() => {
@@ -44,6 +46,14 @@ function AdviceRequestQueue() {
     setResolvedList(data.filter((r) => r.status === "Resolved"));
     setRejectedList(data.filter((r) => r.status === "Rejected"));
   }, []);
+
+    useEffect(() => {
+      fetch("http://localhost:3000/vehicle/manage-vehicles")
+        .then((res) => res.json())
+        .then((data) => setCars(data))
+        .catch((err) => console.error("Error fetching cars:", err));
+    }, []);
+
 
   // Below retrieves the Employees for assigning advice requests
 
@@ -165,7 +175,7 @@ function AdviceRequestQueue() {
                 <th className="py-3 px-4 font-medium">Submitted</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium">Assigned To</th>
-                <th className="py-3 px-4 font-medium text-right">Actions</th>
+                <th className="py-3 px-4 font-medium text-right"></th>
               </tr>
             </thead>
             <tbody>
@@ -181,37 +191,36 @@ function AdviceRequestQueue() {
                     </td>
                     <td className="py-3 px-4">{req.status}</td>
                     <td> {/* This td will be the drop-down for Staff Assignment */}
-                      <select
-                        value={req.employee || ""}
-                        onChange={(e) => handleAssignEmployee(req.id, e.target.value)}
-                        className="border p-1 rounded"
-                      >
-                        <option value="">Assign employee</option>
-                        {employees &&
-                          employees.map((emp) => (
-                            <option key={emp.employeeID} value={emp.employeeID}>
-                              {emp.firstName + ' ' + emp.lastName}
-                            </option>
-                          ))}
-                      </select>
+                    <select
+                      value={assignments[req.id] ?? req.employee ?? ""}
+                      onChange={(e) => {
+                        const selected = e.target.value;
+                        setAssignments((prev) => ({ ...prev, [req.id]: selected }));
+                        setShowSave((prev) => ({ ...prev, [req.id]: true }));
+                      }}
+                      className="border p-1 rounded"
+                    >
+                      <option value="">Assign employee</option>
+                      {employees &&
+                        employees.map((emp) => (
+                          <option key={emp.employeeID} value={emp.employeeID}>
+                            {emp.firstName + ' ' + emp.lastName}
+                          </option>
+                    ))}
+                    </select>
                     </td>                    
                     <td className="py-3 px-4 text-right flex gap-2 justify-end">
-                      {req.status === "Pending" && (
-                        <>
-                          <button
-                            onClick={() => handleReply(req.id)}
-                            className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                          >
-                            {replyBoxOpen === req.id ? "Cancel" : "Reply"}
-                          </button>
-                          <button
-                            onClick={() => handleReject(req)}
-                            className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      )}
+                    {showSave[req.id] && (
+                      <button
+                        onClick={() => {
+                          handleAssignEmployee(req.id, assignments[req.id]);
+                          setShowSave((prev) => ({ ...prev, [req.id]: false }));
+                        }}
+                        className="ml-2 text-sm bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700"
+                      >
+                        Save
+                      </button>
+                    )}
                     </td>
                   </tr>
 
