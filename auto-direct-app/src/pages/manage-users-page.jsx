@@ -22,12 +22,15 @@ function ManageUsersPage() {
   const handleSaveClick = (user) => {
 	/*
 	fetch /admin/updateUser
-	user in body
+	auth header like above
+	user object in body in request body. eg user: { userID: something something, email: 'email@email.com', roles: ['admin role', 'customer role'] }
 
+	put a timeout modal that says server success/fail?
 	*/
   };
 
   const handleDelete = (id) => {
+	//working on delete
     const confirmed = window.confirm(
       "Are you sure you want to delete this user?"
     );
