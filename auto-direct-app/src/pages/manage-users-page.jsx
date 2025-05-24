@@ -44,7 +44,7 @@ function ManageUsersPage() {
 			return;
 		}
 		
-		const updatedUsers = users.filter((u) => u.id !== id);
+		const updatedUsers = users.filter((u) => u.userID !== userID);
 		setUsers(updatedUsers);
 	})
   };
