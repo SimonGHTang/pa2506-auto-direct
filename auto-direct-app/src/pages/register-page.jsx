@@ -38,9 +38,6 @@ const RegisterPage = () => {
 				body: JSON.stringify(formData),
 			});
 
-			const data = response.json();
-			console.log(data);
-
 			if (!response.ok) {
 				console.error("Registration failed");
 				alert("Registration failed. Please check your details.");

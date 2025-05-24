@@ -8,7 +8,7 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 		setFormData({ ...user, [e.target.name]: e.target.value });
 	};
 
-	const toggleEdit = () => {console.log(isEditing); setIsEditing(!isEditing)};
+	const toggleEdit = () => {setIsEditing(!isEditing)};
 
 	const handleSaveClick = () => {
 		toggleEdit();

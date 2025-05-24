@@ -56,7 +56,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`employees` (
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `employees-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`))
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -150,7 +151,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`advice_requests` (
     REFERENCES `autos-direct`.`employees` (`employeeID`),
   CONSTRAINT `adviceRequests-requesterID`
     FOREIGN KEY (`requesterID`)
-    REFERENCES `autos-direct`.`users` (`userID`),
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE,
   CONSTRAINT `adviceRequests-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -240,7 +242,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`notifications` (
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `notifications-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`))
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -266,7 +269,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`purchases` (
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
   CONSTRAINT `purchases-purchaser`
     FOREIGN KEY (`purchaserID`)
-    REFERENCES `autos-direct`.`users` (`userID`),
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE,
   CONSTRAINT `purchases-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -304,7 +308,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`saved_vehicle` (
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
   CONSTRAINT `savedVehicle-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`),
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE,
   CONSTRAINT `savedVehicle-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -335,7 +340,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
     REFERENCES `autos-direct`.`dealers` (`dealerID`),
   CONSTRAINT `testDriveBookings-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`),
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE,
   CONSTRAINT `testDriveBookings-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -357,7 +363,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_images` (
   INDEX `user_idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `user`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`))
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -385,7 +392,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
     REFERENCES `autos-direct`.`roles` (`roleID`),
   CONSTRAINT `userRoles-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`))
+    REFERENCES `autos-direct`.`users` (`userID`)
+	ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -424,13 +432,25 @@ VALUES
 
 INSERT INTO makes (makeID, manufacturerID, makeName)
 VALUES 
-	('31cef30a-6d27-41af-b254-c8e1f467608f', '5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Fakesubishi'),
-	('692c6fe5-7360-4fea-bda1-53198d715629', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Testaru'),
-	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Testla');
+	('31cef30a-6d27-41af-b254-c8e1f467608f', '5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Mitsubishi'),
+	('692c6fe5-7360-4fea-bda1-53198d715629', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Subaru'),
+	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Polestar');
 
-INSERT INTO roles(roleID, label)
+INSERT INTO roles (roleID, label)
 VALUES
 	('a18e5017-31fe-4f2b-b8c9-428c53e4159f', 'Administrator'),
 	('51b08f1e-7858-4f6a-8bae-22da44ad6925', 'Customer'),
-	('ffa43c74-e167-428f-8095-913669af4004', 'Dealer'),
-	('f717e308-64de-4a7a-a050-892221e982bf', 'Employee')
+	('ffa43c74-e167-428f-8095-913669af4004', 'Manufacturer'),
+	('f717e308-64de-4a7a-a050-892221e982bf', 'Employee');
+
+INSERT INTO users (userID, firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode)
+VALUES
+	('c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'simon', 'tang', 'abc@gmail.com', '$2b$12$OcbGGwPN4I26Nc82MNBnhuGfZV6hmyidPUCHejUgDHQ7TE2CDOuKy', '123', '2025-05-20 12:20:30', '123', 'password is 123', 'sydney', '1123'),
+	('42275d22-49f4-4232-90bb-bce2b4922c55', 'test1', 'test2', 'test@test.com', '$2b$12$3pjxsgvMYV6OgLShE1yCdeBDIxQVGl81Mz03ICkcbWVAfytRe9efS', '123', '2025-05-24 15:46:01', '123', 'password is 123', 'suburb', '1234');
+
+INSERT INTO user_roles (userRoleID, userID, roleID, manufacturerID)
+VALUES
+	('d984c328-90c5-44c6-9190-0bfda3d9e529', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'a18e5017-31fe-4f2b-b8c9-428c53e4159f', NULL),
+	('a98aaf02-ec29-40d5-9f6d-15c98648950e', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL),
+	('88e76ed9-57cf-46cb-b331-a094a95c41a1', '42275d22-49f4-4232-90bb-bce2b4922c55', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL);
+

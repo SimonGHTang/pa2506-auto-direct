@@ -15,10 +15,6 @@ function ManageUsersPage() {
 	});
   }, []);
 
-  const updateLocalStorage = (updated) => {
-    localStorage.setItem("userList", JSON.stringify(updated));
-  };
-
   const handleSaveClick = (user) => {
 	/*
 	fetch /admin/updateUser
@@ -30,14 +26,27 @@ function ManageUsersPage() {
   };
 
   const handleDelete = (id) => {
-	//working on delete
     const confirmed = window.confirm(
       "Are you sure you want to delete this user?"
     );
     if (!confirmed) return;
-    const updatedUsers = users.filter((u) => u.id !== id);
-    setUsers(updatedUsers);
-    updateLocalStorage(updatedUsers);
+	const token = Cookies.get("auto-direct-token");
+	fetch('http://localhost:3000/admin/deleteUser', 
+		{
+			method: 'DELETE', 
+			headers: {"Content-Type": "application/json", "Authorization": token}, 
+			body: JSON.stringify({userID: id}) 
+		})
+	.then((res) => {
+		let data = res.json();
+		if(!res.ok) { 
+			window.alert('delete failed ' + data.error);
+			return;
+		}
+		
+		const updatedUsers = users.filter((u) => u.id !== id);
+		setUsers(updatedUsers);
+	})
   };
 
   let filteredUsers =

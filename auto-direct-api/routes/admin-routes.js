@@ -7,8 +7,8 @@ const { v4: uuidv4 } = require('uuid');
 
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
-const { createUserRole, getAllUserRoles, getRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
-const { getAllUsers, updateUser } = require('../service/user-services.js');
+const { createUserRole, getAllUserRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
+const { getAllUsers, updateUser, deleteUserByUserID } = require('../service/user-services.js');
 /*
 * Retrieve all Employees Function
 * This function returns all Employees of Auto's Direct. It will primarily be used
@@ -196,15 +196,13 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 });
 
 //delete user
-router.delete("/user", [ verifyToken, authorizeUser ], async (req, res) => {
+router.delete("/deleteUser", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
-		// const { userID } = req.body;
-		// const role = rolesData.find((role) => { role.label == newRoleLabel });
-
-		// const query = await updateUserRole(newUserRoleID, userID, role.roleID);
-		res.status(200)//.json({message: query})
+		const { userID } = req.body;
+		const result = await deleteUserByUserID(userID);
+		res.status(200).json({message: result});
 	} catch (err) {
 		res.status(500).json({error: 'insert user roles failure: ' + err})
 	}

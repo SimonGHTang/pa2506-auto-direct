@@ -60,13 +60,13 @@ const getEmailPasswordRole = async (emailAddress, password) => {
 	try {
 		const query = `SELECT userID, emailAddress, passwordHash FROM users WHERE (users.emailAddress = ?)`;
 		return new Promise((resolve, reject) => { 
-		pool.query(query, [emailAddress, password],
-			(err, result) => {
-				if (err) reject(err);
-				resolve(result);
-			}
-		);
-	})
+			pool.query(query, [emailAddress, password],
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result);
+				}
+			);
+		})
 	} catch (err) {
 		throw 'error while querying users: ' + err;
 	}
@@ -77,12 +77,12 @@ const getUserByID = async (userID) => {
 		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode FROM users WHERE (users.userID = ?)`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
-			(err, result) => {
-				if (err) reject(err);
-				resolve(result[0]);
-			}
-		);
-	})
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result[0]);
+				}
+			);
+		})
 	} catch (err) {
 		throw 'error while querying users: ' + err;
 	}
@@ -93,15 +93,31 @@ const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber
 		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ? WHERE userID = ?`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, userID],
-			(err, result) => {
-				if (err) reject(err);
-				resolve(result);
-			}
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result);
+				}
 		);
 	})
 	} catch (err) {
-		throw 'error while querying users: ' + err;
+		throw 'error while updating user: ' + err;
 	}
 }
 
-module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUserByID, updateUser };
+const deleteUserByUserID = async (userID) => {
+	try {
+		const query = `DELETE FROM users WHERE userID = ?`
+		return new Promise((resolve, reject) => {
+			pool.query(query, [userID],
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'error while deleting users: ' + err;
+	}
+}
+
+module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUserByID, updateUser, deleteUserByUserID };
