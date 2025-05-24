@@ -72,14 +72,14 @@ const getEmailPasswordRole = async (emailAddress, password) => {
 	}
 }
 
-const getUser = async (userID) => {
+const getUserByID = async (userID) => {
 	try {
 		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode FROM users WHERE (users.userID = ?)`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 			(err, result) => {
 				if (err) reject(err);
-				resolve(result);
+				resolve(result[0]);
 			}
 		);
 	})
@@ -104,4 +104,4 @@ const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber
 	}
 }
 
-module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUser, updateUser };
+module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUserByID, updateUser };

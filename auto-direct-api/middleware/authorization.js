@@ -1,4 +1,4 @@
-const { getUserAuth } = require('../service/user-services.js')
+const { getUserAuth } = require('../service/role-services.js')
 
 async function authorizeUser(req, res, next) {
 	try {

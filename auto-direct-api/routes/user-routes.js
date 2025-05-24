@@ -8,7 +8,7 @@ const { jwtKey } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
 const { getRoleIDByLabel, getUserRolesByID, createUserRole } = require('../service/role-services.js');
-const { getUserByEmail, createUser, getEmailPasswordRole, getUser } = require('../service/user-services.js');
+const { getUserByEmail, createUser, getEmailPasswordRole, getUserByID } = require('../service/user-services.js');
 
 /*
  * Initial Register User Function
@@ -62,7 +62,7 @@ router.post('/login', async (req, res) => {
 // returns user profile
 router.get('/profile', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
-		const user = await getUser(req.userID);
+		const user = await getUserByID(req.userID);
 		res.status(200).json({ user: user });
 	} catch (error) {
 		res.status(500).json({ error: 'view profile failed: ' + error });

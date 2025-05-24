@@ -20,7 +20,7 @@ const ProfilePage = () =>  {
 				Cookies.remove('auto-direct-userID', { path: '' });
 				return;
 			}
-			setProfileData(data.user[0])}
+			setProfileData(data.user)}
 		)
 		.catch((err) => console.error("Error retrieving user profile:", err));
 	}, []);
