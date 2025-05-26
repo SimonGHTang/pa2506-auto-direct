@@ -197,7 +197,7 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 });
 
 //delete user
-router.delete("/deleteUser", [ verifyToken, authorizeUser ], async (req, res) => {
+router.put("/disableUser", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 

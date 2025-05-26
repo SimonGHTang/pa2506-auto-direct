@@ -59,16 +59,26 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 				/>
 				</td>
 				<td className="py-3 px-4">
-				<select
-					value={user.role}
-					onChange={handleChange}
-					className="border px-2 py-1 rounded w-full"
-				>
-					<option value="Administrator">Administrator</option>
-					<option value="Manufacturer">Manufacturer</option>
-					<option value="Employee">Employee</option>
-					<option value="Customer">Customer</option>
-				</select>
+					<select
+						value={user.role}
+						onChange={handleChange}
+						className="border px-2 py-1 rounded w-full"
+					>
+						<option value="Administrator">Administrator</option>
+						<option value="Manufacturer">Manufacturer</option>
+						<option value="Employee">Employee</option>
+						<option value="Customer">Customer</option>
+					</select>
+				</td>
+				<td className="py-3 px-4">
+					<select
+						value={user.active}
+						onChange={handleChange}
+						className="border px-2 py-1 rounded w-full"
+					>
+						<option value="Active">Active</option>
+						<option value="Inactive">Inactive</option>
+					</select>
 				</td>
 				<td className="py-3 px-4">
 				{new Date(user.createdTime).toLocaleString()}

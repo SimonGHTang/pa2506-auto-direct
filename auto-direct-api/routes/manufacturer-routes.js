@@ -29,7 +29,7 @@ router.get("/manufacturers", [ verifyToken, authorizeUser ], async (req, res) =>
 	}
 })
 
-router.update("/update", [ verifyToken, authorizeUser ], async (req, res) => {
+router.put("/update", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
@@ -41,7 +41,7 @@ router.update("/update", [ verifyToken, authorizeUser ], async (req, res) => {
 	}
 })
 
-router.update("/disable", [ verifyToken, authorizeUser ], async (req, res) => {
+router.put("/disable", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
