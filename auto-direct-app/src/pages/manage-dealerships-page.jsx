@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from "react";
 
 function ManageDealershipsPage() {
+  // State for all dealerships
   const [dealerships, setDealerships] = useState([]);
+
+  // State for tracking which dealership is being edited
   const [editingId, setEditingId] = useState(null);
+
+  // State for storing editable dealership data
   const [editData, setEditData] = useState({
     dealerName: "",
     location: "",
   });
 
+  // Toggle for showing the "Add Dealership" modal
   const [showAddDealerForm, setShowAddDealerForm] = useState(false);
 
+  // Form data for adding a new dealership
   const [addDealerForm, setAddDealerForm] = useState({
     dealerName: "",
     streetNo: "",
@@ -21,6 +28,7 @@ function ManageDealershipsPage() {
     manufacturerID: "",
   });
 
+  // Fetch all dealerships from the backend on component load
   const fetchDealerships = async () => {
     try {
       const response = await fetch(
@@ -33,10 +41,12 @@ function ManageDealershipsPage() {
     }
   };
 
+  // Load dealerships on initial render
   useEffect(() => {
     fetchDealerships();
   }, []);
 
+  // Prepare selected dealership data for editing
   const handleEdit = (dealership) => {
     setEditingId(dealership.dealerID);
     setEditData({
@@ -45,11 +55,13 @@ function ManageDealershipsPage() {
     });
   };
 
+  // Handle input changes while editing
   const handleEditChange = (e) => {
     const { name, value } = e.target;
     setEditData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Save updated dealership data
   const handleSaveEdit = async () => {
     try {
       const response = await fetch(
@@ -65,6 +77,7 @@ function ManageDealershipsPage() {
       );
 
       if (response.ok) {
+        // Update the dealership list with new values
         setDealerships((prev) =>
           prev.map((d) =>
             d.dealerID === editingId ? { ...d, ...editData } : d
@@ -80,10 +93,12 @@ function ManageDealershipsPage() {
     }
   };
 
+  // Cancel edit mode
   const handleCancelEdit = () => {
     setEditingId(null);
   };
 
+  // Submit a new dealership to the backend
   const handleAddDealer = async () => {
     try {
       const response = await fetch(
@@ -96,8 +111,8 @@ function ManageDealershipsPage() {
       );
 
       if (response.ok) {
-        await fetchDealerships();
-        setShowAddDealerForm(false);
+        await fetchDealerships(); // refresh list
+        setShowAddDealerForm(false); // close modal
         setAddDealerForm({
           dealerName: "",
           streetNo: "",
@@ -108,7 +123,6 @@ function ManageDealershipsPage() {
           latitude: "",
           manufacturerID: "",
         });
-
         alert("Dealership added successfully!");
       } else {
         alert("Error adding dealership");
@@ -119,17 +133,17 @@ function ManageDealershipsPage() {
     }
   };
 
+  // Delete a dealership by ID
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this dealership?")) {
       try {
         const response = await fetch(
           `http://localhost:3000/manage-dealerships/delete/${id}`,
-          {
-            method: "DELETE",
-          }
+          { method: "DELETE" }
         );
 
         if (response.ok) {
+          // Remove from local state
           setDealerships(dealerships.filter((d) => d.dealerID !== id));
           if (editingId === id) setEditingId(null);
         } else {
@@ -148,6 +162,7 @@ function ManageDealershipsPage() {
         Manage Dealerships
       </h2>
 
+      {/* Add button */}
       <div className="mb-4 flex justify-end">
         <button
           onClick={() => setShowAddDealerForm(true)}
@@ -157,6 +172,7 @@ function ManageDealershipsPage() {
         </button>
       </div>
 
+      {/* Dealership Table */}
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse text-left text-sm text-gray-700">
           <thead>
@@ -174,6 +190,7 @@ function ManageDealershipsPage() {
               >
                 {editingId === d.dealerID ? (
                   <>
+                    {/* Edit mode inputs */}
                     <td className="py-3 px-4">
                       <input
                         name="dealerName"
@@ -209,10 +226,9 @@ function ManageDealershipsPage() {
                   </>
                 ) : (
                   <>
+                    {/* Normal mode display */}
                     <td className="py-3 px-4">{d.dealerName}</td>
-                    <td className="py-3 px-4">
-                      {`${d.streetNo} ${d.streetName}, ${d.suburb}`}
-                    </td>
+                    <td className="py-3 px-4">{`${d.streetNo} ${d.streetName}, ${d.suburb}`}</td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={() => handleEdit(d)}
@@ -235,6 +251,7 @@ function ManageDealershipsPage() {
         </table>
       </div>
 
+      {/* Add Dealership Modal */}
       {showAddDealerForm && (
         <div
           className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
@@ -246,79 +263,32 @@ function ManageDealershipsPage() {
           >
             <h3 className="text-lg font-semibold mb-4">Add New Dealership</h3>
 
-            <input
-              name="dealerName"
-              value={addDealerForm.dealerName}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  dealerName: e.target.value,
-                })
-              }
-              placeholder="Dealership Name"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="streetNo"
-              value={addDealerForm.streetNo}
-              onChange={(e) =>
-                setAddDealerForm({ ...addDealerForm, streetNo: e.target.value })
-              }
-              placeholder="Street Number"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="streetName"
-              value={addDealerForm.streetName}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  streetName: e.target.value,
-                })
-              }
-              placeholder="Street Name"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="suburb"
-              value={addDealerForm.suburb}
-              onChange={(e) =>
-                setAddDealerForm({ ...addDealerForm, suburb: e.target.value })
-              }
-              placeholder="Suburb"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="postcode"
-              value={addDealerForm.postcode}
-              onChange={(e) =>
-                setAddDealerForm({ ...addDealerForm, postcode: e.target.value })
-              }
-              placeholder="Postcode"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="longitude"
-              value={addDealerForm.longitude}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  longitude: e.target.value,
-                })
-              }
-              placeholder="Longitude"
-              className="w-full mb-3 border p-2 rounded"
-            />
-            <input
-              name="latitude"
-              value={addDealerForm.latitude}
-              onChange={(e) =>
-                setAddDealerForm({ ...addDealerForm, latitude: e.target.value })
-              }
-              placeholder="Latitude"
-              className="w-full mb-3 border p-2 rounded"
-            />
+            {/* Input fields for new dealer */}
+            {[
+              "dealerName",
+              "streetNo",
+              "streetName",
+              "suburb",
+              "postcode",
+              "longitude",
+              "latitude",
+            ].map((field) => (
+              <input
+                key={field}
+                name={field}
+                value={addDealerForm[field]}
+                onChange={(e) =>
+                  setAddDealerForm({
+                    ...addDealerForm,
+                    [field]: e.target.value,
+                  })
+                }
+                placeholder={field.replace(/([A-Z])/g, " $1")}
+                className="w-full mb-3 border p-2 rounded"
+              />
+            ))}
 
+            {/* Manufacturer dropdown */}
             <select
               name="manufacturerID"
               value={addDealerForm.manufacturerID}
@@ -340,6 +310,7 @@ function ManageDealershipsPage() {
               </option>
             </select>
 
+            {/* Help message for Lat/Long */}
             <h4 className="text-sm text-gray-700 mb-4">
               If you need help filling out Long and Lat, visit{" "}
               <a
@@ -353,6 +324,7 @@ function ManageDealershipsPage() {
               .
             </h4>
 
+            {/* Modal buttons */}
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowAddDealerForm(false)}

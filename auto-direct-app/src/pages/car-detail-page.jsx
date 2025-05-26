@@ -7,7 +7,6 @@ import Cookies from "js-cookie";
 
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { Heart } from "lucide-react";
 
 function CarDetailPage() {
   const { id } = useParams();
@@ -15,27 +14,22 @@ function CarDetailPage() {
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [dealerships, setDealerships] = useState([]);
-  const userID = Cookies.get("auto-direct-userID");
+  const userID = Cookies.get("userID");
 
+  // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [bookingForm, setBookingForm] = useState({
     time: "",
     customerNotes: "",
   });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
-  const [adviceForm, setAdviceForm] = useState({ message: "" });
+  const [adviceForm, setAdviceForm] = useState({
+    message: "",
+  });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [purchaseForm, setPurchaseForm] = useState({ email: "" });
 
-  const [favorites, setFavorites] = useState([]);
-  const toggleFavorite = (carId) => {
-    setFavorites((prev) =>
-      prev.includes(carId)
-        ? prev.filter((id) => id !== carId)
-        : [...prev, carId]
-    );
-  };
-
+  // Fetch dealerships from backend
   const fetchDealerships = async () => {
     try {
       const response = await fetch(
@@ -48,6 +42,7 @@ function CarDetailPage() {
     }
   };
 
+  // Fetch car info and dealerships on mount or when ID changes
   useEffect(() => {
     fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
       .then((res) => res.json())
@@ -62,6 +57,7 @@ function CarDetailPage() {
 
   if (!car) return <div className="p-8">Car not found.</div>;
 
+  // Format car.price for AUD
   const priceFormat = new Intl.NumberFormat("en-AU", {
     style: "currency",
     currency: "AUD",
@@ -73,6 +69,7 @@ function CarDetailPage() {
     setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   const handleThumbnailClick = (i) => setCurrentImageIndex(i);
 
+  // booking handlers
   const handleBookingChange = (e) => {
     const { name, value } = e.target;
     setBookingForm((p) => ({ ...p, [name]: value }));
@@ -84,26 +81,39 @@ function CarDetailPage() {
     setShowBookingForm(false);
   };
 
+  // advice handlers
   const handleAdviceChange = (e) => {
     const { name, value } = e.target;
     setAdviceForm((p) => ({ ...p, [name]: value }));
   };
   const handleAdviceSubmit = (e) => {
     e.preventDefault();
-    fetch("http://localhost:3000/vehicle/request-advice", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        requester: userID,
-        vehicleID: id,
-        description: adviceForm.message,
-      }),
-    });
-    alert(`Thank you! Your request for advice on vehicle ${id} has been sent.`);
+    const newRequest = {
+      id: Date.now(),
+      ...adviceForm,
+      carId: id,
+      user: userID,
+    };
+
+    const adviceResponse = fetch(
+      "http://localhost:3000/vehicle/request-advice",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requester: userID,
+          vehicleID: id,
+          description: adviceForm.message,
+        }),
+      }
+    );
+    console.log(adviceResponse);
+    alert("Thank you! Your request for advice has been sent.");
     setAdviceForm({ message: "" });
     setShowAdviceForm(false);
   };
 
+  // purchase handlers
   const handlePurchaseChange = (e) => {
     const { name, value } = e.target;
     setPurchaseForm((p) => ({ ...p, [name]: value }));
@@ -124,7 +134,9 @@ function CarDetailPage() {
 
   return (
     <div className="p-8 max-w-6xl mx-auto pt-20 space-y-16">
+      {/* Top Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+        {/* Image Carousel */}
         <div className="relative w-full">
           <img
             src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
@@ -135,13 +147,41 @@ function CarDetailPage() {
             onClick={handlePrev}
             className="absolute top-0 left-0 w-[10%] h-full flex items-center justify-start hover:bg-black/10 transition"
           >
-            <div className="bg-white/60 rounded-full p-2 m-4">←</div>
+            <div className="bg-white/60 rounded-full p-2 m-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="black"
+                strokeWidth="2"
+                className="w-3 h-3"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </div>
           </button>
           <button
             onClick={handleNext}
             className="absolute top-0 right-0 w-[10%] h-full flex items-center justify-end hover:bg-black/10 transition"
           >
-            <div className="bg-white/60 rounded-full p-2 m-4">→</div>
+            <div className="bg-white/60 rounded-full p-2 m-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="black"
+                strokeWidth="2"
+                className="w-3 h-3"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </div>
           </button>
           <div className="flex justify-center gap-2 mt-4 flex-wrap">
             {images.map((img, idx) => (
@@ -160,18 +200,12 @@ function CarDetailPage() {
           </div>
         </div>
 
+        {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900 flex items-center justify-between">
-            <span>{`${car.makeName} ${car.modelName}`}</span>
-            <button onClick={() => toggleFavorite(car.id)} className="p-2">
-              <Heart
-                className={`w-6 h-6 ${
-                  favorites.includes(car.id) ? "text-red-600" : "text-gray-600"
-                }`}
-              />
-            </button>
-          </h2>
-          <p className="text-md text-black">{car.description}</p>
+          <h2 className="text-4xl font-bold text-gray-900">{`${car.makeName} ${car.modelName}`}</h2>
+          <p className="text-md text-black leading-relaxed">
+            {car.description}
+          </p>
           <p className="text-3xl text-black font-bold mt-4">{priceFormat}</p>
 
           <div className="mt-8 space-y-4">
@@ -192,19 +226,19 @@ function CarDetailPage() {
           <div className="mt-8 flex gap-4">
             <button
               onClick={() => setShowBookingForm(true)}
-              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm"
+              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
             >
               Book a Test Drive
             </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm"
+              className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition"
             >
               Purchase
             </button>
             <button
               onClick={() => setShowAdviceForm(true)}
-              className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-6 rounded-lg shadow-sm"
+              className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
             >
               Request Advice
             </button>
@@ -212,7 +246,42 @@ function CarDetailPage() {
         </div>
       </div>
 
-      {/* Map Section */}
+      {/* Overview */}
+      <div className="border border-gray-200 rounded-md p-6 bg-white">
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Vehicle Overview
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-gray-700">
+          {[
+            { label: "Make", value: car.makeName, icon: "make.svg" },
+            { label: "Model Name", value: car.modelName, icon: "model.svg" },
+            { label: "Body Type", value: car.bodyType, icon: "body.svg" },
+            { label: "Fuel", value: car.fuel, icon: "fuel.svg" },
+            { label: "Drive Type", value: car.driveType, icon: "drive.svg" },
+            { label: "Cylinders", value: car.cylinders, icon: "engine.svg" },
+            { label: "Doors", value: car.doors, icon: "doors.svg" },
+            {
+              label: "Transmission",
+              value: car.transmission,
+              icon: "transmission.svg",
+            },
+          ].map((it, i) => (
+            <div key={i} className="flex items-center">
+              <img
+                src={getImageUrl(`../assets/icons/${it.icon}`)}
+                alt={it.label}
+                className="w-5 h-5 mr-2"
+              />
+              <span className="font-normal text-gray-800">{it.label}:</span>
+              <span className="ml-auto font-medium text-gray-700">
+                {it.value || "N/A"}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Leaflet map showing dealerships */}
       <div className="p-6 bg-white">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Nearby Dealerships
@@ -242,6 +311,173 @@ function CarDetailPage() {
           </MapContainer>
         </div>
       </div>
+
+      {/* Similar Vehicles */}
+      <div className="mt-16">
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Similar Vehicles
+        </h3>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {similarCars.map((c) => (
+            <Link
+              key={c.id}
+              to={`/car/${c.id}`}
+              className="bg-white rounded-xl shadow-sm hover:shadow-lg transition flex flex-col"
+            >
+              <div className="relative h-48 overflow-hidden">
+                <img
+                  src={getImageUrl(`../images/${c.image[0]}`)}
+                  alt={c.name}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform hover:scale-110"
+                />
+              </div>
+              <div className="p-4 flex flex-col">
+                <h4 className="text-lg font-semibold text-gray-900">
+                  {c.modelName} {c.make}
+                </h4>
+                <p className="text-sm text-gray-500 mb-2">{c.bodyType}</p>
+                <p className="text-blue-700 font-bold mt-auto">
+                  {new Intl.NumberFormat("en-AU", {
+                    style: "currency",
+                    currency: "AUD",
+                  }).format(c.price)}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Booking Modal */}
+      {showBookingForm && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowBookingForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4">Book a Test Drive</h3>
+            <form onSubmit={handleBookingSubmit} className="space-y-4">
+              <input
+                type="datetime-local"
+                name="time"
+                required
+                value={bookingForm.time}
+                onChange={handleBookingChange}
+                className="w-full border p-2 rounded"
+              />
+              <textarea
+                name="customerNotes"
+                placeholder="Any notes or preferences?"
+                value={bookingForm.customerNotes}
+                onChange={handleBookingChange}
+                className="w-full border p-2 rounded"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBookingForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Advice Modal */}
+      {showAdviceForm && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowAdviceForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4">
+              Ask a Question about this Vehicle
+            </h3>
+            <form onSubmit={handleAdviceSubmit} className="space-y-4">
+              <textarea
+                name="message"
+                rows={3}
+                required
+                value={adviceForm.message}
+                onChange={handleAdviceChange}
+                placeholder="Your question..."
+                className="w-full border p-2 rounded"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAdviceForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Send
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Purchase Modal */}
+      {showPurchaseForm && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowPurchaseForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
+            <form onSubmit={handlePurchaseSubmit} className="space-y-4">
+              <input
+                type="email"
+                name="email"
+                required
+                value={purchaseForm.email}
+                onChange={handlePurchaseChange}
+                placeholder="Your email address"
+                className="w-full border p-2 rounded"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPurchaseForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                >
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
