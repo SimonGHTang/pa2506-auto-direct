@@ -31,16 +31,16 @@ function ManageUsersPage() {
     );
     if (!confirmed) return;
 	const token = Cookies.get("auto-direct-token");
-	fetch('http://localhost:3000/admin/deleteUser', 
+	fetch('http://localhost:3000/admin/disable', 
 		{
-			method: 'DELETE', 
+			method: 'UPDATE', 
 			headers: {"Content-Type": "application/json", "Authorization": token}, 
 			body: JSON.stringify({userID: id}) 
 		})
 	.then((res) => {
 		let data = res.json();
 		if(!res.ok) { 
-			window.alert('delete failed ' + data.error);
+			window.alert('disable failed ' + data.error);
 			return;
 		}
 		
@@ -82,6 +82,7 @@ function ManageUsersPage() {
                 <th className="py-3 px-4 font-medium">Email</th>
                 <th className="py-3 px-4 font-medium">Phone Number</th>
                 <th className="py-3 px-4 font-medium">Role</th>
+                <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium">Created</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
               </tr>

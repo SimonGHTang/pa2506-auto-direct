@@ -145,6 +145,7 @@ router.get('/manage-vehicles', (req, res) => {
 router.get("/users", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
+		
 		const users = await getAllUsers();
 		const usersRoles = await getAllUserRoles();
 		resUsers = users.map((user) => {
@@ -191,12 +192,12 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 		const query = await updateUser(userID, firstName, lastName, emailAddress, phone);
 		res.status(200).json({message: query})
 	} catch (err) {
-		res.status(500).json({error: 'insert user roles failure: ' + err})
+		res.status(500).json({error: 'update user and roles failure: ' + err})
 	}
 });
 
 //delete user
-router.delete("/deleteUser", [ verifyToken, authorizeUser ], async (req, res) => {
+router.put("/disableUser", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
@@ -204,7 +205,7 @@ router.delete("/deleteUser", [ verifyToken, authorizeUser ], async (req, res) =>
 		const result = await deleteUserByUserID(userID);
 		res.status(200).json({message: result});
 	} catch (err) {
-		res.status(500).json({error: 'insert user roles failure: ' + err})
+		res.status(500).json({error: 'disable user roles failure: ' + err})
 	}
 });
 

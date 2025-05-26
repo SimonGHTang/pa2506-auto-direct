@@ -14,7 +14,7 @@ const createUserRole = async ( userRolesNewID, userNewID, customerRoleID ) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying users roles: ' + err
+		throw 'createUserRole error: ' + err
 	}
 }
 
@@ -33,7 +33,7 @@ const getUserAuth = async (userID) => {
 		);
 	})
 	} catch (err) {
-		throw 'error while querying users: ' + err;
+		throw 'getUserAuth error: ' + err;
 	}
 }
 
@@ -49,7 +49,7 @@ const getRoleIDByLabel = async (roleLabel) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying roles: ' + err;
+		throw 'getRoleIDByLabel error: ' + err;
 	}
 };
 

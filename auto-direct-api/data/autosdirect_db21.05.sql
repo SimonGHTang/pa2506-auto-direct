@@ -35,8 +35,10 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`users` (
   `streetName` VARCHAR(45) NOT NULL,
   `suburb` VARCHAR(45) NOT NULL,
   `postcode` INT NOT NULL,
+  `active` TINYINT NOT NULL, 
   PRIMARY KEY (`userID`),
-  UNIQUE INDEX `emailAddress-UNIQUE` (`emailAddress` ASC) VISIBLE)
+  UNIQUE INDEX `emailAddress-UNIQUE` (`emailAddress` ASC) VISIBLE,
+  INDEX `active-idx` (`active` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -56,8 +58,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`employees` (
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `employees-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE)
+    REFERENCES `autos-direct`.`users` (`userID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -72,7 +73,10 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturers` (
   `manufacturerID` VARCHAR(36) NOT NULL,
   `manufacturerName` VARCHAR(45) NOT NULL,
   `ABN` VARCHAR(45) NOT NULL,
-  PRIMARY KEY (`manufacturerID`))
+  `country` VARCHAR(45) NOT NULL,
+  `active` TINYINT NOT NULL, 
+  PRIMARY KEY (`manufacturerID`),
+  INDEX `active-idx` (`active` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -146,40 +150,19 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`advice_requests` (
   INDEX `requesterID-idx` (`requesterID` ASC) VISIBLE,
   INDEX `employeeID-idx` (`employeeID` ASC) VISIBLE,
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
+  INDEX `status-idx` (`status` ASC) VISIBLE,
   CONSTRAINT `adviceRequests-employeeID`
     FOREIGN KEY (`employeeID`)
     REFERENCES `autos-direct`.`employees` (`employeeID`),
   CONSTRAINT `adviceRequests-requesterID`
     FOREIGN KEY (`requesterID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE,
+    REFERENCES `autos-direct`.`users` (`userID`),
   CONSTRAINT `adviceRequests-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
-
-
--- -----------------------------------------------------
--- Table `autos-direct`.`bank_details`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`bank_details` ;
-
-CREATE TABLE IF NOT EXISTS `autos-direct`.`bank_details` (
-  `detailsID` VARCHAR(36) NOT NULL,
-  `manufacturerID` VARCHAR(36) NOT NULL,
-  `BSB` VARCHAR(45) NOT NULL,
-  `ACC` VARCHAR(45) NOT NULL,
-  PRIMARY KEY (`detailsID`),
-  INDEX `manufacturerID-idx` (`manufacturerID` ASC) VISIBLE,
-  CONSTRAINT `bankDetails-manufacturerID`
-    FOREIGN KEY (`manufacturerID`)
-    REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`))
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
 
 -- -----------------------------------------------------
 -- Table `autos-direct`.`dealers`
@@ -205,6 +188,24 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
 
+-- -----------------------------------------------------
+-- Table `autos-direct`.`bank_details`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `autos-direct`.`bank_details` ;
+
+CREATE TABLE IF NOT EXISTS `autos-direct`.`bank_details` (
+  `detailsID` VARCHAR(36) NOT NULL,
+  `dealerID` VARCHAR(36) NOT NULL,
+  `BSB` VARCHAR(45) NOT NULL,
+  `ACC` VARCHAR(45) NOT NULL,
+  PRIMARY KEY (`detailsID`),
+  INDEX `bankDetails-manufacturerID_idx` (`dealerID` ASC) VISIBLE,
+  CONSTRAINT `bankDetails-manufacturerID`
+    FOREIGN KEY (`dealerID`)
+    REFERENCES `autos-direct`.`dealers` (`dealerID`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci; 
 
 -- -----------------------------------------------------
 -- Table `autos-direct`.`makes_images`
@@ -242,8 +243,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`notifications` (
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `notifications-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE)
+    REFERENCES `autos-direct`.`users` (`userID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -269,8 +269,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`purchases` (
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
   CONSTRAINT `purchases-purchaser`
     FOREIGN KEY (`purchaserID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE,
+    REFERENCES `autos-direct`.`users` (`userID`),
   CONSTRAINT `purchases-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -308,8 +307,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`saved_vehicle` (
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
   CONSTRAINT `savedVehicle-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE,
+    REFERENCES `autos-direct`.`users` (`userID`),
   CONSTRAINT `savedVehicle-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -340,8 +338,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
     REFERENCES `autos-direct`.`dealers` (`dealerID`),
   CONSTRAINT `testDriveBookings-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE,
+    REFERENCES `autos-direct`.`users` (`userID`),
   CONSTRAINT `testDriveBookings-vehicleID`
     FOREIGN KEY (`vehicleID`)
     REFERENCES `autos-direct`.`vehicles` (`vehicleID`))
@@ -363,8 +360,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_images` (
   INDEX `user_idx` (`userID` ASC) VISIBLE,
   CONSTRAINT `user`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE)
+    REFERENCES `autos-direct`.`users` (`userID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -392,8 +388,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
     REFERENCES `autos-direct`.`roles` (`roleID`),
   CONSTRAINT `userRoles-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`)
-	ON DELETE CASCADE)
+    REFERENCES `autos-direct`.`users` (`userID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;

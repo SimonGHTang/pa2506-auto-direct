@@ -3,18 +3,18 @@ import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
 import { Link } from "react-router-dom";
-import Cookies from 'js-cookie';
+import Cookies from "js-cookie";
 
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { Heart } from "lucide-react";
 
 function CarDetailPage() {
   const { id } = useParams();
   const [car, setCar] = useState(null);
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const userID = Cookies.get('auto-direct-userID');
+  const [dealerships, setDealerships] = useState([]);
+  const userID = Cookies.get("userID");
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -29,14 +29,20 @@ function CarDetailPage() {
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [purchaseForm, setPurchaseForm] = useState({ email: "" });
 
-  // Favorite state
-  const [favorites, setFavorites] = useState([]);
-  const toggleFavorite = carId => {
-    setFavorites(prev =>
-      prev.includes(carId) ? prev.filter(id => id !== carId) : [...prev, carId]
-    );
+  // Fetch dealerships from backend
+  const fetchDealerships = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:3000/manage-dealerships/manage"
+      );
+      const data = await response.json();
+      setDealerships(data.dealerships || []);
+    } catch (error) {
+      console.error("Error fetching dealerships:", error);
+    }
   };
 
+  // Fetch car info and dealerships on mount or when ID changes
   useEffect(() => {
     fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
       .then((res) => res.json())
@@ -45,6 +51,8 @@ function CarDetailPage() {
         setImages(data.images);
       })
       .catch((err) => console.error("Error fetching car:", err));
+
+    fetchDealerships();
   }, [id]);
 
   if (!car) return <div className="p-8">Car not found.</div>;
@@ -84,21 +92,24 @@ function CarDetailPage() {
       id: Date.now(),
       ...adviceForm,
       carId: id,
-      user: userID
+      user: userID,
     };
 
-    const adviceResponse = fetch("http://localhost:3000/vehicle/request-advice", {
+    const adviceResponse = fetch(
+      "http://localhost:3000/vehicle/request-advice",
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           requester: userID,
           vehicleID: id,
-          description: adviceForm.message
+          description: adviceForm.message,
         }),
-      });
+      }
+    );
     console.log(adviceResponse);
-    alert(`Thank you! ${userID} Your request for advice on vehicle ${id} has been sent.`);
-    setAdviceForm({message: "" });
+    alert("Thank you! Your request for advice has been sent.");
+    setAdviceForm({ message: "" });
     setShowAdviceForm(false);
   };
 
@@ -191,18 +202,11 @@ function CarDetailPage() {
 
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900 flex items-center justify-between">
-            <span>{`${car.makeName} ${car.modelName}`}</span>
-            {/* Favorite button */}
-            <button onClick={() => toggleFavorite(car.id)} className="p-2">
-              <Heart className={`w-6 h-6 ${favorites.includes(car.id) ? 'text-red-600' : 'text-gray-600'}`} />
-            </button>
-          </h2>
-          <p className="text-md text-black leading-relaxed">{car.description}</p>
+          <h2 className="text-4xl font-bold text-gray-900">{`${car.makeName} ${car.modelName}`}</h2>
+          <p className="text-md text-black leading-relaxed">
+            {car.description}
+          </p>
           <p className="text-3xl text-black font-bold mt-4">{priceFormat}</p>
-
-
-
 
           <div className="mt-8 space-y-4">
             {[
@@ -222,19 +226,19 @@ function CarDetailPage() {
           <div className="mt-8 flex gap-4">
             <button
               onClick={() => setShowBookingForm(true)}
-              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Book a Test Drive
             </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Purchase
             </button>
             <button
               onClick={() => setShowAdviceForm(true)}
-              className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-transparent border-2 border-yellow-400 text-yellow-500 font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Request Advice
             </button>
@@ -243,7 +247,7 @@ function CarDetailPage() {
       </div>
 
       {/* Overview */}
-      <div className="border border-gray-200 rounded-md p-6 bg-white">
+      <div className="border border-gray-50 rounded-md p-6 bg-white">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Vehicle Overview
         </h3>
@@ -263,11 +267,13 @@ function CarDetailPage() {
             },
           ].map((it, i) => (
             <div key={i} className="flex items-center">
-              <img
-                src={getImageUrl(`../assets/icons/${it.icon}`)}
-                alt={it.label}
-                className="w-5 h-5 mr-2"
-              />
+              <div className="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center mr-2">
+                <img
+                  src={getImageUrl(`../assets/icons/${it.icon}`)}
+                  alt={it.label}
+                  className="w-5 h-5"
+                />
+              </div>
               <span className="font-normal text-gray-800">{it.label}:</span>
               <span className="ml-auto font-medium text-gray-700">
                 {it.value || "N/A"}
@@ -277,13 +283,12 @@ function CarDetailPage() {
         </div>
       </div>
 
-      {/* Map below overview */}
-      <div className=" p-6 bg-white">
+      {/* Leaflet map showing dealerships */}
+      <div className="p-6 bg-white relative z-0">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Nearby Dealerships
         </h3>
         <div className="w-full h-[400px] rounded-lg overflow-hidden shadow">
-          {/* Map, this is now using Leaflet instead of google maps */}
           <MapContainer
             center={[-33.8688, 151.2093]}
             zoom={13}
@@ -294,15 +299,17 @@ function CarDetailPage() {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
             />
-            <Marker position={[-33.811557, 151.025636]}>
-              <Popup>Main Dealership</Popup>
-            </Marker>
-            <Marker position={[-33.8731, 151.2065]}>
-              <Popup>Dealership 2</Popup>
-            </Marker>
-            <Marker position={[-33.865, 151.2165]}>
-              <Popup>Dealership 3</Popup>
-            </Marker>
+            {dealerships.map((d) => (
+              <Marker
+                key={d.dealerID}
+                position={[parseFloat(d.longitude), parseFloat(d.latitude)]}
+              >
+                <Popup>
+                  <h4 className="font-semibold">{d.dealerName}</h4>
+                  <p className="text-sm">{`${d.streetNo} ${d.streetName}, ${d.suburb}`}</p>
+                </Popup>
+              </Marker>
+            ))}
           </MapContainer>
         </div>
       </div>
@@ -404,26 +411,6 @@ function CarDetailPage() {
               Ask a Question about this Vehicle
             </h3>
             <form onSubmit={handleAdviceSubmit} className="space-y-4">
-              {/*}
-              <input
-                type="text"
-                name="name"
-                required
-                value={adviceForm.name}
-                onChange={handleAdviceChange}
-                placeholder="Your Name"
-                className="w-full border p-2 rounded"
-              />
-              <input
-                type="email"
-                name="email"
-                required
-                value={adviceForm.email}
-                onChange={handleAdviceChange}
-                placeholder="you@example.com"
-                className="w-full border p-2 rounded"
-              />
-              */}
               <textarea
                 name="message"
                 rows={3}
