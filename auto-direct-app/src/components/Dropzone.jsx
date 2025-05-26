@@ -2,8 +2,8 @@ import React, { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { ReactSortable } from 'react-sortablejs';
 
-function Dropzone({ className }) {
-  const [files, setFiles] = useState([]);
+function Dropzone({ className, files, setFiles }) {
+  //const [files, setFiles] = useState([]);
 
   const onDrop = useCallback((acceptedFiles) => {
     if (acceptedFiles?.length) {
@@ -18,7 +18,7 @@ function Dropzone({ className }) {
     }
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
     accept: { 'image/*': [] },
     maxSize: 1024 * 4000,
@@ -45,6 +45,15 @@ function Dropzone({ className }) {
           <p>Drag or click to upload images</p>
         )}
       </div>
+      {fileRejections.length > 0 && (
+        <ul className="mt-2 text-sm text-red-600">
+          {fileRejections.map(({ file, errors }) => (
+            <li key={file.path}>
+              {file.name} - {errors.map(e => e.message).join(', ')}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="flex justify-center">
         <div className="w-full">
             {files.length > 0 && (
