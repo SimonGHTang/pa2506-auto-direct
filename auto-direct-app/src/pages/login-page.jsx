@@ -32,7 +32,8 @@ function Login() {
       console.log("Server response:", result);
 
       if (response.ok && result.token) {
-        // Save the token (or whatever your backend returns)
+        // Save the token
+		// store result.roles (array)
 		Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
 		Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
 
