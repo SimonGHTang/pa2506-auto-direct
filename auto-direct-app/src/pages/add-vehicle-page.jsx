@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useDropzone } from 'react-dropzone';
+import Sortable from "react-sortablejs"; 
+import Dropzone from '../components/Dropzone';
 
 const AddVehiclePage = () => {
   const [formData, setFormData] = useState({
@@ -217,6 +220,8 @@ const AddVehiclePage = () => {
 					<label className="block mb-2 text-sm font-medium text-gray-700">
             Upload Images
 					</label>
+          <Dropzone className='p-16 mt-10 border border-neutral-200'/>
+          {/*}
 					<div className="flex items-center gap-4">
 						<label
 							htmlFor="image-upload"
@@ -238,6 +243,7 @@ const AddVehiclePage = () => {
             onChange={handleFileChange}
             className="hidden"
           />
+          */}
         </div>
 
 				<button
