@@ -63,10 +63,23 @@ const insertVehicleImages = (req, res) => {
     const vehicleId = req.vehicleId;
     const files = req.files;
 
-	const imageNewID = uuidv4();
+
     if (!files || files.length === 0) {
         return res.status(400).send('No images were uploaded.');
     }
+
+    {/* Multer created a unique file name - need to map front-end to new */}
+
+    let imageOrderMap = {};
+    try {
+        const imageOrderArray = JSON.parse(req.body.imageOrder);
+        imageOrderArray.forEach(({ name, order }) => {
+            imageOrderMap[name] = order + 1;
+        });
+    } catch (error) {
+        console.error("Invalid imageOrder JSON:", error);
+        return res.status(400).send('Invalid imageOrder data.');
+    }    
 
     const insertImageQuery = `
         INSERT INTO vehicle_images (imageID, vehicleID, path, imageOrder)
@@ -75,8 +88,10 @@ const insertVehicleImages = (req, res) => {
 
     // Insert each image one by one incrementing imageOrder (we'll need to make this editable)
     const insertPromises = files.map((file, index) => {
+        const imageNewID = uuidv4();
         const fileName = file.filename;
-        const imageOrder = index + 1;
+        const originalName = file.originalname;
+        const imageOrder = imageOrderMap[originalName];
 
         return new Promise((resolve, reject) => {
             pool.query(insertImageQuery, [imageNewID, vehicleId, fileName, imageOrder], (err, result) => {
