@@ -4,9 +4,9 @@ const pool = mysql.createPool(connectionConfig);
 
 const createManufacturer = async ( manufacturerID, name, ABN, country ) => {
 	try {
-		const query = `INSERT INTO user_roles (manufacturerID, manufacturerName, ABN, country, active)	VALUES (?, ?, ?)`;
+		const query = `INSERT INTO user_roles (manufacturerID, manufacturerName, ABN, country, manufacturer_status)	VALUES (?, ?, ?)`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [ manufacturerID, name, ABN, country, true ], 
+			pool.query(query, [ manufacturerID, name, ABN, country, 'Active' ], 
 				(err, result) => {
 				if (err) reject(err);
 					resolve(result);
@@ -36,7 +36,7 @@ const getManufacturers = async () => {
 
 const getManufacturerByID = async (manufacturerID) => {
 	try {
-		const query = `SELECT * FROM manufacturers WHERE manufacturerID = ? AND active = 1`;
+		const query = `SELECT * FROM manufacturers WHERE manufacturerID = ? AND manufacturer_status = 'Active'`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [ manufacturerID ], 
 				(err, result) => {
@@ -52,7 +52,7 @@ const getManufacturerByID = async (manufacturerID) => {
 
 const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, active) => {
 	try {
-		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, active = ? WHERE manufacturerID = ?`;
+		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, manufacturer_status = ? WHERE manufacturerID = ?`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [manufacturerName, ABN, active, country, manufacturerID ],
 			(err, result) => {
@@ -68,9 +68,9 @@ const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country
 
 const disableManufacturer = async (manufacturerID) => {
 	try {
-		const query = `UPDATE manufacturers SET active = ? WHERE manufacturerID = ?`;
+		const query = `UPDATE manufacturers SET manufacturer_status = ? WHERE manufacturerID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [0, manufacturerID ],
+			pool.query(query, ['Active', manufacturerID ],
 			(err, result) => {
 				if (err) reject(err);
 				resolve(result);

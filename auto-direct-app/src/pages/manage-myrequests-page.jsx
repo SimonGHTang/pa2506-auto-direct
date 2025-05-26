@@ -8,12 +8,12 @@ function MyAdviceRequestsPage({ token }) {
 
   // Fetch data on mount
   useEffect(() => {
-    fetch("http://localhost:3000/advice/my-requests", {
-      headers: { Authorization: token },
-    })
-      .then((res) => res.json())
-      .then((data) => setRequests(data.requests))
-      .catch((err) => console.error("Failed to fetch advice requests:", err));
+    // fetch("http://localhost:3000/advice/my-requests", {
+    //   headers: { Authorization: token },
+    // })
+    //   .then((res) => res.json())
+    //   .then((data) => setRequests(data.requests))
+    //   .catch((err) => console.error("Failed to fetch advice requests:", err));
   }, [token]);
 
   const handleEdit = (request) => {

@@ -35,10 +35,10 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`users` (
   `streetName` VARCHAR(45) NOT NULL,
   `suburb` VARCHAR(45) NOT NULL,
   `postcode` INT NOT NULL,
-  `active` TINYINT NOT NULL, 
+  `user_status` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active', 
   PRIMARY KEY (`userID`),
   UNIQUE INDEX `emailAddress-UNIQUE` (`emailAddress` ASC) VISIBLE,
-  INDEX `active-idx` (`active` ASC) VISIBLE)
+  INDEX `user_status-idx` (`user_status` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -74,9 +74,9 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturers` (
   `manufacturerName` VARCHAR(45) NOT NULL,
   `ABN` VARCHAR(45) NOT NULL,
   `country` VARCHAR(45) NOT NULL,
-  `active` TINYINT NOT NULL, 
+  `manufacturer_status` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active', 
   PRIMARY KEY (`manufacturerID`),
-  INDEX `active-idx` (`active` ASC) VISIBLE)
+  INDEX `manufacturer_status-idx` (`manufacturer_status` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -420,10 +420,10 @@ SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 
-INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN)
+INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturer_status)
 VALUES 
-	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Fake Motors PTY LTD', '12345678987'),
-	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Test Motors PTY LTD', '98765432112');
+	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'General Motors', '12345678987' , 'USA', 'Active'),
+	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Volkswagen Group', '98765432112', 'Germany', 'Active');
 
 INSERT INTO makes (makeID, manufacturerID, makeName)
 VALUES 
@@ -438,10 +438,10 @@ VALUES
 	('ffa43c74-e167-428f-8095-913669af4004', 'Manufacturer'),
 	('f717e308-64de-4a7a-a050-892221e982bf', 'Employee');
 
-INSERT INTO users (userID, firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode)
+INSERT INTO users (userID, firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode, user_status)
 VALUES
-	('c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'simon', 'tang', 'abc@gmail.com', '$2b$12$OcbGGwPN4I26Nc82MNBnhuGfZV6hmyidPUCHejUgDHQ7TE2CDOuKy', '123', '2025-05-20 12:20:30', '123', 'password is 123', 'sydney', '1123'),
-	('42275d22-49f4-4232-90bb-bce2b4922c55', 'test1', 'test2', 'test@test.com', '$2b$12$3pjxsgvMYV6OgLShE1yCdeBDIxQVGl81Mz03ICkcbWVAfytRe9efS', '123', '2025-05-24 15:46:01', '123', 'password is 123', 'suburb', '1234');
+	('c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'simon', 'tang', 'abc@gmail.com', '$2b$12$OcbGGwPN4I26Nc82MNBnhuGfZV6hmyidPUCHejUgDHQ7TE2CDOuKy', '123', '2025-05-20 12:20:30', '123', 'password is 123', 'sydney', '1123', 'Active'),
+	('42275d22-49f4-4232-90bb-bce2b4922c55', 'test1', 'test2', 'test@test.com', '$2b$12$3pjxsgvMYV6OgLShE1yCdeBDIxQVGl81Mz03ICkcbWVAfytRe9efS', '123', '2025-05-24 15:46:01', '123', 'password is 123', 'suburb', '1234', 'Active');
 
 INSERT INTO user_roles (userRoleID, userID, roleID, manufacturerID)
 VALUES

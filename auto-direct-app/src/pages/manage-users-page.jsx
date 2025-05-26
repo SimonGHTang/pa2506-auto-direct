@@ -31,9 +31,9 @@ function ManageUsersPage() {
     );
     if (!confirmed) return;
 	const token = Cookies.get("auto-direct-token");
-	fetch('http://localhost:3000/admin/disable', 
+	fetch('http://localhost:3000/admin/disableUser', 
 		{
-			method: 'UPDATE', 
+			method: 'PUT', 
 			headers: {"Content-Type": "application/json", "Authorization": token}, 
 			body: JSON.stringify({userID: id}) 
 		})

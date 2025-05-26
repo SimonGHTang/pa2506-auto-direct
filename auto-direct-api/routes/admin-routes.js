@@ -8,7 +8,7 @@ const { v4: uuidv4 } = require('uuid');
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
 const { createUserRole, getAllUserRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
-const { getAllUsers, updateUser, deleteUserByUserID } = require('../service/user-services.js');
+const { getAllUsers, updateUser, disableUserByUserID } = require('../service/user-services.js');
 /*
 * Retrieve all Employees Function
 * This function returns all Employees of Auto's Direct. It will primarily be used
@@ -202,7 +202,7 @@ router.put("/disableUser", [ verifyToken, authorizeUser ], async (req, res) => {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
 		const { userID } = req.body;
-		const result = await deleteUserByUserID(userID);
+		const result = await disableUserByUserID(userID);
 		res.status(200).json({message: result});
 	} catch (err) {
 		res.status(500).json({error: 'disable user roles failure: ' + err})
