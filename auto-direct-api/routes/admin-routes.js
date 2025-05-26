@@ -166,7 +166,7 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
-		const { userID, firstName, lastName, emailAddress, phone, roles: changedUserRoles } = req.body.user;
+		const { userID, firstName, lastName, emailAddress, phone, roles: changedUserRoles, active } = req.body.user;
 		const allRoles = await getAllRoles();
 
 		let currentUserRoles = await getUserRolesByID(userID);
@@ -189,7 +189,7 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 			});
 		}
 
-		const query = await updateUser(userID, firstName, lastName, emailAddress, phone);
+		const query = await updateUser(userID, firstName, lastName, emailAddress, phone, active);
 		res.status(200).json({message: query})
 	} catch (err) {
 		res.status(500).json({error: 'update user and roles failure: ' + err})

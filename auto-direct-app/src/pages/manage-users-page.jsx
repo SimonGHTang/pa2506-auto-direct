@@ -81,7 +81,7 @@ function ManageUsersPage() {
                 <th className="py-3 px-4 font-medium">Last Name</th>
                 <th className="py-3 px-4 font-medium">Email</th>
                 <th className="py-3 px-4 font-medium">Phone Number</th>
-                <th className="py-3 px-4 font-medium">Role</th>
+                <th className="py-3 px-4 font-medium">Roles</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium">Created</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
