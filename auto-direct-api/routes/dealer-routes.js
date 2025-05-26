@@ -21,7 +21,7 @@ router.get('/manage', (req, res) => {
 
 // POST add a new dealership
 router.post('/add', (req, res) => {
-    console.log("DEBUG: Incoming dealership payload:", req.body); // 🔍 log incoming payload
+    console.log("DEBUG: Incoming dealership payload:", req.body); //  log incoming payload
 
     const {
         manufacturerID,
