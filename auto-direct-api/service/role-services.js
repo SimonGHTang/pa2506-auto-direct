@@ -87,7 +87,7 @@ const getRoles = async () => {
 
 const getAllUserRoles = async () => {
 	try {
-		const query = `SELECT * FROM roles JOIN user_roles ON roles.roleID;`
+		const query = `SELECT * FROM user_roles JOIN roles ON user_roles.roleID = roles.roleID;`
 		return new Promise((resolve, reject) => {
 			pool.query(query,
 			(err, result) => {

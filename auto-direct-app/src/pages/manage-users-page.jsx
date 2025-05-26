@@ -16,13 +16,20 @@ function ManageUsersPage() {
   }, []);
 
   const handleSaveClick = (user) => {
-	/*
-	fetch /admin/updateUser
-	auth header like above
-	user object in body in request body. eg user: { userID: something something, email: 'email@email.com', roles: ['admin role', 'customer role'] }
-
-	put a timeout modal that says server success/fail?
-	*/
+	const token = Cookies.get("auto-direct-token");
+	fetch('http://localhost:3000/admin/updateUser', 
+		{
+			method: 'PUT', 
+			headers: {"Content-Type": "application/json", "Authorization": token}, 
+			body: JSON.stringify({user: user}) 
+		})
+	.then((res) => {
+		let data = res.json();
+		if(!res.ok) { 
+			window.alert('save failed ' + data.error);
+			return;
+		}
+	})
   };
 
   const handleDelete = (id) => {
@@ -81,7 +88,7 @@ function ManageUsersPage() {
                 <th className="py-3 px-4 font-medium">Last Name</th>
                 <th className="py-3 px-4 font-medium">Email</th>
                 <th className="py-3 px-4 font-medium">Phone Number</th>
-                <th className="py-3 px-4 font-medium">Role</th>
+                <th className="py-3 px-4 font-medium">Roles</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium">Created</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
