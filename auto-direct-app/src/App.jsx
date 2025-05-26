@@ -5,6 +5,7 @@ import { createContext, useContext } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
+import Dropzone from "./components/Dropzone";
 import BrowsePage from "./pages/browse-page";
 import CarDetailPage from "./pages/car-detail-page";
 import ContactPage from "./pages/contact-page";
@@ -134,6 +135,8 @@ function App() {
       </div>
     </Router>
   );
+
+  return <DropzoneUploader />;
 }
 
 // Simple placeholder component for pages not yet implemented
