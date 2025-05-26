@@ -4,6 +4,8 @@ const vehicleRoutes = require('./routes/vehicle-routes');
 const manufacturerRoutes = require('./routes/manufacturer-routes');
 const adminRoutes = require('./routes/admin-routes');
 const app = express();
+const dealerRoutes = require("./routes/dealer-routes");
+
 
 const cors = require("cors");
 const multer = require('multer');
@@ -21,6 +23,7 @@ app.use('/vehicle', vehicleRoutes);
 app.use('/manufacturer', manufacturerRoutes);
 app.use('/vehicle-images', express.static('vehicle-images'));
 app.use('/admin', adminRoutes);
+app.use("/manage-dealerships", dealerRoutes);
 
 connectDB();
 
