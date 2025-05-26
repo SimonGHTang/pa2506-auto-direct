@@ -7,7 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
-const { createUserRole, getAllUserRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
+const { createUserRole, getAllUserRoles, getRoles, getUserRolesByID, deleteUserRoleByUserIDAndLabel } = require('../service/role-services.js');
 const { getAllUsers, updateUser, disableUserByUserID } = require('../service/user-services.js');
 /*
 * Retrieve all Employees Function
@@ -166,8 +166,8 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
-		const { userID, firstName, lastName, emailAddress, phone, roles: changedUserRoles, active } = req.body.user;
-		const allRoles = await getAllRoles();
+		const { userID, firstName, lastName, emailAddress, phone, roles: changedUserRoles, user_status } = req.body.user;
+		const allRoles = await getRoles();
 
 		let currentUserRoles = await getUserRolesByID(userID);
 		currentUserRoles = currentUserRoles.map((role) => role.label);
@@ -175,21 +175,21 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 		let addedRoles = changedUserRoles.filter(x => !currentUserRoles.includes(x));
 
 		if(deleteRoles.length > 0) {
-			deleteRoles.array.forEach( async (roleLabel) => {
+			deleteRoles.forEach( async (roleLabel) => {
 				let deleteRoleID = allRoles.find((role) => role.label = roleLabel)
 				await deleteUserRoleByUserIDAndLabel(userID, deleteRoleID)
 			});
 		}
 
 		if(addedRoles.length > 0) {
-			addedRoles.array.forEach( async (roleLabel) => {
+			addedRoles.forEach( async (roleLabel) => {
 				const newUserRoleID = uuidv4();
 				const addRoleID = allRoles.find((role) => role.label = roleLabel)
 				await createUserRole( newUserRoleID, userID, addRoleID );
 			});
 		}
 
-		const query = await updateUser(userID, firstName, lastName, emailAddress, phone, active);
+		const query = await updateUser(userID, firstName, lastName, emailAddress, phone, user_status);
 		res.status(200).json({message: query})
 	} catch (err) {
 		res.status(500).json({error: 'update user and roles failure: ' + err})

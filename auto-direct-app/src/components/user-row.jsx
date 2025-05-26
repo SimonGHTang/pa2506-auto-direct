@@ -52,7 +52,7 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 				</td>
 				<td className="py-3 px-4">
 				<input
-					name="emailAddress"
+					name="phone"
 					value={user.phone}
 					onChange={handleChange}
 					className="border px-2 py-1 rounded w-full"
@@ -104,7 +104,7 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 				<td className="py-3 px-4">{user.lastName}</td>
 				<td className="py-3 px-4">{user.emailAddress}</td>
 				<td className="py-3 px-4">{user.phone}</td>
-				<td className="py-3 px-4">{user.role}</td>
+				<td className="py-3 px-4">{user.roles}</td>
 				<td className="py-3 px-4">{user.user_status}</td>
 				<td className="py-3 px-4">
 				{new Date(user.createdTime).toLocaleString()}

@@ -4,7 +4,7 @@ const pool = mysql.createPool(connectionConfig);
 
 const createUser = async (userNewID, user ) => {
 	try {
-		const {firstName, lastName, emailAddress, passwordHash, phoneNumber, streetNo, streetName, suburb, postcode, active} = user;
+		const {firstName, lastName, emailAddress, passwordHash, phoneNumber, streetNo, streetName, suburb, postcode, user_status} = user;
 
 		// Prep SQL query with added timestamp fro createdAt
 		let createdTime = new Date(Date.now()).toISOString().replace('T', ' ').slice(0, 19);
@@ -13,7 +13,7 @@ const createUser = async (userNewID, user ) => {
 
 		return new Promise((resolve, reject) => {
 			pool.query(query, [
-				userNewID, firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode, active],
+				userNewID, firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode, user_status],
 				(err, result) => {
 				if (err) reject(err);
 					resolve(result);
@@ -88,11 +88,11 @@ const getUserByID = async (userID) => {
 	}
 }
 
-const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber, active) => {
+const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber, user_status) => {
 	try {
 		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ?, user_status = ? WHERE userID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, active, userID],
+			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, user_status, userID],
 				(err, result) => {
 					if (err) reject(err);
 					resolve(result);
