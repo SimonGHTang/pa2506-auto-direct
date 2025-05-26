@@ -50,11 +50,11 @@ const getManufacturerByID = async (manufacturerID) => {
 	}
 }
 
-const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, active) => {
+const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, manufacturer_status) => {
 	try {
 		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, manufacturer_status = ? WHERE manufacturerID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [manufacturerName, ABN, active, country, manufacturerID ],
+			pool.query(query, [manufacturerName, ABN, country, manufacturer_status, manufacturerID ],
 			(err, result) => {
 				if (err) reject(err);
 				resolve(result);

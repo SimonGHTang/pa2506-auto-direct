@@ -81,9 +81,6 @@ const ProfilePage = () =>  {
 								<span className="block text-sm font-medium text-gray-500">
                   Bank Details
 								</span>
-								<p className="text-lg text-gray-800">
-                  BSB: 123-456, Account: 12345678
-								</p>
 							</div>
 							<div>
 								<button className="text-red-600 text-sm font-medium hover:underline">
