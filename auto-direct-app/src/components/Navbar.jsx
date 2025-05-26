@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import { useNavigate } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
+import { useLocation } from "react-router-dom";
 
 const Navbar = () => {
   const [show, setShow] = useState(true);
@@ -13,10 +14,19 @@ const Navbar = () => {
   const [showAdminSubmenuMobile, setShowAdminSubmenuMobile] = useState(false); // admin submenu (mobile)
 
   const navigate = useNavigate();
+  const { pathname } = useLocation();  // uesd to rerender nav bar when signed in 
 
   useEffect(() => {
     setIsLoggedIn(!!Cookies.get("auto-direct-token"));
   }, []);
+
+
+  // update login state on route change ,so navbar refreshes on login
+  useEffect(() => {
+    setIsLoggedIn(!!Cookies.get("auto-direct-token"));
+  }, [pathname]);
+
+
 
   const controlNavbar = () => {
     if (window.scrollY > lastScrollY) {

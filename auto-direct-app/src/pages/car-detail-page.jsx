@@ -226,19 +226,19 @@ function CarDetailPage() {
           <div className="mt-8 flex gap-4">
             <button
               onClick={() => setShowBookingForm(true)}
-              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Book a Test Drive
             </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Purchase
             </button>
             <button
               onClick={() => setShowAdviceForm(true)}
-              className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-6 rounded-lg shadow-sm transition"
+              className="bg-transparent border-2 border-yellow-400 text-yellow-500 font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
             >
               Request Advice
             </button>
@@ -247,7 +247,7 @@ function CarDetailPage() {
       </div>
 
       {/* Overview */}
-      <div className="border border-gray-200 rounded-md p-6 bg-white">
+      <div className="border border-gray-50 rounded-md p-6 bg-white">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Vehicle Overview
         </h3>
@@ -284,7 +284,7 @@ function CarDetailPage() {
       </div>
 
       {/* Leaflet map showing dealerships */}
-      <div className="p-6 bg-white">
+      <div className="p-6 bg-white relative z-0">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Nearby Dealerships
         </h3>

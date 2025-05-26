@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom"; // added navigate
+import Cookies from "js-cookie";
 
 //function RegisterPage() {
 const RegisterPage = () => {
@@ -62,9 +63,12 @@ const RegisterPage = () => {
       const loginResult = await loginResponse.json();
       console.log("Login response:", loginResult);
 
-      if (loginResponse.ok) {
-        // Save the token to localStorage
-        localStorage.setItem("token", loginResult.token);
+      // CHANGED: use Cookies and not localStorage so Navbar works instantly
+      if (loginResponse.ok && loginResult.token) {
+        // ADDED: Save token and userID to cookies for Navbar to detect login immediately
+        Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true }); // ADDED
+        Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true }); // ADDED
+
         // Redirect to the home page
         navigate("/");
       } else {
