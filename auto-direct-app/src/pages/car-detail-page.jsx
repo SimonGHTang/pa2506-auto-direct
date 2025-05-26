@@ -267,11 +267,13 @@ function CarDetailPage() {
             },
           ].map((it, i) => (
             <div key={i} className="flex items-center">
-              <img
-                src={getImageUrl(`../assets/icons/${it.icon}`)}
-                alt={it.label}
-                className="w-5 h-5 mr-2"
-              />
+              <div className="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center mr-2">
+                <img
+                  src={getImageUrl(`../assets/icons/${it.icon}`)}
+                  alt={it.label}
+                  className="w-5 h-5"
+                />
+              </div>
               <span className="font-normal text-gray-800">{it.label}:</span>
               <span className="ml-auto font-medium text-gray-700">
                 {it.value || "N/A"}
