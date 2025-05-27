@@ -1,12 +1,76 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Dropzone from '../components/Dropzone';
 
 function ManageVehiclesPage() {
   const navigate = useNavigate();
   const [cars, setCars] = useState(null);
+  const [files, setFiles] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
-  const [editingCarId, setEditingCarId] = useState(null);
-  const [editData, setEditData] = useState({});
+  const [showEditVehicleForm, setShowEditVehicleForm] = useState(false);
+  const [editVehicleForm, setEditVehicleForm] = useState({
+        makeName: '',
+        modelName: '',
+        bodyType: '',
+        fuel: '',
+        driveType: '',
+        cylinders: '',
+        doors: '',
+        transmission: '',
+        colour: '',
+        price: '',
+        description: ''
+  });
+
+    const handleEditChange = (e) => {
+        const { name, value } = e.target;
+        setEditVehicleForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleEdit = async (car) => {
+      try {
+          const response = await fetch(`http://localhost:3000/vehicle/vehicle-information/${car.vehicleID}`);
+          if (!response.ok) throw new Error('Vehicle not found');
+          const data = await response.json();
+
+          const { vehicle, images } = data;
+
+          // Populate vehicle fields
+          setEditVehicleForm({
+              makeName: vehicle.makeName || '',
+              modelName: vehicle.modelName || '',
+              bodyType: vehicle.bodyType || '',
+              fuelType: vehicle.fuel || '',
+              driveType: vehicle.driveType || '',
+              cylinders: vehicle.cylinders || '',
+              doors: vehicle.doors || '',
+              transmission: vehicle.transmission || '',
+              colour: vehicle.colour || '',
+              price: vehicle.price || '',
+              description: vehicle.description || ''
+          });
+
+          // Transform image data into Dropzone-compatible files
+          const transformedImages = images.map((img, index) => ({
+              id: index,
+              preview: img.path,
+              path: img.path,
+              mageOrder: img.imageOrder,
+              isFromServer: true  // Custom flag to distinguish uploaded vs existing
+          }));
+
+          setFiles(transformedImages);
+          setShowEditVehicleForm(true);
+
+      } catch (err) {
+          console.error('Failed to fetch vehicle info:', err);
+      }      
+    }
+
+    const handleEditSubmit = async (car) => {
+      e.preventDefault();
+      console.log("Just a test log for now");
+    }
 
   useEffect(() => {
     fetch("http://localhost:3000/vehicle/manage-vehicles")
@@ -16,77 +80,72 @@ function ManageVehiclesPage() {
   }, []);
 
   const handleSearch = () => {
-    console.log("Searching") // placeholder
-  }
-
-  const handleEdit = (car) => {
-    setEditingCarId(car.vehicleID);
-    setEditData({ ...car });
+    console.log("Searching"); // placeholder
   };
 
-  const handleEditChange = (e) => {
-    const { name, value } = e.target;
-    setEditData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSaveEdit = () => { // placehodldr for editing a vehicle
-    setEditingCarId(null);
-  };
-
-  const handleApprove = async (car) => { // placeholder for approving vehicle
+  const handleApprove = async (car) => {
     console.log("Approving:", car);
     try {
-      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/approve/${car.vehicleID}`, {
-        method: 'POST'
-      });
+      const response = await fetch(
+        `http://localhost:3000/vehicle/manage-vehicles/approve/${car.vehicleID}`,
+        {
+          method: "POST",
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Unable to approve vehicle");
       }
 
       const result = response.json();
-      console.log('Server response:', result);
+      console.log("Server response:", result);
       window.location.reload();
     } catch (error) {
-      console.error('Error approving:', error);
+      console.error("Error approving:", error);
     }
   };
 
-  const handleReject = async (car) => { //placeholder for rejecting vehicle
+  const handleReject = async (car) => {
     console.log("Rejecting:", car);
-        try {
-      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/reject/${car.vehicleID}`, {
-        method: 'POST'
-      });
+    try {
+      const response = await fetch(
+        `http://localhost:3000/vehicle/manage-vehicles/reject/${car.vehicleID}`,
+        {
+          method: "POST",
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Unable to reject vehicle");
       }
 
       const result = response.json();
-      console.log('Server response:', result);
+      console.log("Server response:", result);
       window.location.reload();
     } catch (error) {
-      console.error('Error rejecting:', error);
+      console.error("Error rejecting:", error);
     }
   };
 
-const handleDelete = async (car) => { //placeholder for deleting vehicle
+  const handleDelete = async (car) => {
     console.log("Deleting:", car);
-        try {
-      const response = await fetch(`http://localhost:3000/vehicle/manage-vehicles/delete/${car.vehicleID}`, {
-        method: 'POST'
-      });
+    try {
+      const response = await fetch(
+        `http://localhost:3000/vehicle/manage-vehicles/delete/${car.vehicleID}`,
+        {
+          method: "POST",
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Unable to delete vehicle");
       }
 
       const result = response.json();
-      console.log('Server response:', result);
+      console.log("Server response:", result);
       window.location.reload();
     } catch (error) {
-      console.error('Error deleting:', error);
+      console.error("Error deleting:", error);
     }
   };
 
@@ -97,39 +156,39 @@ const handleDelete = async (car) => { //placeholder for deleting vehicle
 
   return (
     <div className="p-8 max-w-7xl mx-auto pt-20">
-      <h2 className="text-3xl font-bold mb-6 text-gray-800">
-        Manage Vehicles
-      </h2>
+      <h2 className="text-3xl font-bold mb-6 text-gray-800">Manage Vehicles</h2>
 
       {/* Filter + Search + Add Vehicle Row */}
       <div className="mb-4 flex justify-between items-center">
         <div className="flex gap-3">
-          {["All", "Pending Approval", "Approved", "Denied"].map((approvalStatus) => (
-            <button
-              key={approvalStatus}
-              onClick={() => setFilterStatus(approvalStatus)}
-              className={`text-sm px-4 py-2 rounded border hover:bg-gray-100 ${
-                filterStatus === approvalStatus ? "bg-gray-200 font-semibold" : ""
-              }`}
-            >
-              {approvalStatus}
-            </button>
-          ))}
+          {["All", "Pending Approval", "Approved", "Denied"].map(
+            (approvalStatus) => (
+              <button
+                key={approvalStatus}
+                onClick={() => setFilterStatus(approvalStatus)}
+                className={`text-sm px-4 py-2 rounded border hover:bg-gray-100 ${
+                  filterStatus === approvalStatus ? "bg-gray-200 font-semibold" : ""
+                }`}
+              >
+                {approvalStatus}
+              </button>
+            )
+          )}
         </div>
         <div className="flex gap-3">
-            <input
-                type="text"
-                placeholder="Search Vehicles"
-                value=""
-                onChange={handleSearch()}
-                className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
-            />
-            <button
+          <input
+            type="text"
+            placeholder="Search Vehicles"
+            value=""
+            onChange={handleSearch()}
+            className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
+          />
+          <button
             onClick={() => navigate("/add-vehicle")}
             className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
-            >
+          >
             <span className="text-xl leading-none">＋</span> Add Vehicle
-            </button>
+          </button>
         </div>
       </div>
 
@@ -142,7 +201,7 @@ const handleDelete = async (car) => { //placeholder for deleting vehicle
           <table className="min-w-full border-collapse text-left text-sm text-gray-700">
             <thead>
               <tr className="border-b border-gray-300">
-                <th className="py-3 px-4 font-medium">Make</th>                
+                <th className="py-3 px-4 font-medium">Make</th>
                 <th className="py-3 px-4 font-medium">Model Name</th>
                 <th className="py-3 px-4 font-medium">Price</th>
                 <th className="py-3 px-4 font-medium">Transmission</th>
@@ -162,183 +221,239 @@ const handleDelete = async (car) => { //placeholder for deleting vehicle
                   key={car.vehicleID}
                   className="border-b border-gray-200 hover:bg-gray-50 transition"
                 >
-                  {editingCarId === car.vehicleID ? (
-                    <>
-                      <td className="py-3 px-4">
-                        <input
-                          name="make"
-                          value={editData.make || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Make"
-                        />
-                      </td>                    
-                      <td className="py-3 px-4">
-                        <input
-                          name="modelName"
-                          value={editData.modelName || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Model Name"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="price"
-                          value={editData.price || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Price"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="transmission"
-                          value={editData.transmission || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Transmission"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="bodyType"
-                          value={editData.bodyType || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Body Type"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="fuel"
-                          value={editData.fuel || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Fuel"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="driveType"
-                          value={editData.driveType || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Drive Type"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="cylinders"
-                          value={editData.cylinders || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Cylinders"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="doors"
-                          value={editData.doors || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Doors"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          name="colour"
-                          value={editData.colour || ""}
-                          onChange={handleEditChange}
-                          className="border p-1 w-full rounded text-sm"
-                          placeholder="Colour"
-                        />
-                      </td>
-                      <td className="py-3 px-4">{car.approvalStatus}</td>
-                      <td className="py-3 px-4 text-right flex gap-2">
-                        <button
-                          onClick={handleSaveEdit}
-                          className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                        >
-                          Save
-                        </button>
-                        <button
-                          onClick={() => setEditingCarId(null)}
-                          className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                        >
-                          Cancel
-                        </button>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td className="py-3 px-4">{car.makeName}</td>                    
-                      <td className="py-3 px-4">{car.modelName}</td>
-                      <td className="py-3 px-4">${car.price}</td>
-                      <td className="py-3 px-4">{car.transmission}</td>
-                      <td className="py-3 px-4">{car.bodyType}</td>
-                      <td className="py-3 px-4">{car.fuel}</td>
-                      <td className="py-3 px-4">{car.driveType}</td>
-                      <td className="py-3 px-4">{car.cylinders}</td>
-                      <td className="py-3 px-4">{car.doors}</td>
-                      <td className="py-3 px-4">{car.colour}</td>
-                      <td className="py-3 px-4">{car.approvalStatus}</td>
-                      <td className="py-3 px-4 text-right flex items-center gap-2">
-                        {car.approvalStatus === "Pending Approval" && (
-                          <>
-                            <button
-                              onClick={() => handleApprove(car)}
-                              className="hover:bg-gray-100"
-                            >
+                  <>
+                    <td className="py-3 px-4">{car.makeName}</td>
+                    <td className="py-3 px-4">{car.modelName}</td>
+                    <td className="py-3 px-4">${car.price}</td>
+                    <td className="py-3 px-4">{car.transmission}</td>
+                    <td className="py-3 px-4">{car.bodyType}</td>
+                    <td className="py-3 px-4">{car.fuel}</td>
+                    <td className="py-3 px-4">{car.driveType}</td>
+                    <td className="py-3 px-4">{car.cylinders}</td>
+                    <td className="py-3 px-4">{car.doors}</td>
+                    <td className="py-3 px-4">{car.colour}</td>
+                    <td className="py-3 px-4">{car.approvalStatus}</td>
+                    <td className="py-3 px-4 text-right flex items-center gap-2">
+                      {car.approvalStatus === "Pending Approval" && (
+                        <>
+                          <button
+                            onClick={() => handleApprove(car)}
+                            className="hover:bg-gray-100"
+                          >
                             <img
-                                src="http://localhost:5173/src/images/approve_icon.png"
-                                alt="Approve Vehicle"
-                                title="Approve Vehicle"
-                                className="w-6 h-6"
+                              src="http://localhost:5173/src/images/approve_icon.png"
+                              alt="Approve Vehicle"
+                              title="Approve Vehicle"
+                              className="w-6 h-6"
                             />
-                            </button>
-                            <button
-                              onClick={() => handleReject(car)}
-                              className="hover:bg-gray-100"
-                            >
+                          </button>
+                          <button
+                            onClick={() => handleReject(car)}
+                            className="hover:bg-gray-100"
+                          >
                             <img
-                                src="http://localhost:5173/src/images/reject_icon.png"
-                                alt="Reject Vehicle"
-                                title="Reject Vehicle"
-                                className="w-6 h-6"
+                              src="http://localhost:5173/src/images/reject_icon.png"
+                              alt="Reject Vehicle"
+                              title="Reject Vehicle"
+                              className="w-6 h-6"
                             />
-                            </button>
-                          </>
-                        )}
-                        <button
+                          </button>
+                        </>
+                      )}
+                      <button
                           onClick={() => handleEdit(car)}
                           className="hover:bg-gray-100"
-                        >
+                      >
+                      <img
+                          src="http://localhost:5173/src/images/edit_icon.png"
+                          alt="Edit Vehicle"
+                          title="Edit Vehicle"
+                          className="w-6 h-6"
+                      />
+                      </button>
+                      <button onClick={() => handleDelete(car)} className="hover:bg-gray-100">
                         <img
-                            src="http://localhost:5173/src/images/edit_icon.png"
-                            alt="Edit Vehicle"
-                            title="Edit Vehicle"
-                            className="w-6 h-6"
+                          src="http://localhost:5173/src/images/delete_icon.png"
+                          alt="Delete Vehicle"
+                          title="Delete Vehicle"
+                          className="w-6 h-6"
                         />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(car)}
-                          className="hover:bg-gray-100"
-                        >
-                        <img
-                            src="http://localhost:5173/src/images/delete_icon.png"
-                            alt="Delete Vehicle"
-                            title="Delete Vehicle"
-                            className="w-6 h-6"
-                        />
-                        </button>                        
-                      </td>
-                    </>
-                  )}
+                      </button>
+                    </td>
+                  </>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Edit Vehicle Modal */}
+      {showEditVehicleForm && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowEditVehicleForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+        <h2 className="text-3xl font-bold mb-6">Edit Vehicle</h2>
+        <form onSubmit={handleEditSubmit} className="space-y-4" encType="multipart/form-data">
+          <select
+            name="makeName"
+            value={editVehicleForm.makeName}
+            readOnly
+            required
+            className="w-full border p-3 rounded bg-gray-100 text-gray-600"
+          >
+          </select>
+
+          <input
+            type="text"
+            name="modelName"
+            placeholder="Model Name"
+            value={editVehicleForm.modelName}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          />
+
+          <select
+            name="bodyType"
+            value={editVehicleForm.bodyType}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          >
+            <option value="">Select Body Type</option>
+            <option value="Cab Chassis">Cab Chassis</option>
+            <option value="Convertible">Convertible</option>
+            <option value="Coupe">Coupe</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Ute">Ute</option>
+            <option value="Van">Van</option>
+            <option value="Wagon">Wagon</option>
+          </select>
+
+          <select
+            name="fuelType"
+            value={editVehicleForm.fuelType}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          >
+            <option value="">Select Fuel Type</option>
+            <option value="Diesel">Diesel</option>
+            <option value="Electric">Electric</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="Petrol">Petrol</option>
+          </select>
+
+          <select
+            name="driveType"
+            value={editVehicleForm.driveType}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          >
+            <option value="">Select Drive Type</option>
+            <option value="4x2">4x2</option>
+            <option value="4x4">4x4</option>
+            <option value="Front Wheel Drive">Front Wheel Drive</option>
+            <option value="Rear Wheel Drive">Rear Wheel Drive</option>
+          </select>
+
+          <input
+            type="number"
+            name="cylinders"
+            placeholder="Cylinders (e.g. 4)"
+            value={editVehicleForm.cylinders}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          />
+
+          <input
+            type="number"
+            name="doors"
+            placeholder="Doors (e.g. 4)"
+            value={editVehicleForm.doors}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          />
+
+          <select
+            name="transmission"
+            value={editVehicleForm.transmission}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          >
+            <option value="">Select Transmission</option>
+            <option value="Automatic">Automatic</option>
+            <option value="Manual">Manual</option>
+          </select>
+
+          <select
+            name="colour"
+            value={editVehicleForm.colour}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          >
+            <option value="">Select Colour</option>
+            <option value="Black">Black</option>
+            <option value="Blue">Blue</option>
+            <option value="Gold">Gold</option>
+            <option value="Green">Green</option>
+            <option value="Grey">Grey</option>
+            <option value="Orange">Orange</option>
+            <option value="Red">Red</option>
+            <option value="Silver">Silver</option>
+            <option value="White">White</option>
+            <option value="Yellow">Yellow</option>
+          </select>
+
+          <input
+            type="number"
+            step="0.01"
+            name="price"
+            placeholder="Price (e.g., $45000.00)"
+            value={editVehicleForm.price}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          />
+
+          <input
+            type="text"
+            name="description"
+            placeholder="Enter additional information about the vehicle"
+            value={editVehicleForm.description}
+            onChange={handleEditChange}
+            required
+            className="w-full border p-3 rounded"
+          />
+
+          <div className="w-full">
+            <label className="block mb-2 text-sm font-medium text-gray-700">
+              Upload Images
+            </label>
+            {<Dropzone className="p-16 mt-10 border border-neutral-200" files={files} setFiles={setFiles} />}
+          </div>
+
+          <button
+            type="submit"
+            className={`bg-blue-600 text-white text-lg font-semibold px-6 py-3 rounded-md transition shadow-md`}
+          >
+            Save Changes
+          </button>
+        </form>          
+          </div>
         </div>
       )}
     </div>
@@ -346,4 +461,5 @@ const handleDelete = async (car) => { //placeholder for deleting vehicle
 }
 
 export default ManageVehiclesPage;
+
 

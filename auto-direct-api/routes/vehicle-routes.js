@@ -113,27 +113,6 @@ const insertVehicleImages = (req, res) => {
 router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVehicleImages);
 
 /*
- * Approve Vehicle Function
- * This function approves a pending vehicle
- * It will be used by user accounts with the Employee or Administrator role
- *
-*/
-
-/*
- * Edit Vehicle Function
- * This function is for editing a vehicle
- * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
- *
-*/
-
-/*
- * Remove Vehicle Function
- * This function is for removing a vehicle
- * It will be used by user accounts with the Manufacturer, Employee, or Administrator role
- *
-*/
-
-/*
 * Browse Vehicles Function
 * This function returns all vehicles for the Browse page. At the beginning it
 * will return all vehicles. Applying filters calls this function again, but filter
