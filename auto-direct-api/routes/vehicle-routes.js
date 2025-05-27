@@ -198,7 +198,10 @@ router.get('/vehicle-information/:id', async (req, res) => {
 
     const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
-    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?';
+
+    // Images sorted by back-end, but imageOrder included for inspecting the API
+    const imagesQuery = `SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?
+    ORDER BY imageOrder ASC;`;
 
     pool.query(carQuery, [id], (err, carResult) => {
         if (err) {
