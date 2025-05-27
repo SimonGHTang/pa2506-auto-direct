@@ -14,7 +14,7 @@ const getMakeID = async (makeName) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying roles: ' + err;
+		throw 'error while querying makes: ' + err;
 	}
 };
 
@@ -30,7 +30,7 @@ const getAllMakes = async () => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying roles: ' + err;
+		throw 'error while querying makes: ' + err;
 	}
 };
 
@@ -46,7 +46,7 @@ const getMakeByName = async (makeName) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying roles: ' + err;
+		throw 'error while querying makes: ' + err;
 	}
 };
 

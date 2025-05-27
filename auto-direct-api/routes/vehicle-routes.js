@@ -19,7 +19,8 @@ const storage = multer.diskStorage({
     },
     filename: function (req, file, cb) {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
-        cb(null, file.fieldname + '-' + uniqueSuffix + '.jpg')
+         const extension = path.extname(file.originalname);
+        cb(null, file.fieldname + '-' + uniqueSuffix + extension)
     }
 })
 
@@ -63,10 +64,23 @@ const insertVehicleImages = (req, res) => {
     const vehicleId = req.vehicleId;
     const files = req.files;
 
-	const imageNewID = uuidv4();
+
     if (!files || files.length === 0) {
         return res.status(400).send('No images were uploaded.');
     }
+
+    {/* Multer created a unique file name - need to map front-end to new */}
+
+    let imageOrderMap = {};
+    try {
+        const imageOrderArray = JSON.parse(req.body.imageOrder);
+        imageOrderArray.forEach(({ name, order }) => {
+            imageOrderMap[name] = order + 1;
+        });
+    } catch (error) {
+        console.error("Invalid imageOrder JSON:", error);
+        return res.status(400).send('Invalid imageOrder data.');
+    }    
 
     const insertImageQuery = `
         INSERT INTO vehicle_images (imageID, vehicleID, path, imageOrder)
@@ -75,8 +89,10 @@ const insertVehicleImages = (req, res) => {
 
     // Insert each image one by one incrementing imageOrder (we'll need to make this editable)
     const insertPromises = files.map((file, index) => {
+        const imageNewID = uuidv4();
         const fileName = file.filename;
-        const imageOrder = index + 1;
+        const originalName = file.originalname;
+        const imageOrder = imageOrderMap[originalName];
 
         return new Promise((resolve, reject) => {
             pool.query(insertImageQuery, [imageNewID, vehicleId, fileName, imageOrder], (err, result) => {
@@ -183,7 +199,10 @@ router.get('/vehicle-information/:id', async (req, res) => {
 
     const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
-    const imagesQuery = 'SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?';
+
+    // Images sorted by back-end, but imageOrder included for inspecting the API
+    const imagesQuery = `SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?
+    ORDER BY imageOrder ASC;`;
 
     pool.query(carQuery, [id], (err, carResult) => {
         if (err) {

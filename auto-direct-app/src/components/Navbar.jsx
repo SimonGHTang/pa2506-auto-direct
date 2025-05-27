@@ -210,7 +210,7 @@ const Navbar = () => {
               </button>
 
               <div
-                className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                className={`overflow-hidden transition-all duration-300 ease-in-out bg-gray-100 ${
                   showAdminSubmenu ? "max-h-[500px]" : "max-h-0"
                 }`}
               >

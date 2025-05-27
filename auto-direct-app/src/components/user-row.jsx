@@ -5,7 +5,7 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 	const [isEditing, setIsEditing] = useState(false);
 
 	const handleChange = (e) => {
-		setFormData({ ...user, [e.target.name]: e.target.value });
+		setUser({ ...user, [e.target.name]: e.target.value });
 	};
 
 	const toggleEdit = () => {setIsEditing(!isEditing)};
@@ -52,23 +52,33 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 				</td>
 				<td className="py-3 px-4">
 				<input
-					name="emailAddress"
+					name="phone"
 					value={user.phone}
 					onChange={handleChange}
 					className="border px-2 py-1 rounded w-full"
 				/>
 				</td>
 				<td className="py-3 px-4">
-				<select
-					value={user.role}
-					onChange={handleChange}
-					className="border px-2 py-1 rounded w-full"
-				>
-					<option value="Administrator">Administrator</option>
-					<option value="Manufacturer">Manufacturer</option>
-					<option value="Employee">Employee</option>
-					<option value="Customer">Customer</option>
-				</select>
+					<select
+						value={user.role}
+						onChange={handleChange}
+						className="border px-2 py-1 rounded w-full"
+					>
+						<option value="Administrator">Administrator</option>
+						<option value="Manufacturer">Manufacturer</option>
+						<option value="Employee">Employee</option>
+						<option value="Customer">Customer</option>
+					</select>
+				</td>
+				<td className="py-3 px-4">
+					<select
+						value={user.user_status}
+						onChange={handleChange}
+						className="border px-2 py-1 rounded w-full"
+					>
+						<option value="Active">Active</option>
+						<option value="Inactive">Inactive</option>
+					</select>
 				</td>
 				<td className="py-3 px-4">
 				{new Date(user.createdTime).toLocaleString()}
@@ -94,7 +104,8 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 				<td className="py-3 px-4">{user.lastName}</td>
 				<td className="py-3 px-4">{user.emailAddress}</td>
 				<td className="py-3 px-4">{user.phone}</td>
-				<td className="py-3 px-4">{user.role}</td>
+				<td className="py-3 px-4">{user.roles}</td>
+				<td className="py-3 px-4">{user.user_status}</td>
 				<td className="py-3 px-4">
 				{new Date(user.createdTime).toLocaleString()}
 				</td>
