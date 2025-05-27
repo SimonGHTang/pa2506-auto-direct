@@ -97,8 +97,8 @@ const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber
 					if (err) reject(err);
 					resolve(result);
 				}
-		);
-	})
+			);
+		})
 	} catch (err) {
 		throw 'error while updating user: ' + err;
 	}

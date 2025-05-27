@@ -33,7 +33,7 @@ router.put("/update", [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		if(!req.roles.includes('Administrator')) throw 'User does not have permission for Admin actions!'
 
-		const { manufacturerID, name, ABN, country, active } = req.body;
+		const { manufacturerID, name, ABN, country, active } = req.body.manufacturer;
 		const result = await updateManufacturer(manufacturerID, name, ABN, country, active);
 		res.status(200).json({ result: result })
 	} catch (error) {
