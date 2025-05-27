@@ -32,7 +32,7 @@ const RegisterPage = () => {
 		e.preventDefault();
 
 		try {
-      //  REGISTER user
+      //  register user
 			const response = await fetch("http://localhost:3000/user/register", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -50,7 +50,7 @@ const RegisterPage = () => {
 
       console.log("Registration successful");
 
-      // LOGIN user right after registration
+      // login user right after registration
       const loginResponse = await fetch("http://localhost:3000/user/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,8 +66,8 @@ const RegisterPage = () => {
       // CHANGED: use Cookies and not localStorage so Navbar works instantly
       if (loginResponse.ok && loginResult.token) {
         // ADDED: Save token and userID to cookies for Navbar to detect login immediately
-        Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true }); // ADDED
-        Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true }); // ADDED
+        Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true }); 
+        Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true }); 
 
         // Redirect to the home page
         navigate("/");

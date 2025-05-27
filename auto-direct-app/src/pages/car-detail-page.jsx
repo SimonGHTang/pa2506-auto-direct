@@ -19,11 +19,17 @@ function CarDetailPage() {
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [bookingForm, setBookingForm] = useState({
-    time: "",
+    name: "",
+    email: "",
+    phone: "",
     customerNotes: "",
   });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
   const [adviceForm, setAdviceForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    suburb: "",
     message: "",
   });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
@@ -77,7 +83,7 @@ function CarDetailPage() {
   const handleBookingSubmit = (e) => {
     e.preventDefault();
     alert("Thank you! Your test drive has been booked.");
-    setBookingForm({ time: "", customerNotes: "" });
+    setBookingForm({ name: "", email: "", phone: "", customerNotes: "" });
     setShowBookingForm(false);
   };
 
@@ -95,7 +101,7 @@ function CarDetailPage() {
       user: userID,
     };
 
-    const adviceResponse = fetch(
+     const adviceResponse = fetch(
       "http://localhost:3000/vehicle/request-advice",
       {
         method: "POST",
@@ -107,9 +113,14 @@ function CarDetailPage() {
         }),
       }
     );
-    console.log(adviceResponse);
     alert("Thank you! Your request for advice has been sent.");
-    setAdviceForm({ message: "" });
+    setAdviceForm({
+      name: "",
+      email: "",
+      phone: "",
+      suburb: "",
+      message: ""
+    });
     setShowAdviceForm(false);
   };
 
@@ -223,22 +234,22 @@ function CarDetailPage() {
             ))}
           </div>
 
-          <div className="mt-8 flex gap-4">
+          <div className="mt-8 flex gap-1">
             <button
               onClick={() => setShowBookingForm(true)}
-              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
+              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
             >
-              Book a Test Drive
+              Book Test Drive
             </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
-              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
+              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
             >
               Purchase
             </button>
             <button
               onClick={() => setShowAdviceForm(true)}
-              className="bg-transparent border-2 border-yellow-400 text-yellow-500 font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100"
+              className="bg-transparent border-2 border-yellow-400 text-yellow-500 font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
             >
               Request Advice
             </button>
@@ -357,25 +368,51 @@ function CarDetailPage() {
           onClick={() => setShowBookingForm(false)}
         >
           <div
-            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-bold mb-4">Book a Test Drive</h3>
-            <form onSubmit={handleBookingSubmit} className="space-y-4">
-              <input
-                type="datetime-local"
-                name="time"
-                required
-                value={bookingForm.time}
-                onChange={handleBookingChange}
-                className="w-full border p-2 rounded"
-              />
+            <h3 className="text-3xl font-semibold text-center mb-8">
+              Book a Test Drive
+            </h3>
+            <form onSubmit={handleBookingSubmit} className="space-y-5">
+              <div className="grid grid-cols- md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Name*"
+                  required
+                  value={bookingForm.name}
+                  onChange={handleBookingChange}
+                  className="border rounded p-3 w-full"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email*"
+                  required
+                  value={bookingForm.email}
+                  onChange={handleBookingChange}
+                  className="border rounded p-3 w-full"
+                />
+              </div>
+              <div>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone*"
+                  required
+                  value={bookingForm.phone}
+                  onChange={handleBookingChange}
+                  className="border rounded p-3 w-full"
+                />
+              </div>
               <textarea
                 name="customerNotes"
-                placeholder="Any notes or preferences?"
+                rows={4}
                 value={bookingForm.customerNotes}
                 onChange={handleBookingChange}
-                className="w-full border p-2 rounded"
+                className="border rounded p-3 w-full"
+                placeholder="Enter text here"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -387,12 +424,17 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-800 font-semibold text-lg"
                 >
-                  Submit
+                  Send
                 </button>
               </div>
             </form>
+            <div className="text-xs text-gray-500 mt-4">
+              Disclaimer: By clicking the 'Send' button you acknowledge you have read and agree to abide by the Auto Direct&nbsp;
+              <a href="#" className="text-blue-600 underline">Privacy Policy</a>.
+              When you use this enquiry form your contact details will be forwarded to the seller so they can contact you directly.
+            </div>
           </div>
         </div>
       )}
@@ -404,21 +446,62 @@ function CarDetailPage() {
           onClick={() => setShowAdviceForm(false)}
         >
           <div
-            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-xl font-bold mb-4">
-              Ask a Question about this Vehicle
+            <h3 className="text-3xl font-semibold text-center mb-8">
+              Contact Seller
             </h3>
-            <form onSubmit={handleAdviceSubmit} className="space-y-4">
+            <form onSubmit={handleAdviceSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Name*"
+                  required
+                  value={adviceForm.name}
+                  onChange={handleAdviceChange}
+                  className="border rounded p-3 w-full"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email*"
+                  required
+                  value={adviceForm.email}
+                  onChange={handleAdviceChange}
+                  className="border rounded p-3 w-full"
+                />
+              </div>
+              <div>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone*"
+                  required
+                  value={adviceForm.phone}
+                  onChange={handleAdviceChange}
+                  className="border rounded p-3 w-full"
+                />
+              </div>
+              <div>
+                <input
+                  type="text"
+                  name="suburb"
+                  placeholder="Suburb/Postcode"
+                  value={adviceForm.suburb}
+                  onChange={handleAdviceChange}
+                  className="border rounded p-3 w-full"
+                />
+              </div>
               <textarea
                 name="message"
-                rows={3}
+                rows={4}
                 required
                 value={adviceForm.message}
                 onChange={handleAdviceChange}
-                placeholder="Your question..."
-                className="w-full border p-2 rounded"
+                placeholder="Your question"
+                className="w-full border rounded p-3"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -430,12 +513,17 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-800 font-semibold text-lg"
                 >
                   Send
                 </button>
               </div>
             </form>
+            <div className="text-xs text-gray-500 mt-4">
+              Disclaimer: By clicking the 'Send Message' button you acknowledge you have read and agree to abide by the Auto Direct{" "}
+              <a href="#" className="text-blue-600 underline">Privacy Policy</a>.
+              When you use this enquiry form your contact details will be forwarded to the seller so they can contact you directly.
+            </div>
           </div>
         </div>
       )}
