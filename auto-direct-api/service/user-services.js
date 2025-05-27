@@ -4,16 +4,16 @@ const pool = mysql.createPool(connectionConfig);
 
 const createUser = async (userNewID, user ) => {
 	try {
-		const {firstName, lastName, emailAddress, passwordHash, phoneNumber, streetNo, streetName, suburb, postcode, user_status} = user;
+		const {firstName, lastName, emailAddress, passwordHash, phoneNumber, streetNo, streetName, suburb, postcode } = user;
 
 		// Prep SQL query with added timestamp fro createdAt
 		let createdTime = new Date(Date.now()).toISOString().replace('T', ' ').slice(0, 19);
 		const query = `INSERT INTO users (userID, firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode, user_status)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 		return new Promise((resolve, reject) => {
 			pool.query(query, [
-				userNewID, firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode, user_status],
+				userNewID, firstName, lastName, emailAddress, passwordHash, phoneNumber, createdTime, streetNo, streetName, suburb, postcode, "Active"],
 				(err, result) => {
 				if (err) reject(err);
 					resolve(result);
@@ -74,7 +74,7 @@ const getEmailPasswordRole = async (emailAddress, password) => {
 
 const getUserByID = async (userID) => {
 	try {
-		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode, user_status FROM users WHERE (users.userID = ?)`;
+		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode, user_status FROM users WHERE users.userID = ?`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 				(err, result) => {
