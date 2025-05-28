@@ -8,7 +8,6 @@ const dealerRoutes = require("./routes/dealer-routes");
 
 
 const cors = require("cors");
-const multer = require('multer');
 const connectDB = require("./service/databaseConnection");
 const PORT = process.env.PORT || 3000;
 
