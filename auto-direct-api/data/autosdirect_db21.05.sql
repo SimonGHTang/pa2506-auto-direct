@@ -119,7 +119,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`vehicles` (
   `price` FLOAT NOT NULL DEFAULT '0',
   `colour` VARCHAR(45) NOT NULL,
   `transmission` VARCHAR(45) NOT NULL,
-  `approvalStatus` ENUM('Approved', 'Pending Approval', 'Denied') NOT NULL,
+  `approvalStatus` ENUM('Approved', 'Pending Approval', 'Denied') NOT NULL DEFAULT 'Pending Approval',
   `deletedStatus` ENUM('Active', 'Deleted') NOT NULL DEFAULT 'Active',
   PRIMARY KEY (`vehicleID`),
   INDEX `makeID-idx` (`makeID` ASC) VISIBLE,
@@ -258,10 +258,11 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`purchases` (
   `purchaseID` VARCHAR(36) NOT NULL,
   `purchaserID` VARCHAR(36) NOT NULL,
   `vehicleID` VARCHAR(36) NOT NULL,
-  `orderPlaced` DATETIME NOT NULL,
-  `paymentStatus` ENUM('Unpaid', 'Paid') NOT NULL,
+  `orderStatus` ENUM('Ongoing', 'Cancelled', 'Completed') NOT NULL DEFAULT 'Ongoing',
+  `orderDate` DATETIME NOT NULL,
+  `paymentStatus` ENUM('Unpaid', 'Paid') NOT NULL DEFAULT 'Unpaid',
   `paymentDate` DATETIME NULL DEFAULT NULL,
-  `deliveryStatus` ENUM('Pending Delivery', 'Delivered') NOT NULL,
+  `deliveryStatus` ENUM('Pending Delivery', 'Delivered') NOT NULL DEFAULT 'Pending Delivery',
   `deliveryDate` DATETIME NULL DEFAULT NULL,
   `notes` LONGTEXT NULL DEFAULT NULL,
   PRIMARY KEY (`purchaseID`),
@@ -325,7 +326,7 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
   `bookingID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
   `vehicleID` VARCHAR(36) NOT NULL,
-  `dealerID` VARCHAR(36) NOT NULL,
+  `dealerID` VARCHAR(36) DEFAULT NULL,
   `time` DATETIME NOT NULL,
   `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
   `customerNotes` LONGTEXT NULL DEFAULT NULL,
@@ -423,11 +424,12 @@ SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturer_status)
 VALUES 
 	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'General Motors', '12345678987' , 'USA', 'Active'),
+	('59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Motors Corporation', '29387487265' , 'Japan', 'Active'),
 	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Volkswagen Group', '98765432112', 'Germany', 'Active');
 
 INSERT INTO makes (makeID, manufacturerID, makeName)
 VALUES 
-	('31cef30a-6d27-41af-b254-c8e1f467608f', '5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'Mitsubishi'),
+	('31cef30a-6d27-41af-b254-c8e1f467608f', '59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi'),
 	('692c6fe5-7360-4fea-bda1-53198d715629', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Subaru'),
 	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Polestar');
 
@@ -447,5 +449,17 @@ INSERT INTO user_roles (userRoleID, userID, roleID, manufacturerID)
 VALUES
 	('d984c328-90c5-44c6-9190-0bfda3d9e529', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'a18e5017-31fe-4f2b-b8c9-428c53e4159f', NULL),
 	('a98aaf02-ec29-40d5-9f6d-15c98648950e', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL),
+	('4d45107f-8221-4cb7-baa1-0f498cde9bd7', '42275d22-49f4-4232-90bb-bce2b4922c55', 'ffa43c74-e167-428f-8095-913669af4004', '59a87656-618a-4683-9f9b-bbf61047fb87'),
 	('88e76ed9-57cf-46cb-b331-a094a95c41a1', '42275d22-49f4-4232-90bb-bce2b4922c55', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL);
+
+INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, description, price, colour, transmission, approvalStatus, deletedStatus)
+VALUES
+	('c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', '31cef30a-6d27-41af-b254-c8e1f467608f', 'Pajero Sport', 'SUV', 'Diesel', '4x4', 6, 4, 'Info', 59000, 'Red', 'Automatic', 'Approved', 'Active');
+
+INSERT INTO vehicle_images(imageID, vehicleID, path, imageOrder, altText, uploadedAt)
+VALUES
+	('1cd86305-33c4-42d6-859d-8b0dc1e95c7d', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217145-450598682.jpg', '1', NULL, '2025-05-27 17:33:44'),
+	('8b2c7651-dcd4-4fd9-b7bd-e7ea638dc6f7', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217146-925386797.avif', '2', NULL, '2025-05-27 17:33:44'),
+	('c7390fcb-0b71-4ec3-b188-a4dbd2b85f45', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217152-378043651.webp', '3', NULL, '2025-05-27 17:33:44');
+
 

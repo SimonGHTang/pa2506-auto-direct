@@ -134,8 +134,6 @@ function App() {
       </div>
     </Router>
   );
-
-  return <DropzoneUploader />;
 }
 
 // Simple placeholder component for pages not yet implemented
