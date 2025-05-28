@@ -50,6 +50,24 @@ const getManufacturerByID = async (manufacturerID) => {
 	}
 }
 
+const getManufacturerByUserID = async (userID) => {
+	try {
+		const query = `SELECT manufacturerID, manufacturerName, ABN, country, manufacturer_status FROM manufacturers 
+JOIN user_roles ON user_roles.manufacturerID = manufacturers.manufacturerID
+WHERE user_roles.userID = ? AND manufacturer_status = 'Active'`;
+		return new Promise((resolve, reject) => {
+			pool.query(query, [ userID ], 
+				(err, result) => {
+				if (err) reject(err);
+					resolve(result[0]);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'getManufacturerByID error: ' + err
+	}
+}
+
 const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, manufacturer_status) => {
 	try {
 		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, manufacturer_status = ? WHERE manufacturerID = ?`;
@@ -82,4 +100,4 @@ const disableManufacturer = async (manufacturerID) => {
 	}
 }
 
-module.exports = { createManufacturer, getManufacturers, getManufacturerByID, updateManufacturer, disableManufacturer };
+module.exports = { createManufacturer, getManufacturers, getManufacturerByID, getManufacturerByUserID, updateManufacturer, disableManufacturer };

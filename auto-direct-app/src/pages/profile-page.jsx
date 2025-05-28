@@ -78,11 +78,6 @@ const ProfilePage = () =>  {
 								<p className="text-lg text-gray-800">{profileData.phone}</p>
 							</div>
 							<div>
-								<span className="block text-sm font-medium text-gray-500">
-                  Bank Details
-								</span>
-							</div>
-							<div>
 								<button className="text-red-600 text-sm font-medium hover:underline">
                   Remove this account
 								</button>
