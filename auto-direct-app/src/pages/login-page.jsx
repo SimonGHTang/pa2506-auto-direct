@@ -33,9 +33,9 @@ function Login() {
 
       if (response.ok && result.token) {
         // Save the token
-		// store result.roles (array)
-		Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
-		Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
+		    // store result.roles (array)
+		    Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
+		    Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
 
         // Redirect to home page
         navigate("/");
@@ -51,15 +51,15 @@ function Login() {
 
   return (
     <div className="min-h-screen pt-24 px-4 bg-white">
-      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-3xl font-bold text-blue-800 mb-6 text-center">
+      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8 border border-black">
+        <h2 className="text-3xl font-bold text-black mb-6 text-center">
           Login to Your Account
 				</h2>
 
 				<form className="space-y-5" onSubmit={handleSubmit}>
 					{/* Email */}
 					<div>
-						<label className="block mb-1 text-sm font-medium text-blue-800">
+						<label className="block mb-1 text-sm font-medium text-black">
               Email Address
 						</label>
 						<input
@@ -68,28 +68,28 @@ function Login() {
 							placeholder="you@example.com"
 							onChange={handleChange}
 							required
-							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+							className="w-full border border-black p-3 rounded-lg text-white bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
 						/>
 					</div>
 
 					{/* Password */}
 					<div>
-						<label className="block mb-1 text-sm font-medium text-blue-800">
+						<label className="block mb-1 text-sm font-medium text-white">
               Password
 						</label>
 						<input
-				              name="password"
+				        name="password"
 							type="password"
 							placeholder="••••••••"
 							onChange={handleChange}
               required
-							className="w-full border border-blue-300 p-3 rounded-lg text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+							className="w-full border border-black p-3 rounded-lg text-white bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
 						/>
 					</div>
 
           {/* Error message */}
           {errorMessage && (
-            <div className="text-red-600 text-sm text-center">
+            <div className="text-red-500 text-sm text-center">
               {errorMessage}
             </div>
           )}
@@ -97,7 +97,7 @@ function Login() {
 					{/* Submit Button */}
 					<button
 						type="submit"
-						className="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition"
+						className="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-700 "
 					>
             Login
 					</button>

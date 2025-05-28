@@ -31,7 +31,7 @@ const VehicleCategories = () => (
 		{/* Tabs for vehicle type selection - only 'New' is active for now */}
 		<div className="mb-6 border-b border-gray-200">
 			<nav className="flex space-x-8 text-lg">
-				<span className="font-semibold border-b-2 border-blue-600 text-blue-700 pb-2 cursor-pointer">
+				<span className="font-semibold border-b-2 border-black-600 text-black pb-2 cursor-pointer">
             New
 				</span>
 			</nav>
@@ -58,7 +58,7 @@ const VehicleCategories = () => (
 						<p className="text-sm text-gray-600 mt-1">{cat.desc}</p>
 						<a
 							href="/browse"
-							className="text-sm font-semibold text-blue-600 mt-2 inline-block hover:underline"
+							className="text-sm font-semibold text-black-600 mt-2 inline-block hover:underline"
 						>
                 See them all →
 						</a>

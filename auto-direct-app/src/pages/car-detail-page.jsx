@@ -237,19 +237,19 @@ function CarDetailPage() {
           <div className="mt-8 flex gap-1">
             <button
               onClick={() => setShowBookingForm(true)}
-              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
+              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Book Test Drive
             </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
-              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
+              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Purchase
             </button>
             <button
               onClick={() => setShowAdviceForm(true)}
-              className="bg-transparent border-2 border-yellow-400 text-yellow-500 font-semibold py-2 px-6 rounded-lg  transition hover:bg-gray-100 flex-1"
+              className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Request Advice
             </button>
@@ -349,7 +349,7 @@ function CarDetailPage() {
                   {c.modelName} {c.make}
                 </h4>
                 <p className="text-sm text-gray-500 mb-2">{c.bodyType}</p>
-                <p className="text-blue-700 font-bold mt-auto">
+                <p className="text-black font-bold mt-auto">
                   {new Intl.NumberFormat("en-AU", {
                     style: "currency",
                     currency: "AUD",
@@ -424,7 +424,7 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-800 font-semibold text-lg"
+                  className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
                 >
                   Send
                 </button>
@@ -513,7 +513,7 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-800 font-semibold text-lg"
+                  className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
                 >
                   Send
                 </button>
@@ -559,7 +559,7 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                  className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
                 >
                   Submit
                 </button>
