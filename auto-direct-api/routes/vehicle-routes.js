@@ -113,6 +113,114 @@ const insertVehicleImages = (req, res) => {
 router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVehicleImages);
 
 /*
+* Edit Vehicle Function
+* This function has a lot to it, but there is a decent bit of processing from the front end
+* that gets pulled via req
+* Updates attributes, removes images, adds images, and then implements order if any of these
+* were changed.
+*/
+
+router.put('/edit-vehicle/:vehicleID', upload.array('newImages', 10), async (req, res) => {
+    const { vehicleID } = req.params;
+    const { vehicleUpdates, imagesToDelete, imageOrderUpdates } = req.body; 
+    
+    // Above JSON strings will be sed to process relevant changes
+
+    try {
+
+        // Start with attribute changes of the vehicle
+        if (vehicleUpdates) {
+            const updates = JSON.parse(vehicleUpdates);
+            if (Object.keys(updates).length > 0) {
+
+                const columns = Object.keys(updates).map(key => `${key} = ?`).join(', ');
+                const values = Object.values(updates);
+                const updateVehicleQuery = `UPDATE vehicles SET ${columns} WHERE vehicleID = ?`;
+
+                pool.query(updateVehicleQuery, [...values, vehicleID]);
+                console.log(`Vehicle ${vehicleID} attributes updated.`);
+            }
+        }
+
+        /*
+        * Proceed with removing images. Note: this doesn't remove the image from the file
+        * directory. It just removes the database record, and stops the image from being
+        * presented to users.
+        * Ideally, an S3 bucket or some other external storage service would be used, but
+        * we couldn't implement this due to no budget. Handling would be a bit more graceful.
+        */
+
+        if (imagesToDelete) {
+            const deletedImages = JSON.parse(imagesToDelete);
+            const deleteImageQuery = `DELETE FROM vehicle_images WHERE imageID = ? AND vehicleID = ?`;
+            if (deletedImages.length > 0) {
+                for (const image of deletedImages) {
+                    pool.query(deleteImageQuery, [image.imageID, vehicleID]);
+                    console.log(`Deleted image record for imageID: ${image.imageID}`);
+                }
+            }
+        }
+
+        /*
+        * Continue with getting the newly uploaded images into the database (if there are any)
+        * Multer has already added them to the file directory
+        */
+
+        const newUploadedFiles = req.files; // Files handled by Multer
+        const insertedNewImageIds = []; // To store imageIDs of newly uploaded files for order updates
+
+        if (newUploadedFiles && newUploadedFiles.length > 0) {
+            const insertImageQuery = `INSERT INTO vehicle_images (imageID, vehicleID, path, imageOrder) VALUES (?, ?, ?, ?)`;
+
+            for (const file of newUploadedFiles) {
+                const newImageID = uuidv4();
+
+                pool.query(insertImageQuery, [newImageID, vehicleID, file.filename, 9999]); // High image order will be changed
+                console.log(`Inserted new image record for filename: ${file.filename}`);
+                insertedNewImageIds.push({
+                    originalname: file.originalname, // Used for matching later
+                    imageID: newImageID,
+                    filename: file.filename // Unique filename from Multer
+                });
+            }
+        }
+
+        // Amend the image order according to the Dropzone state in the edit form
+        if (imageOrderUpdates) {
+            const orderedImages = JSON.parse(imageOrderUpdates);
+            const updateOrderQuery = `UPDATE vehicle_images SET imageOrder = ? WHERE imageID = ? AND vehicleID = ?`;
+
+            for (const image of orderedImages) {
+                let actualImageID = image.imageID;
+
+                // For newly added images, find their real imageID from insertedNewImageIds
+                if (!image.isExisting) {
+                    const matchedNewImage = insertedNewImageIds.find(
+                        (newImage) => newImage.originalname === image.name // Match frontend's 'name' with backend's 'originalname'
+                    );
+                    if (matchedNewImage) {
+                        actualImageID = matchedNewImage.imageID;
+                    } else {
+                        continue;
+                    }
+                }
+
+                if (actualImageID) {
+                    pool.query(updateOrderQuery, [image.order + 1, actualImageID, vehicleID]); // imageOrder is array position, so add 1
+                }
+            }
+            console.log(`Image orders updated for vehicle: ${vehicleID}`);
+        }
+
+        res.status(200).json({ message: 'Vehicle updated successfully!' });
+
+    } catch (error) {
+        console.error('Error in the edit vehicle route:', error);
+        res.status(500).json({ message: 'Server error updating vehicle', error: error.message });
+    }
+});
+
+/*
 * Browse Vehicles Function
 * This function returns all vehicles for the Browse page. At the beginning it
 * will return all vehicles. Applying filters calls this function again, but filter
@@ -180,7 +288,7 @@ router.get('/vehicle-information/:id', async (req, res) => {
     WHERE vehicleID = ?`;
 
     // Images sorted by back-end, but imageOrder included for inspecting the API
-    const imagesQuery = `SELECT path, imageOrder FROM vehicle_images WHERE vehicleID = ?
+    const imagesQuery = `SELECT imageID, path, imageOrder FROM vehicle_images WHERE vehicleID = ?
     ORDER BY imageOrder ASC;`;
 
     pool.query(carQuery, [id], (err, carResult) => {
