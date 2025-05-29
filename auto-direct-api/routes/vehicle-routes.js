@@ -229,7 +229,7 @@ router.put('/edit-vehicle/:vehicleID', upload.array('newImages', 10), async (req
 
 router.get('/browse-vehicles', (req, res) => {
 
-  const { make, price, transmission, bodyType, fuel } = req.query;
+  const { make, price, transmission, bodyType, fuel, driveType } = req.query;
 
   let browseQuery = `
     SELECT v.*, vi.path AS mainImage, m.makeName
@@ -243,26 +243,32 @@ router.get('/browse-vehicles', (req, res) => {
 
   const values = [];
 
-  if (make) {
-    browseQuery += " AND m.makeName = ?";
-    values.push(make);
-  }
-  if (price) {
-    browseQuery += " AND v.price <= ?";
-    values.push(price);
-  }
-  if (transmission) {
-    browseQuery += " AND v.transmission = ?";
-    values.push(transmission);
-  }
-  if (bodyType) {
-    browseQuery += " AND v.bodyType = ?";
-    values.push(bodyType);
-  }
-  if (fuel) {
-    browseQuery += " AND v.fuel = ?";
-    values.push(fuel);
-  }
+  const addFilter = (paramValue, columnName, isNumber = false) => {
+    if (paramValue) {
+      const paramArray = paramValue.split(',');
+      if (paramArray.length > 0) {
+        const placeholders = paramArray.map(() => '?').join(', ');
+
+        if (columnName === 'v.price' && isNumber) {
+          const maxPrice = Math.max(...paramArray.map(Number));
+          browseQuery += ` AND ${columnName} <= ?`;
+          values.push(maxPrice);
+
+        } else {
+          
+          browseQuery += ` AND ${columnName} IN (${placeholders})`;
+          values.push(...paramArray);
+        }
+      }
+    }
+  };
+
+  addFilter(make, 'm.makeName');
+  addFilter(price, 'v.price', true);
+  addFilter(transmission, 'v.transmission');
+  addFilter(bodyType, 'v.bodyType');
+  addFilter(fuel, 'v.fuel');
+  addFilter(driveType, 'v.driveType');
 
   pool.query(browseQuery, values, (err, result) => {
     if (err) {
@@ -271,7 +277,8 @@ router.get('/browse-vehicles', (req, res) => {
     }
 
     res.status(200).json(result);
-  });    
+  });  
+
 });
 
 /*
@@ -410,7 +417,7 @@ router.get('/makes', async (req, res) => {
 		const makes = await getAllMakes();
 		res.status(200).json({ makes: makes });
 	} catch (error) {
-		res.status(500).json({ error: 'Login failed: ' + error });
+		res.status(500).json({ error: 'Fetching Makes failed: ' + error });
 	}
 })
 
