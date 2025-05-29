@@ -234,7 +234,7 @@ function CarDetailPage() {
               <h2 className="text-4xl font-bold text-gray-900">
                 {`${car.makeName} ${car.modelName}`}
               </h2>
-                  <button
+              <button
                 onClick={() => toggleFavorite(car.vehicleID)}
                 className={`p-2 rounded-full border transition 
                   ${favorites.includes(car.vehicleID) 
