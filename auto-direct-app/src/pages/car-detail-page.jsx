@@ -4,6 +4,7 @@ import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
 import { Link, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
+import { Heart } from "lucide-react";
 
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
@@ -15,6 +16,14 @@ function CarDetailPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [dealerships, setDealerships] = useState([]);
   const userID = Cookies.get("userID");
+
+     // Favorite state: track favorited car IDs
+    const [favorites, setFavorites] = useState([]);
+    const toggleFavorite = (id) => {
+      setFavorites(prev =>
+        prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+      );
+    };
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -219,10 +228,34 @@ function CarDetailPage() {
 
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-          <h2 className="text-4xl font-bold text-gray-900">{`${car.makeName} ${car.modelName}`}</h2>
+            <div className="flex items-center justify-between">
+              {/* fav button*/ }
+          
+              <h2 className="text-4xl font-bold text-gray-900">
+                {`${car.makeName} ${car.modelName}`}
+              </h2>
+                  <button
+                onClick={() => toggleFavorite(car.vehicleID)}
+                className={`p-2 rounded-full border transition 
+                  ${favorites.includes(car.vehicleID) 
+                    ? 'bg-red-100 border-red-400 hover:bg-red-200' 
+                    : 'bg-gray-100 border-gray-200 hover:bg-gray-200'}`}
+                aria-label="Favorite"
+              >
+                <Heart
+                  className={`w-6 h-6 transition 
+                    ${favorites.includes(car.vehicleID) 
+                      ? 'text-red-600 fill-red-600' 
+                      : 'text-gray-500'}`}
+                  fill={favorites.includes(car.vehicleID) ? "currentColor" : "none"}
+                />
+              </button>
+            </div>
+
           <p className="text-md text-black leading-relaxed">
             {car.description}
           </p>
+
           <p className="text-3xl text-black font-bold mt-4">{priceFormat}</p>
 
           <div className="mt-8 space-y-4">
@@ -248,17 +281,18 @@ function CarDetailPage() {
               Book Test Drive
             </button>
             <button
-              onClick={() => setShowPurchaseForm(true)}
-              className="bg-white border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
-            >
-              Purchase
-            </button>
-            <button
               onClick={() => setShowAdviceForm(true)}
               className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Request Advice
+            </button>            
+            <button
+              onClick={() => setShowPurchaseForm(true)}
+              className="bg-black border-2 border-black text-white font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
+            >
+              Purchase
             </button>
+
           </div>
         </div>
       </div>
