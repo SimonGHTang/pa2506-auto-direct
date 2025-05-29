@@ -232,22 +232,40 @@ function ManageDealershipsPage() {
                   <>
                     {/* Edit mode inputs */}
                     <td className="py-3 px-4">
-                      <input
-                        name="dealerName"
-                        value={editData.dealerName}
-                        onChange={handleEditChange}
-                        className="border p-1 w-full rounded text-sm"
-                        placeholder="Dealership Name"
-                      />
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor={`edit-name-${d.dealerID}`}
+                          className="text-xs font-medium text-gray-600"
+                        >
+                          Name:
+                        </label>
+                        <input
+                          id={`edit-name-${d.dealerID}`}
+                          name="dealerName"
+                          value={editData.dealerName}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Dealership Name"
+                        />
+                      </div>
                     </td>
                     <td className="py-3 px-4">
-                      <input
-                        name="address"
-                        value={editData.address}
-                        onChange={handleEditChange}
-                        className="border p-1 w-full rounded text-sm"
-                        placeholder="Full Address (e.g., 123 Main St, Sydney NSW 2000)"
-                      />
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor={`edit-address-${d.dealerID}`}
+                          className="text-xs font-medium text-gray-600"
+                        >
+                          Address:
+                        </label>
+                        <input
+                          id={`edit-address-${d.dealerID}`}
+                          name="address"
+                          value={editData.address}
+                          onChange={handleEditChange}
+                          className="border p-1 w-full rounded text-sm"
+                          placeholder="Full Address (e.g., 123 Main St, Sydney NSW 2000)"
+                        />
+                      </div>
                     </td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
@@ -306,56 +324,83 @@ function ManageDealershipsPage() {
             <h3 className="text-lg font-semibold mb-4">Add New Dealership</h3>
 
             {/* Dealership Name */}
-            <input
-              name="dealerName"
-              value={addDealerForm.dealerName}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  dealerName: e.target.value,
-                })
-              }
-              placeholder="Dealership Name"
-              className="w-full mb-3 border p-2 rounded"
-              required
-            />
+            <div className="mb-3">
+              <label
+                htmlFor="add-dealer-name"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Dealership Name
+              </label>
+              <input
+                id="add-dealer-name"
+                name="dealerName"
+                value={addDealerForm.dealerName}
+                onChange={(e) =>
+                  setAddDealerForm({
+                    ...addDealerForm,
+                    dealerName: e.target.value,
+                  })
+                }
+                placeholder="Enter dealership name"
+                className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
 
             {/* Full Address */}
-            <textarea
-              name="address"
-              value={addDealerForm.address}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  address: e.target.value,
-                })
-              }
-              placeholder="Full Address (e.g., 123 Main Street, Sydney NSW 2000, Australia)"
-              className="w-full mb-3 border p-2 rounded h-20 resize-none"
-              required
-            />
+            <div className="mb-3">
+              <label
+                htmlFor="add-dealer-address"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Full Address
+              </label>
+              <textarea
+                id="add-dealer-address"
+                name="address"
+                value={addDealerForm.address}
+                onChange={(e) =>
+                  setAddDealerForm({
+                    ...addDealerForm,
+                    address: e.target.value,
+                  })
+                }
+                placeholder="123 Main Street, Sydney NSW 2000, Australia"
+                className="w-full border p-2 rounded h-20 resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              />
+            </div>
 
             {/* Manufacturer dropdown */}
-            <select
-              name="manufacturerID"
-              value={addDealerForm.manufacturerID}
-              onChange={(e) =>
-                setAddDealerForm({
-                  ...addDealerForm,
-                  manufacturerID: e.target.value.trim(),
-                })
-              }
-              className="w-full mb-4 border p-2 rounded"
-              required
-            >
-              <option value="">Select Manufacturer</option>
-              <option value="5444c7e1-4e87-48d2-9adf-45430fa3ceb0">
-                Fake Motors PTY LTD
-              </option>
-              <option value="61332e03-d464-4db7-ae9d-1e7020bb7c47">
-                Test Motors PTY LTD
-              </option>
-            </select>
+            <div className="mb-4">
+              <label
+                htmlFor="add-dealer-manufacturer"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Manufacturer
+              </label>
+              <select
+                id="add-dealer-manufacturer"
+                name="manufacturerID"
+                value={addDealerForm.manufacturerID}
+                onChange={(e) =>
+                  setAddDealerForm({
+                    ...addDealerForm,
+                    manufacturerID: e.target.value.trim(),
+                  })
+                }
+                className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              >
+                <option value="">Select Manufacturer</option>
+                <option value="5444c7e1-4e87-48d2-9adf-45430fa3ceb0">
+                  Fake Motors PTY LTD
+                </option>
+                <option value="61332e03-d464-4db7-ae9d-1e7020bb7c47">
+                  Test Motors PTY LTD
+                </option>
+              </select>
+            </div>
 
             {/* Help message */}
             <div className="text-sm text-gray-600 mb-4 p-3 bg-blue-50 rounded">
