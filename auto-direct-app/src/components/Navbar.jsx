@@ -97,6 +97,12 @@ const Navbar = () => {
                   Browse Cars
                 </a>
                 <a
+                  href="/saved-cars"
+                  className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
+                >
+                  Saved Cars
+                </a>
+                <a
                   href="/contact"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >

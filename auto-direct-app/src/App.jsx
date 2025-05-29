@@ -16,7 +16,7 @@ import HomePage from "./pages/home-page";
 import ProfilePage from "./pages/profile-page";
 import PrivacyPolicyPage from "./pages/privacy-policy-page";
 import GlossaryPage from "./pages/glossary-page";
-
+import SavedCarsPage from "./pages/saved-cars-page";
 import AddVehiclePage from "./pages/add-vehicle-page";
 import ApproveVehiclesPage from "./pages/approve-vehicles-page";
 import BookingTestDrive from "./pages/booking-test-drive";
@@ -41,6 +41,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/browse" element={<BrowsePage />} />
           <Route path="/car/:id" element={<CarDetailPage />} />
+          <Route path="/saved-cars" element={<SavedCarsPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
