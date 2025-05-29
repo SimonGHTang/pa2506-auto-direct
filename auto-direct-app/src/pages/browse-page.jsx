@@ -261,10 +261,14 @@ function BrowsePage() {
                         {/* Favourite button */}
                         <button
                           onClick={() => toggleFavourite(car.vehicleID)}
-                          className={`p-2 rounded-full ${favourites.includes(car.vehicleID) ? ' bg-red-200 hover:bg-red-300' : ' hover:bg-gray-300'}`}
+                          className={`p-2`}
                         >
                           <Heart
-                            className={`w-5 h-5 ${favourites.includes(car.vehicleID) ? 'text-red-600' : 'text-gray-600'}`}
+                            className={`w-5 h-5 transition
+                              ${favourites.includes(car.vehicleID) 
+                                ? 'text-red-600 fill-red-600' 
+                                : 'text-gray-500'}`}
+                            fill={favourites.includes(car.vehicleID) ? "currentColour" : "none"}
                           />
                         </button>
                         {/* Test drive button */}

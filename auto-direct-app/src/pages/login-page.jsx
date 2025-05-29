@@ -68,13 +68,13 @@ function Login() {
 							placeholder="you@example.com"
 							onChange={handleChange}
 							required
-							className="w-full border border-black p-3 rounded-lg	 bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
+							className="w-full border border-black p-3 rounded-lg text-black bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
 						/>
 					</div>
 
 					{/* Password */}
 					<div>
-						<label className="block mb-1 text-sm font-medium">
+						<label className="block mb-1 text-sm font-medium text-black">
               Password
 						</label>
 						<input
@@ -82,8 +82,8 @@ function Login() {
 							type="password"
 							placeholder="••••••••"
 							onChange={handleChange}
-              required
-							className="w-full border border-black p-3 rounded-lg bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
+              				required
+							className="w-full border border-black p-3 rounded-lg text-black bg-white placeholder-gray-400 focus:ring-2 focus:ring-white focus:outline-none"
 						/>
 					</div>
 

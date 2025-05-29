@@ -16,6 +16,7 @@ function CarDetailPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [dealerships, setDealerships] = useState([]);
   const userID = Cookies.get("userID");
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
      // Favorite state: track favorited car IDs
     const [favorites, setFavorites] = useState([]);
@@ -76,6 +77,25 @@ function CarDetailPage() {
     }
   }, [location.state]);
 
+  // Close lightbox on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && isLightboxOpen) {
+        setIsLightboxOpen(false);
+      }
+      if (isLightboxOpen) {
+        if (e.key === "ArrowLeft") {
+          handlePrev();
+        } else if (e.key === "ArrowRight") {
+          handleNext();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isLightboxOpen, currentImageIndex, images.length]);
+
   if (!car) return <div className="p-8">Car not found.</div>;
 
   // Format car.price for AUD
@@ -89,6 +109,11 @@ function CarDetailPage() {
   const handleNext = () =>
     setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   const handleThumbnailClick = (i) => setCurrentImageIndex(i);
+
+  // Open lightbox when clicking main image
+  const handleImageClick = () => {
+    setIsLightboxOpen(true);
+  };
 
   // booking handlers
   const handleBookingChange = (e) => {
@@ -167,7 +192,8 @@ function CarDetailPage() {
           <img
             src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
             alt={car.name}
-            className="w-full h-[400px] object-cover rounded-xl shadow-sm"
+            className="w-full h-[400px] object-cover rounded-xl shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
+            onClick={handleImageClick}
           />
           <button
             onClick={handlePrev}
@@ -234,7 +260,7 @@ function CarDetailPage() {
               <h2 className="text-4xl font-bold text-gray-900">
                 {`${car.makeName} ${car.modelName}`}
               </h2>
-                  <button
+              <button
                 onClick={() => toggleFavorite(car.vehicleID)}
                 className={`p-2 rounded-full border transition 
                   ${favorites.includes(car.vehicleID) 
@@ -296,6 +322,119 @@ function CarDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Lightbox Modal */}
+      {isLightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <div className="relative max-w-7xl max-h-full p-4">
+            {/* Close button */}
+            <button
+              onClick={() => setIsLightboxOpen(false)}
+              className="absolute -top-2 -right-2 z-10 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="w-6 h-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+
+            {/* Main lightbox image */}
+            <img
+              src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
+              alt={car.name}
+              className="max-w-full max-h-[80vh] object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {/* Navigation arrows for lightbox */}
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrev();
+                  }}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="w-6 h-6"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 19l-7-7 7-7"
+                    />
+                  </svg>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNext();
+                  }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="w-6 h-6"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              </>
+            )}
+
+            {/* Image counter */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
+              {currentImageIndex + 1} / {images.length}
+            </div>
+
+            {/* Thumbnail navigation in lightbox */}
+            {images.length > 1 && (
+              <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex gap-2 max-w-full overflow-x-auto px-4">
+                {images.map((img, idx) => (
+                  <img
+                    key={idx}
+                    src={`http://localhost:3000/vehicle-images/${img.path}`}
+                    alt={`Thumb ${idx + 1}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleThumbnailClick(idx);
+                    }}
+                    className={`w-16 h-12 object-cover rounded cursor-pointer border-2 transition ${
+                      idx === currentImageIndex
+                        ? "border-white opacity-100"
+                        : "border-transparent opacity-60 hover:opacity-80"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Overview */}
       <div className="border border-gray-50 rounded-md p-6 bg-white">
