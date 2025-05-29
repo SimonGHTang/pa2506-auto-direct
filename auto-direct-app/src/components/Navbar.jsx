@@ -226,31 +226,31 @@ const Navbar = () => {
           <div className="pl-8 text-sm text-white">
             <button
               onClick={() => navigate("/manage-vehicles")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+              className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
             >
               Manage Vehicles
             </button>
             <button
               onClick={() => navigate("/manage-users")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+              className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
             >
               Manage Users
             </button>
             <button
               onClick={() => navigate("/manage-manufacturers")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+              className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
             >
               Manage Manufacturers
             </button>
             <button
               onClick={() => navigate("/advice-queue")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+              className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
             >
               Advice Request Queue
             </button>
             <button
               onClick={() => navigate("/manage-dealerships")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+              className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
             >
               Manage Dealerships
             </button>
