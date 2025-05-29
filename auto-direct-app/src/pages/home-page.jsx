@@ -11,7 +11,7 @@ function HomePage() {
           backgroundImage: `url(${getImageUrl("../images/LEXUSLFA.jpg")})`,
         }}
       >
-        <div className="max-w-5xl mx-auto p-6 bg-opacity-40 rounded-lg bg-black/10">
+        <div className="max-w-5xl mx-auto p-6 bg-opacity-40 rounded-lg bg-black/70">
           <h2 className="text-4xl font-bold mb-4">Welcome to Autos Direct</h2>
           <p className="text-lg mb-6">
             Find your perfect car today with vibrant choices and sleek designs.
