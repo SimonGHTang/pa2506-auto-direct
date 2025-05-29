@@ -752,7 +752,7 @@ function ManageVehiclesPage() {
 
               <button
                 type="submit"
-                className={`bg-blue-600 text-white text-lg font-semibold px-6 py-3 rounded-md transition shadow-md`}
+                className={`bg-black text-white text-lg font-semibold px-6 py-3 rounded-md hover:bg-gray-700 transition shadow-md`}
               >
                 Save Changes
               </button>
