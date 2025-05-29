@@ -144,8 +144,8 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`advice_requests` (
   `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
   `description` LONGTEXT NOT NULL,
   `submittedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `closedAt` DATETIME NULL,
-  `closureNotes` LONGTEXT NULL,
+  `closedAt` DATETIME NULL DEFAULT NULL,
+  `closureNotes` LONGTEXT NULL DEFAULT NULL,
   PRIMARY KEY (`requestID`),
   INDEX `requesterID-idx` (`requesterID` ASC) VISIBLE,
   INDEX `employeeID-idx` (`employeeID` ASC) VISIBLE,
@@ -167,18 +167,13 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 -- Table `autos-direct`.`dealers`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `autos-direct`.`dealers` ;
-
 CREATE TABLE IF NOT EXISTS `autos-direct`.`dealers` (
   `dealerID` VARCHAR(36) NOT NULL,
   `manufacturerID` VARCHAR(36) NOT NULL,
   `dealerName` VARCHAR(45) NOT NULL,
-  `streetNo` VARCHAR(45) NOT NULL,
-  `streetName` VARCHAR(45) NOT NULL,
-  `suburb` VARCHAR(45) NOT NULL,
-  `postcode` VARCHAR(45) NOT NULL,
-  `longitude` VARCHAR(45) NOT NULL,
-  `latitude` VARCHAR(45) NOT NULL,
+  `address` VARCHAR(255) NULL DEFAULT NULL,
+  `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
   PRIMARY KEY (`dealerID`),
   INDEX `manufacturerID-idx` (`manufacturerID` ASC) VISIBLE,
   CONSTRAINT `dealers-manufacturerID`
@@ -326,10 +321,10 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`test_drive_bookings` (
   `bookingID` VARCHAR(36) NOT NULL,
   `userID` VARCHAR(36) NOT NULL,
   `vehicleID` VARCHAR(36) NOT NULL,
-  `dealerID` VARCHAR(36) DEFAULT NULL,
+  `dealerID` VARCHAR(36) NOT NULL,
   `time` DATETIME NOT NULL,
-  `status` ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') NOT NULL,
-  `customerNotes` LONGTEXT NULL DEFAULT NULL,
+  `status` ENUM('Pending', 'Booked', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Pending',
+  `customerNotes` LONGTEXT NULL,
   PRIMARY KEY (`bookingID`),
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   INDEX `vehicleID-idx` (`vehicleID` ASC) VISIBLE,
@@ -377,10 +372,12 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
   `userID` VARCHAR(36) NOT NULL,
   `roleID` VARCHAR(36) NOT NULL,
   `manufacturerID` VARCHAR(36) NULL DEFAULT NULL,
+  `dealerID` VARCHAR(36) NULL DEFAULT NULL,
   PRIMARY KEY (`userRoleID`),
   INDEX `roleID-idx` (`roleID` ASC) VISIBLE,
   INDEX `userID-idx` (`userID` ASC) VISIBLE,
   INDEX `manufacturerID-idx` (`manufacturerID` ASC) VISIBLE,
+  INDEX `dealerID-idx` (`dealerID` ASC) VISIBLE,
   CONSTRAINT `userRoles-manufacturerID`
     FOREIGN KEY (`manufacturerID`)
     REFERENCES `autos-direct`.`manufacturers` (`manufacturerID`),
@@ -389,7 +386,10 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`user_roles` (
     REFERENCES `autos-direct`.`roles` (`roleID`),
   CONSTRAINT `userRoles-userID`
     FOREIGN KEY (`userID`)
-    REFERENCES `autos-direct`.`users` (`userID`))
+    REFERENCES `autos-direct`.`users` (`userID`),
+  CONSTRAINT `userRoles-dealerID`
+    FOREIGN KEY (`dealerID`)
+    REFERENCES `autos-direct`.`dealers` (`dealerID`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -461,5 +461,3 @@ VALUES
 	('1cd86305-33c4-42d6-859d-8b0dc1e95c7d', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217145-450598682.jpg', '1', NULL, '2025-05-27 17:33:44'),
 	('8b2c7651-dcd4-4fd9-b7bd-e7ea638dc6f7', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217146-925386797.avif', '2', NULL, '2025-05-27 17:33:44'),
 	('c7390fcb-0b71-4ec3-b188-a4dbd2b85f45', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217152-378043651.webp', '3', NULL, '2025-05-27 17:33:44');
-
-

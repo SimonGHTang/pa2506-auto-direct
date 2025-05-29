@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Dropzone from '../components/Dropzone';
+import Dropzone from "../components/Dropzone";
 
 function ManageVehiclesPage() {
   const navigate = useNavigate();
@@ -11,32 +11,32 @@ function ManageVehiclesPage() {
   const [filterStatus, setFilterStatus] = useState("All");
   const [showEditVehicleForm, setShowEditVehicleForm] = useState(false);
   const [editVehicleForm, setEditVehicleForm] = useState({
-    vehicleID: '',
-    makeName: '',
-    modelName: '',
-    bodyType: '',
-    fuelType: '',
-    driveType: '',
-    cylinders: '',
-    doors: '',
-    transmission: '',
-    colour: '',
-    price: '',
-    description: ''
+    vehicleID: "",
+    makeName: "",
+    modelName: "",
+    bodyType: "",
+    fuelType: "", // Corrected from 'fuel' to 'fuelType' to match handleEdit
+    driveType: "",
+    cylinders: "",
+    doors: "",
+    transmission: "",
+    colour: "",
+    price: "",
+    description: "",
   });
   const [originalVehicleValues, setOriginalVehicleValues] = useState({
-    vehicleID: '',
-    makeName: '',
-    modelName: '',
-    bodyType: '',
-    fuelType: '',
-    driveType: '',
-    cylinders: '',
-    doors: '',
-    transmission: '',
-    colour: '',
-    price: '',
-    description: ''
+    vehicleID: "",
+    makeName: "",
+    modelName: "",
+    bodyType: "",
+    fuelType: "", // Corrected from 'fuel' to 'fuelType'
+    driveType: "",
+    cylinders: "",
+    doors: "",
+    transmission: "",
+    colour: "",
+    price: "",
+    description: "",
   });
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [carToDelete, setCarToDelete] = useState(null);
@@ -48,40 +48,42 @@ function ManageVehiclesPage() {
 
   const handleEdit = async (car) => {
     try {
-      const response = await fetch(`http://localhost:3000/vehicle/vehicle-information/${car.vehicleID}`);
-      if (!response.ok) throw new Error('Vehicle not found');
+      const response = await fetch(
+        `http://localhost:3000/vehicle/vehicle-information/${car.vehicleID}`
+      );
+      if (!response.ok) throw new Error("Vehicle not found");
       const data = await response.json();
 
       const { vehicle, images } = data;
 
       setEditVehicleForm({
         vehicleID: vehicle.vehicleID,
-        makeName: vehicle.makeName || '',
-        modelName: vehicle.modelName || '',
-        bodyType: vehicle.bodyType || '',
-        fuelType: vehicle.fuel || '',
-        driveType: vehicle.driveType || '',
-        cylinders: vehicle.cylinders || '',
-        doors: vehicle.doors || '',
-        transmission: vehicle.transmission || '',
-        colour: vehicle.colour || '',
-        price: vehicle.price || '',
-        description: vehicle.description || ''
+        makeName: vehicle.makeName || "",
+        modelName: vehicle.modelName || "",
+        bodyType: vehicle.bodyType || "",
+        fuelType: vehicle.fuel || "",
+        driveType: vehicle.driveType || "",
+        cylinders: vehicle.cylinders || "",
+        doors: vehicle.doors || "",
+        transmission: vehicle.transmission || "",
+        colour: vehicle.colour || "",
+        price: vehicle.price || "",
+        description: vehicle.description || "",
       });
 
       setOriginalVehicleValues({
         vehicleID: vehicle.vehicleID,
-        makeName: vehicle.makeName || '',
-        modelName: vehicle.modelName || '',
-        bodyType: vehicle.bodyType || '',
-        fuelType: vehicle.fuel || '',
-        driveType: vehicle.driveType || '',
-        cylinders: vehicle.cylinders || '',
-        doors: vehicle.doors || '',
-        transmission: vehicle.transmission || '',
-        colour: vehicle.colour || '',
-        price: vehicle.price || '',
-        description: vehicle.description || ''
+        makeName: vehicle.makeName || "",
+        modelName: vehicle.modelName || "",
+        bodyType: vehicle.bodyType || "",
+        fuelType: vehicle.fuel || "",
+        driveType: vehicle.driveType || "",
+        cylinders: vehicle.cylinders || "",
+        doors: vehicle.doors || "",
+        transmission: vehicle.transmission || "",
+        colour: vehicle.colour || "",
+        price: vehicle.price || "",
+        description: vehicle.description || "",
       });
 
       const transformedImages = images.map((image, index) => ({
@@ -91,17 +93,16 @@ function ManageVehiclesPage() {
         path: image.path,
         imageOrder: image.imageOrder,
         isExisting: true,
-        name: image.path.split('/').pop(),
+        name: image.path.split("/").pop(),
       }));
 
       setFiles(transformedImages);
       setOriginalFiles(transformedImages);
       setShowEditVehicleForm(true);
-
     } catch (err) {
-      console.error('Failed to fetch vehicle info:', err);
+      console.error("Failed to fetch vehicle info:", err);
     }
-  }
+  };
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
@@ -112,35 +113,38 @@ function ManageVehiclesPage() {
     // Check for changes to the Vehicle attributes and prepare them
     const updatedVehicleFields = {};
     for (const key in editVehicleForm) {
-      if (key !== 'vehicleID' && editVehicleForm[key] !== originalVehicleValues[key]) {
+      if (
+        key !== "vehicleID" &&
+        editVehicleForm[key] !== originalVehicleValues[key]
+      ) {
         updatedVehicleFields[key] = editVehicleForm[key];
       }
     }
 
     if (Object.keys(updatedVehicleFields).length > 0) {
-      formData.append('vehicleUpdates', JSON.stringify(updatedVehicleFields));
+      formData.append("vehicleUpdates", JSON.stringify(updatedVehicleFields));
     }
 
     // Check for images that have been deleted and prepare them
     const imagesToDelete = originalFiles.filter(
-      (originalFile) => !files.some((currentFile) => currentFile.id === originalFile.id)
+      (originalFile) =>
+        !files.some((currentFile) => currentFile.id === originalFile.id)
     );
 
     if (imagesToDelete.length > 0) {
-      const dataToDelete = imagesToDelete.map(image => ({
+      const dataToDelete = imagesToDelete.map((image) => ({
         imageID: image.imageID,
-        path: image.path
+        path: image.path,
       }));
-      formData.append('imagesToDelete', JSON.stringify(dataToDelete));
+      formData.append("imagesToDelete", JSON.stringify(dataToDelete));
     }
 
     // Check for images that have been added and prepare them. Retrived from Dropzone
     const newFiles = files.filter((file) => !file.isExisting);
 
     newFiles.forEach((file) => {
-      formData.append('newImages', file);
+      formData.append("newImages", file);
     });
-
 
     // Check for Image Order Changes and prepare them
     const currentImageOrder = files.map((file, index) => ({
@@ -148,35 +152,39 @@ function ManageVehiclesPage() {
       path: file.path || null,
       name: file.name, // Important for the newly uploaded file matching
       order: index,
-      isExisting: file.isExisting
+      isExisting: file.isExisting,
     }));
 
-    const originalOrderIDs = originalFiles.map(f => f.id);
-    const currentOrderIDs = files.map(f => f.id);
-    const orderChanged = originalOrderIDs.length !== currentOrderIDs.length ||
-                         originalOrderIDs.some((id, i) => id !== currentOrderIDs[i]);
+    const originalOrderIDs = originalFiles.map((f) => f.id);
+    const currentOrderIDs = files.map((f) => f.id);
+    const orderChanged =
+      originalOrderIDs.length !== currentOrderIDs.length ||
+      originalOrderIDs.some((id, i) => id !== currentOrderIDs[i]);
 
     if (orderChanged || newFiles.length > 0 || imagesToDelete.length > 0) {
-        formData.append('imageOrderUpdates', JSON.stringify(currentImageOrder));
+      formData.append("imageOrderUpdates", JSON.stringify(currentImageOrder));
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/vehicle/edit-vehicle/${vehicleID}`, {
-        method: 'PUT',
-        body: formData,
-      });
+      const response = await fetch(
+        `http://localhost:3000/vehicle/edit-vehicle/${vehicleID}`,
+        {
+          method: "PUT",
+          body: formData,
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update vehicle.');
+        throw new Error(errorData.message || "Failed to update vehicle.");
       }
 
       const result = await response.json();
-      console.log('Vehicle updated successfully:', result);
+      console.log("Vehicle updated successfully:", result);
       setShowEditVehicleForm(false);
       window.location.reload();
     } catch (error) {
-      console.error('Error updating vehicle:', error);
+      console.error("Error updating vehicle:", error);
     }
   };
 
@@ -198,7 +206,9 @@ function ManageVehiclesPage() {
   const fetchVehicles = async (term = "") => {
     try {
       const url = term
-        ? `http://localhost:3000/vehicle/manage-vehicles?q=${encodeURIComponent(term)}`
+        ? `http://localhost:3000/vehicle/manage-vehicles?q=${encodeURIComponent(
+            term
+          )}`
         : "http://localhost:3000/vehicle/manage-vehicles";
       const res = await fetch(url);
       const data = await res.json();
@@ -274,43 +284,43 @@ function ManageVehiclesPage() {
   };
 
   const handleDelete = (car) => {
-      setCarToDelete(car);
-      setShowDeleteConfirmation(true);
+    setCarToDelete(car);
+    setShowDeleteConfirmation(true);
   };
 
   // New functions for confirming or canceling deletion
   const confirmDelete = async () => {
-      if (!carToDelete) return;
+    if (!carToDelete) return;
 
-      console.log("Confirmed Deleting:", carToDelete);
-      try {
-          const response = await fetch(
-              `http://localhost:3000/vehicle/manage-vehicles/delete/${carToDelete.vehicleID}`,
-              {
-                  method: "POST",
-              }
-          );
+    console.log("Confirmed Deleting:", carToDelete);
+    try {
+      const response = await fetch(
+        `http://localhost:3000/vehicle/manage-vehicles/delete/${carToDelete.vehicleID}`,
+        {
+          method: "POST",
+        }
+      );
 
-          if (!response.ok) {
-              throw new Error("Unable to delete vehicle");
-          }
-
-          const result = await response.json();
-          console.log("Vehicle deleted:", result);
-          setShowDeleteConfirmation(false);
-          setCarToDelete(null);
-          window.location.reload();
-      } catch (error) {
-          console.error("Error deleting:", error);
-          setShowDeleteConfirmation(false);
-          setCarToDelete(null);
+      if (!response.ok) {
+        throw new Error("Unable to delete vehicle");
       }
+
+      const result = await response.json();
+      console.log("Vehicle deleted:", result);
+      setShowDeleteConfirmation(false);
+      setCarToDelete(null);
+      window.location.reload();
+    } catch (error) {
+      console.error("Error deleting:", error);
+      setShowDeleteConfirmation(false);
+      setCarToDelete(null);
+    }
   };
 
   const cancelDelete = () => {
-      setShowDeleteConfirmation(false); // Close the modal
-      setCarToDelete(null);       // Clear the car to delete
-  };  
+    setShowDeleteConfirmation(false); // Close the modal
+    setCarToDelete(null); // Clear the car to delete
+  };
 
   const filteredCars =
     filterStatus === "All"
@@ -329,7 +339,9 @@ function ManageVehiclesPage() {
                 key={approvalStatus}
                 onClick={() => setFilterStatus(approvalStatus)}
                 className={`text-sm px-4 py-2 rounded border hover:bg-gray-100 ${
-                  filterStatus === approvalStatus ? "bg-gray-200 font-semibold" : ""
+                  filterStatus === approvalStatus
+                    ? "bg-gray-200 font-semibold"
+                    : ""
                 }`}
               >
                 {approvalStatus}
@@ -433,7 +445,10 @@ function ManageVehiclesPage() {
                           className="w-6 h-6"
                         />
                       </button>
-                      <button onClick={() => handleDelete(car)} className="hover:bg-gray-100">
+                      <button
+                        onClick={() => handleDelete(car)}
+                        className="hover:bg-gray-100"
+                      >
                         <img
                           src="http://localhost:5173/src/images/delete_icon.png"
                           alt="Delete Vehicle"
@@ -461,159 +476,278 @@ function ManageVehiclesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-3xl font-bold mb-6">Edit Vehicle</h2>
-            <form onSubmit={handleEditSubmit} className="space-y-4" encType="multipart/form-data">
-              <input
-                type="text"
-                name="vehicleID"
-                value={editVehicleForm.vehicleID}
-                required
-                className="w-full border p-3 rounded bg-gray-100 text-gray-600"
-                readOnly
-              />
-              <input
-                type="text"
-                name="makeName"
-                value={editVehicleForm.makeName}
-                required
-                className="w-full border p-3 rounded bg-gray-100 text-gray-600"
-                readOnly
-              />
+            <form
+              onSubmit={handleEditSubmit}
+              className="space-y-4"
+              encType="multipart/form-data"
+            >
+              <div>
+                <label
+                  htmlFor="vehicleID"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Vehicle ID
+                </label>
+                <input
+                  id="vehicleID"
+                  type="text"
+                  name="vehicleID"
+                  value={editVehicleForm.vehicleID}
+                  required
+                  className="w-full border p-3 rounded bg-gray-100 text-gray-600"
+                  readOnly
+                />
+              </div>
 
-              <input
-                type="text"
-                name="modelName"
-                placeholder="Model Name"
-                value={editVehicleForm.modelName}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              />
+              <div>
+                <label
+                  htmlFor="makeName"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Make Name
+                </label>
+                <input
+                  id="makeName"
+                  type="text"
+                  name="makeName"
+                  value={editVehicleForm.makeName}
+                  required
+                  className="w-full border p-3 rounded bg-gray-100 text-gray-600"
+                  readOnly
+                />
+              </div>
 
-              <select
-                name="bodyType"
-                value={editVehicleForm.bodyType}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              >
-                <option value="">Select Body Type</option>
-                <option value="Cab Chassis">Cab Chassis</option>
-                <option value="Convertible">Convertible</option>
-                <option value="Coupe">Coupe</option>
-                <option value="Hatchback">Hatchback</option>
-                <option value="Sedan">Sedan</option>
-                <option value="SUV">SUV</option>
-                <option value="Ute">Ute</option>
-                <option value="Van">Van</option>
-                <option value="Wagon">Wagon</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="modelName"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Model Name
+                </label>
+                <input
+                  id="modelName"
+                  type="text"
+                  name="modelName"
+                  placeholder="Model Name"
+                  value={editVehicleForm.modelName}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                />
+              </div>
 
-              <select
-                name="fuelType"
-                value={editVehicleForm.fuelType}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              >
-                <option value="">Select Fuel Type</option>
-                <option value="Diesel">Diesel</option>
-                <option value="Electric">Electric</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Petrol">Petrol</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="bodyType"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Body Type
+                </label>
+                <select
+                  id="bodyType"
+                  name="bodyType"
+                  value={editVehicleForm.bodyType}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                >
+                  <option value="">Select Body Type</option>
+                  <option value="Cab Chassis">Cab Chassis</option>
+                  <option value="Convertible">Convertible</option>
+                  <option value="Coupe">Coupe</option>
+                  <option value="Hatchback">Hatchback</option>
+                  <option value="Sedan">Sedan</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Ute">Ute</option>
+                  <option value="Van">Van</option>
+                  <option value="Wagon">Wagon</option>
+                </select>
+              </div>
 
-              <select
-                name="driveType"
-                value={editVehicleForm.driveType}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              >
-                <option value="">Select Drive Type</option>
-                <option value="4x2">4x2</option>
-                <option value="4x4">4x4</option>
-                <option value="Front Wheel Drive">Front Wheel Drive</option>
-                <option value="Rear Wheel Drive">Rear Wheel Drive</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="fuelType"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Fuel Type
+                </label>
+                <select
+                  id="fuelType"
+                  name="fuelType"
+                  value={editVehicleForm.fuelType}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                >
+                  <option value="">Select Fuel Type</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Electric">Electric</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Petrol">Petrol</option>
+                </select>
+              </div>
 
-              <input
-                type="number"
-                name="cylinders"
-                placeholder="Cylinders (e.g. 4)"
-                value={editVehicleForm.cylinders}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              />
+              <div>
+                <label
+                  htmlFor="driveType"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Drive Type
+                </label>
+                <select
+                  id="driveType"
+                  name="driveType"
+                  value={editVehicleForm.driveType}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                >
+                  <option value="">Select Drive Type</option>
+                  <option value="4x2">4x2</option>
+                  <option value="4x4">4x4</option>
+                  <option value="Front Wheel Drive">Front Wheel Drive</option>
+                  <option value="Rear Wheel Drive">Rear Wheel Drive</option>
+                </select>
+              </div>
 
-              <input
-                type="number"
-                name="doors"
-                placeholder="Doors (e.g. 4)"
-                value={editVehicleForm.doors}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              />
+              <div>
+                <label
+                  htmlFor="cylinders"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Cylinders
+                </label>
+                <input
+                  id="cylinders"
+                  type="number"
+                  name="cylinders"
+                  placeholder="Cylinders (e.g. 4)"
+                  value={editVehicleForm.cylinders}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                />
+              </div>
 
-              <select
-                name="transmission"
-                value={editVehicleForm.transmission}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              >
-                <option value="">Select Transmission</option>
-                <option value="Automatic">Automatic</option>
-                <option value="Manual">Manual</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="doors"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Doors
+                </label>
+                <input
+                  id="doors"
+                  type="number"
+                  name="doors"
+                  placeholder="Doors (e.g. 4)"
+                  value={editVehicleForm.doors}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                />
+              </div>
 
-              <select
-                name="colour"
-                value={editVehicleForm.colour}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              >
-                <option value="">Select Colour</option>
-                <option value="Black">Black</option>
-                <option value="Blue">Blue</option>
-                <option value="Gold">Gold</option>
-                <option value="Green">Green</option>
-                <option value="Grey">Grey</option>
-                <option value="Orange">Orange</option>
-                <option value="Red">Red</option>
-                <option value="Silver">Silver</option>
-                <option value="White">White</option>
-                <option value="Yellow">Yellow</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="transmission"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Transmission
+                </label>
+                <select
+                  id="transmission"
+                  name="transmission"
+                  value={editVehicleForm.transmission}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                >
+                  <option value="">Select Transmission</option>
+                  <option value="Automatic">Automatic</option>
+                  <option value="Manual">Manual</option>
+                </select>
+              </div>
 
-              <input
-                type="number"
-                step="0.01"
-                name="price"
-                placeholder="Price (e.g., $45000.00)"
-                value={editVehicleForm.price}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              />
+              <div>
+                <label
+                  htmlFor="colour"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Colour
+                </label>
+                <select
+                  id="colour"
+                  name="colour"
+                  value={editVehicleForm.colour}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                >
+                  <option value="">Select Colour</option>
+                  <option value="Black">Black</option>
+                  <option value="Blue">Blue</option>
+                  <option value="Gold">Gold</option>
+                  <option value="Green">Green</option>
+                  <option value="Grey">Grey</option>
+                  <option value="Orange">Orange</option>
+                  <option value="Red">Red</option>
+                  <option value="Silver">Silver</option>
+                  <option value="White">White</option>
+                  <option value="Yellow">Yellow</option>
+                </select>
+              </div>
 
-              <input
-                type="text"
-                name="description"
-                placeholder="Enter additional information about the vehicle"
-                value={editVehicleForm.description}
-                onChange={handleEditChange}
-                required
-                className="w-full border p-3 rounded"
-              />
+              <div>
+                <label
+                  htmlFor="price"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Price
+                </label>
+                <input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  name="price"
+                  placeholder="Price (e.g., 45000.00)"
+                  value={editVehicleForm.price}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="description"
+                  className="block mb-2 text-sm font-medium text-gray-700"
+                >
+                  Description
+                </label>
+                <input
+                  id="description"
+                  type="text"
+                  name="description"
+                  placeholder="Enter additional information about the vehicle"
+                  value={editVehicleForm.description}
+                  onChange={handleEditChange}
+                  required
+                  className="w-full border p-3 rounded"
+                />
+              </div>
 
               <div className="w-full">
                 <label className="block mb-2 text-sm font-medium text-gray-700">
                   Upload Images
                 </label>
-                {<Dropzone className="p-16 mt-10 border border-neutral-200" files={files} setFiles={setFiles} />}
+                {
+                  <Dropzone
+                    className="p-16 mt-10 border border-neutral-200"
+                    files={files}
+                    setFiles={setFiles}
+                  />
+                }
               </div>
 
               <button
@@ -628,42 +762,43 @@ function ManageVehiclesPage() {
       )}
 
       {/* Delete Confirmation Modal */}
-        {showDeleteConfirmation && (
+      {showDeleteConfirmation && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={cancelDelete}
+        >
           <div
-            className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
-            onClick={cancelDelete}
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h3 className="text-xl font-bold mb-4 text-gray-900">Delete Vehicle</h3>
-              <p className="mb-3 text-gray-700">
-                Are you sure you want to delete this vehicle?
-              </p>
-              <small className="text-gray-700">Vehicle ID: {carToDelete?.vehicleID}</small>
-              <div className="flex justify-end gap-3 mt-6">
-                <button
-                  onClick={cancelDelete}
-                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition"
-                >
+            <h3 className="text-xl font-bold mb-4 text-gray-900">
+              Delete Vehicle
+            </h3>
+            <p className="mb-3 text-gray-700">
+              Are you sure you want to delete this vehicle?
+            </p>
+            <small className="text-gray-700">
+              Vehicle ID: {carToDelete?.vehicleID}
+            </small>
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={cancelDelete}
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition"
+              >
                 Cancel
-                </button>
-                <button
-                  onClick={confirmDelete}
-                  className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
-                >
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+              >
                 Delete
-                </button>
-              </div>
+              </button>
             </div>
           </div>
-        )}
-
+        </div>
+      )}
     </div>
   );
 }
 
 export default ManageVehiclesPage;
-
-
