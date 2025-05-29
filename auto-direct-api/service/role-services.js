@@ -65,7 +65,7 @@ const getUserRolesByID = async (userID) => {
 			);
 		})
 	} catch (err) {
-		throw 'getUserRoles error: ' + err;
+		throw 'getUserRolesByID error: ' + err;
 	}
 };
 
