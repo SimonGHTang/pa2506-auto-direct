@@ -369,7 +369,7 @@ router.get('/manage-vehicles', (req, res) => {
             console.error('Error searching for vehicles: ', err);
             return res.status(500).send('Server unable to search for vehicles');
         }
-        res.status(200).json(result);
+        res.json(result);
     });
 });
 
