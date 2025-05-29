@@ -36,7 +36,7 @@ const getAllUsers = () => {
 			})
 		})
 	} catch (err) {
-		throw 'error while querying user'
+		throw 'error while querying user: ' + err;
 	}
 }
 
@@ -52,27 +52,11 @@ const getUserByEmail = (emailAddress) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying users: ' + err;
+		throw 'getUserByEmail error: ' + err;
 	}
 };
 
-const getEmailPasswordRole = async (emailAddress, password) => {
-	try {
-		const query = `SELECT userID, emailAddress, passwordHash FROM users WHERE (users.emailAddress = ?)`;
-		return new Promise((resolve, reject) => { 
-			pool.query(query, [emailAddress, password],
-				(err, result) => {
-					if (err) reject(err);
-					resolve(result);
-				}
-			);
-		})
-	} catch (err) {
-		throw 'error while querying users: ' + err;
-	}
-}
-
-const getUserByID = async (userID) => {
+const getUserInfoByID = async (userID) => {
 	try {
 		const query = `SELECT firstName, lastName, emailAddress, phone, createdTime, streetNo, streetName, suburb, postcode, user_status FROM users WHERE users.userID = ?`;
 		return new Promise((resolve, reject) => {
@@ -84,7 +68,23 @@ const getUserByID = async (userID) => {
 			);
 		})
 	} catch (err) {
-		throw 'error while querying users: ' + err;
+		throw 'getUserInfoByID error: ' + err;
+	}
+}
+
+const getUserByID = async (userID) => {
+	try {
+		const query = `SELECT * FROM users WHERE users.userID = ?`;
+		return new Promise((resolve, reject) => {
+			pool.query(query, [userID],
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result[0]);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'getUserByID error: ' + err;
 	}
 }
 
@@ -100,7 +100,39 @@ const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber
 			);
 		})
 	} catch (err) {
-		throw 'error while updating user: ' + err;
+		throw 'updateUser error: ' + err;
+	}
+}
+
+const updateUserAsUser = async (userID, firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode, user_status) => {
+	try {
+		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ?, streetNo = ?, streetName = ?, suburb = ?, postcode = ?, user_status = ? WHERE userID = ?`;
+		return new Promise((resolve, reject) => {
+			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode, user_status, userID],
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'updateUserAsUser error: ' + err;
+	}
+}
+
+const updateUserPassword = async(userID, passwordHash) => {
+	try {
+		const query = `UPDATE users SET passwordHash = ? WHERE userID = ?`;
+		return new Promise((resolve, reject) => {
+			pool.query(query, [passwordHash, userID],
+				(err, result) => {
+					if (err) reject(err);
+					resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'updateUserPassword error: ' + err;
 	}
 }
 
@@ -120,4 +152,4 @@ const disableUserByUserID = async (userID) => {
 	}
 }
 
-module.exports = { getAllUsers, createUser, getUserByEmail, getEmailPasswordRole, getUserByID, updateUser, disableUserByUserID };
+module.exports = { getAllUsers, createUser, getUserByEmail, getUserByID, getUserInfoByID, updateUser, updateUserAsUser, updateUserPassword, disableUserByUserID };

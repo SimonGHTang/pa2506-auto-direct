@@ -443,14 +443,16 @@ VALUES
 INSERT INTO users (userID, firstName, lastName, emailAddress, passwordHash, phone, createdTime, streetNo, streetName, suburb, postcode, user_status)
 VALUES
 	('c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'simon', 'tang', 'abc@gmail.com', '$2b$12$OcbGGwPN4I26Nc82MNBnhuGfZV6hmyidPUCHejUgDHQ7TE2CDOuKy', '123', '2025-05-20 12:20:30', '123', 'password is 123', 'sydney', '1123', 'Active'),
-	('42275d22-49f4-4232-90bb-bce2b4922c55', 'test1', 'test2', 'test@test.com', '$2b$12$3pjxsgvMYV6OgLShE1yCdeBDIxQVGl81Mz03ICkcbWVAfytRe9efS', '123', '2025-05-24 15:46:01', '123', 'password is 123', 'suburb', '1234', 'Active');
+	('42275d22-49f4-4232-90bb-bce2b4922c55', 'test1', 'test2', 'test@test.com', '$2b$12$3pjxsgvMYV6OgLShE1yCdeBDIxQVGl81Mz03ICkcbWVAfytRe9efS', '123', '2025-05-24 15:46:01', '123', 'password is 123', 'suburb', '1234', 'Active'),
+	('53608f0c-70ab-4220-b81b-fe3b55205065', 'cust', 'omer', 'cus@tomer.com', '$2b$12$xE1MFEsDE3TG7KDjmAV.du2xJT20FWpbtTxSz2haovxsSf5B4IUXe', '123', '2025-05-29 14:22:14', '123', 'password is 123', 'suburb', '1235', 'Active');
 
-INSERT INTO user_roles (userRoleID, userID, roleID, manufacturerID)
+INSERT INTO user_roles (userRoleID, userID, roleID, manufacturerID, dealerID)
 VALUES
-	('d984c328-90c5-44c6-9190-0bfda3d9e529', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'a18e5017-31fe-4f2b-b8c9-428c53e4159f', NULL),
-	('a98aaf02-ec29-40d5-9f6d-15c98648950e', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL),
-	('4d45107f-8221-4cb7-baa1-0f498cde9bd7', '42275d22-49f4-4232-90bb-bce2b4922c55', 'ffa43c74-e167-428f-8095-913669af4004', '59a87656-618a-4683-9f9b-bbf61047fb87'),
-	('88e76ed9-57cf-46cb-b331-a094a95c41a1', '42275d22-49f4-4232-90bb-bce2b4922c55', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL);
+	('d984c328-90c5-44c6-9190-0bfda3d9e529', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', 'a18e5017-31fe-4f2b-b8c9-428c53e4159f', NULL, NULL),
+	('a98aaf02-ec29-40d5-9f6d-15c98648950e', 'c02f8a8f-af44-47e7-8dba-d140fc1c857d', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL, NULL),
+	('4d45107f-8221-4cb7-baa1-0f498cde9bd7', '42275d22-49f4-4232-90bb-bce2b4922c55', 'ffa43c74-e167-428f-8095-913669af4004', '59a87656-618a-4683-9f9b-bbf61047fb87', NULL),
+	('88e76ed9-57cf-46cb-b331-a094a95c41a1', '42275d22-49f4-4232-90bb-bce2b4922c55', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL, NULL),
+	('426a110f-59ba-42ef-8ad2-826cfe7a9898', '53608f0c-70ab-4220-b81b-fe3b55205065', '51b08f1e-7858-4f6a-8bae-22da44ad6925', NULL, NULL);
 
 INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, description, price, colour, transmission, approvalStatus, deletedStatus)
 VALUES
