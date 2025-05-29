@@ -238,7 +238,7 @@ router.get('/browse-vehicles', (req, res) => {
       SELECT vehicleID, path FROM vehicle_images WHERE imageOrder = 1
     ) vi ON v.vehicleID = vi.vehicleID
     JOIN Makes m ON v.makeID = m.makeID
-    WHERE 1=1 AND v.approvalStatus = 'Approved'
+    WHERE 1=1 AND v.approvalStatus = 'Approved' AND v.deletedStatus != 'Deleted'
   `;
 
   const values = [];
@@ -328,16 +328,47 @@ router.get('/vehicle-information/:id', async (req, res) => {
 */
 
 router.get('/manage-vehicles', (req, res) => {
+    const searchTerm = req.query.q;
 
-    const allVehiclesQuery = `SELECT v.*, m.makeName FROM vehicles v
-    JOIN Makes m ON v.makeID = m.makeID`;
+    let allVehiclesQuery = `SELECT v.*, m.makeName FROM vehicles v
+    JOIN Makes m ON v.makeID = m.makeID
+    WHERE v.deletedStatus != 'Deleted'`;
 
-    pool.query(allVehiclesQuery, (err, result) => {
+    const queryParams = []; // Array to hold parameters for the SQL query
+
+    if (searchTerm) {
+        // Prep the search term 
+        const formattedSearchTerm = `%${searchTerm.toLowerCase()}%`;
+
+        allVehiclesQuery += `
+        AND (
+            LOWER(m.makeName) LIKE ?
+            OR LOWER(v.modelName) LIKE ?
+            OR LOWER(v.bodyType) LIKE ?
+            OR LOWER(v.fuel) LIKE ?
+            OR LOWER(v.driveType) LIKE ?
+            OR LOWER(v.transmission) LIKE ?
+            OR LOWER(v.colour) LIKE ?
+        )`;
+        // Add the formatted search term for each column you want to search against
+        queryParams.push(
+            formattedSearchTerm, // for makeName
+            formattedSearchTerm, // for modelName
+            formattedSearchTerm, // for bodyType
+            formattedSearchTerm, // for fuel
+            formattedSearchTerm, // for driveType
+            formattedSearchTerm, // for transmission
+            formattedSearchTerm, // for colour
+        );
+    }
+
+    allVehiclesQuery += ` ORDER BY m.makeName ASC`;
+
+    pool.query(allVehiclesQuery, queryParams, (err, result) => {
         if (err) {
-            console.error('Error retrieving vehicles: ', err);
-            return res.status(500).send('Server unable to retrieve vehicles');
+            console.error('Error searching for vehicles: ', err);
+            return res.status(500).send('Server unable to search for vehicles');
         }
-        console.log("Query result:", result);
         res.status(200).json(result);
     });
 });
@@ -374,10 +405,10 @@ router.post('/manage-vehicles/approve/:id', async (req, res) => {
 router.post('/manage-vehicles/reject/:id', async (req, res) => {
     const { id } = req.params;
 
-    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    const denyQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
     WHERE vehicleID = ?`;
 
-    pool.query(approveQuery, [id], (err, result) => {
+    pool.query(denyQuery, [id], (err, result) => {
         if (err) {
             console.error('Error rejecting vehicle:', err);
             return result.status(500).send('Server unable to reject vehicle');
@@ -390,23 +421,24 @@ router.post('/manage-vehicles/reject/:id', async (req, res) => {
 
 /*
 * Delete Vehicle
-* This function is used to reject/deny a vehicle listing within the Manage Vehicles
+* This function is used to delete a vehicle listing within the Manage Vehicles
 * admin panel
-* THIS IS ON HOLD FOR NOW, NEED TO ASK MARVIS ABOUT HARD DELETE VS SOFT DELETE
+* This is a soft delete. It does not remove the record from the database for historical
+* /archiving purposes.
 */
 
 router.post('/manage-vehicles/delete/:id', async (req, res) => {
     const { id } = req.params;
 
-    const approveQuery = `UPDATE vehicles SET approvalStatus = 'Denied'
+    const deleteQuery = `UPDATE vehicles SET deletedStatus = 'Deleted'
     WHERE vehicleID = ?`;
 
-    pool.query(approveQuery, [id], (err, result) => {
+    pool.query(deleteQuery, [id], (err, result) => {
         if (err) {
-            console.error('Error rejecting vehicle:', err);
-            return result.status(500).send('Server unable to reject vehicle');
+            console.error('Error deleting vehicle:', err);
+            return result.status(500).send('Server unable to delete vehicle');
         }
-        console.log("Reject result:", result);
+        console.log("Delete result:", result);
         res.status(200).json(result);
     });
 

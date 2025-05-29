@@ -6,6 +6,7 @@ function ManageVehiclesPage() {
   const navigate = useNavigate();
   const [cars, setCars] = useState(null);
   const [files, setFiles] = useState([]);
+  const [search, setSearch] = useState("");
   const [originalFiles, setOriginalFiles] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [showEditVehicleForm, setShowEditVehicleForm] = useState(false);
@@ -14,7 +15,7 @@ function ManageVehiclesPage() {
     makeName: '',
     modelName: '',
     bodyType: '',
-    fuelType: '', // Corrected from 'fuel' to 'fuelType' to match handleEdit
+    fuelType: '',
     driveType: '',
     cylinders: '',
     doors: '',
@@ -28,7 +29,7 @@ function ManageVehiclesPage() {
     makeName: '',
     modelName: '',
     bodyType: '',
-    fuelType: '', // Corrected from 'fuel' to 'fuelType'
+    fuelType: '',
     driveType: '',
     cylinders: '',
     doors: '',
@@ -37,6 +38,8 @@ function ManageVehiclesPage() {
     price: '',
     description: ''
   });
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [carToDelete, setCarToDelete] = useState(null);
 
   const handleEditChange = (e) => {
     const { name, value } = e.target;
@@ -139,7 +142,7 @@ function ManageVehiclesPage() {
     });
 
 
-    // 4. Check for Image Order Changes and prepare them
+    // Check for Image Order Changes and prepare them
     const currentImageOrder = files.map((file, index) => ({
       imageID: file.imageID || null,
       path: file.path || null,
@@ -184,9 +187,47 @@ function ManageVehiclesPage() {
       .catch((err) => console.error("Error fetching cars:", err));
   }, []);
 
-  const handleSearch = () => {
-    // implement
+  // Search logic for the search bar
+
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
   };
+
+  const [searchTimeout, setSearchTimeout] = useState(null);
+
+  const fetchVehicles = async (term = "") => {
+    try {
+      const url = term
+        ? `http://localhost:3000/vehicle/manage-vehicles?q=${encodeURIComponent(term)}`
+        : "http://localhost:3000/vehicle/manage-vehicles";
+      const res = await fetch(url);
+      const data = await res.json();
+      setCars(data);
+    } catch (err) {
+      console.error("Error fetching cars:", err);
+      setCars([]);
+    }
+  };
+
+  useEffect(() => {
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+
+    const timeoutId = setTimeout(() => {
+      fetchVehicles(search);
+    }, 300); // Allow time for the user to type before searching
+
+    setSearchTimeout(timeoutId);
+
+    return () => {
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+    };
+  }, [search]);
+
+  // Actions logic
 
   const handleApprove = async (car) => {
     console.log("Approving:", car);
@@ -232,27 +273,44 @@ function ManageVehiclesPage() {
     }
   };
 
-  const handleDelete = async (car) => {
-    console.log("Deleting:", car);
-    try {
-      const response = await fetch(
-        `http://localhost:3000/vehicle/manage-vehicles/delete/${car.vehicleID}`,
-        {
-          method: "POST",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to delete vehicle");
-      }
-
-      const result = response.json();
-      console.log("Server response:", result);
-      window.location.reload();
-    } catch (error) {
-      console.error("Error deleting:", error);
-    }
+  const handleDelete = (car) => {
+      setCarToDelete(car);
+      setShowDeleteConfirmation(true);
   };
+
+  // New functions for confirming or canceling deletion
+  const confirmDelete = async () => {
+      if (!carToDelete) return;
+
+      console.log("Confirmed Deleting:", carToDelete);
+      try {
+          const response = await fetch(
+              `http://localhost:3000/vehicle/manage-vehicles/delete/${carToDelete.vehicleID}`,
+              {
+                  method: "POST",
+              }
+          );
+
+          if (!response.ok) {
+              throw new Error("Unable to delete vehicle");
+          }
+
+          const result = await response.json();
+          console.log("Vehicle deleted:", result);
+          setShowDeleteConfirmation(false);
+          setCarToDelete(null);
+          window.location.reload();
+      } catch (error) {
+          console.error("Error deleting:", error);
+          setShowDeleteConfirmation(false);
+          setCarToDelete(null);
+      }
+  };
+
+  const cancelDelete = () => {
+      setShowDeleteConfirmation(false); // Close the modal
+      setCarToDelete(null);       // Clear the car to delete
+  };  
 
   const filteredCars =
     filterStatus === "All"
@@ -283,8 +341,8 @@ function ManageVehiclesPage() {
           <input
             type="text"
             placeholder="Search Vehicles"
-            value=""
-            onChange={handleSearch}
+            value={search}
+            onChange={handleSearchChange}
             className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
           />
           <button
@@ -568,6 +626,40 @@ function ManageVehiclesPage() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+        {showDeleteConfirmation && (
+          <div
+            className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+            onClick={cancelDelete}
+          >
+            <div
+              className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 className="text-xl font-bold mb-4 text-gray-900">Delete Vehicle</h3>
+              <p className="mb-3 text-gray-700">
+                Are you sure you want to delete this vehicle?
+              </p>
+              <small className="text-gray-700">Vehicle ID: {carToDelete?.vehicleID}</small>
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={cancelDelete}
+                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition"
+                >
+                Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+                >
+                Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
     </div>
   );
 }

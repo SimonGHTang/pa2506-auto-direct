@@ -95,9 +95,6 @@ function Dropzone({ className, files, setFiles }) {
                         className="w-5 h-5"
                     />
                     </button>
-                    <p className="mt-1 text-neutral-500 text-xs text-center truncate">
-                    {file.name}
-                    </p>
                 </div>
                 ))}
             </ReactSortable>
