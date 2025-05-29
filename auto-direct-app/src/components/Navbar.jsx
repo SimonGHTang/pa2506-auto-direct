@@ -134,9 +134,9 @@ const Navbar = () => {
                 className="focus:outline-none hidden md:block"
               >
                 <img
-                  src={getImageUrl("../images/avatarHolder.png")}
+                  src={getImageUrl("../images/burgermenuicon.png")}
                   alt="User"
-                  className="h-8 w-8 rounded-full border border-gray-300 hover:shadow-md cursor-pointer"
+                  className="h-8 w-8 hover:shadow-md cursor-pointer"
                 />
               </button>
             </div>
