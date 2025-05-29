@@ -4,6 +4,43 @@ const mysql = require('mysql2');
 const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const { v4: uuidv4 } = require('uuid');
+const axios = require('axios'); // note to team in auto-direct-api do: npm install axios
+
+const GOOGLE_MAPS_API_KEY = 'AIzaSyCpFWZKeoE-M8Y-iqL1MSsgB0KBjvisPzY';
+
+// Function to geocode address using Google Maps API
+async function geocodeAddress(address) {
+    try {
+        const response = await axios.get('https://maps.googleapis.com/maps/api/geocode/json', {
+            params: {
+                address: address,
+                key: GOOGLE_MAPS_API_KEY
+            }
+        });
+
+        if (response.data.status === 'OK' && response.data.results.length > 0) {
+            const result = response.data.results[0];
+            return {
+                success: true,
+                latitude: result.geometry.location.lat,
+                longitude: result.geometry.location.lng,
+                formattedAddress: result.formatted_address,
+                addressComponents: result.address_components
+            };
+        } else {
+            return {
+                success: false,
+                error: 'Address not found or invalid'
+            };
+        }
+    } catch (error) {
+        console.error('Geocoding error:', error);
+        return {
+            success: false,
+            error: 'Failed to geocode address'
+        };
+    }
+}
 
 // GET all dealerships
 router.get('/manage', (req, res) => {
@@ -20,65 +57,152 @@ router.get('/manage', (req, res) => {
 });
 
 // POST add a new dealership
-router.post('/add', (req, res) => {
-    console.log("DEBUG: Incoming dealership payload:", req.body); //  log incoming payload
+router.post('/add', async (req, res) => {
+    console.log("DEBUG: Incoming dealership payload:", req.body);
+    console.log("DEBUG: Types -", typeof req.body.dealerName, typeof req.body.address, typeof req.body.manufacturerID);
 
     const {
         manufacturerID,
         dealerName,
-        streetNo,
-        streetName,
-        suburb,
-        postcode,
-        longitude,
-        latitude
+        address
     } = req.body;
 
     // Basic validation
-    if (!manufacturerID || !dealerName || !longitude || !latitude) {
+    if (!manufacturerID || !dealerName || !address) {
         console.warn("Validation failed. Required fields missing.");
-        return res.status(400).json({ error: 'Missing required fields' });
+        return res.status(400).json({ error: 'Missing required fields: manufacturerID, dealerName, and address are required' });
     }
 
-    const dealerID = uuidv4();
+    try {
+        // Geocode the address
+        const geocodeResult = await geocodeAddress(address);
 
-    const insertQuery = `
-        INSERT INTO dealers 
-        (dealerID, manufacturerID, dealerName, streetNo, streetName, suburb, postcode, longitude, latitude)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    pool.query(insertQuery, [
-        dealerID,
-        manufacturerID,
-        dealerName,
-        streetNo || null,
-        streetName || null,
-        suburb || null,
-        postcode || null,
-        longitude,
-        latitude
-    ], (err, result) => {
-        if (err) {
-            console.error('SQL Insert Error:', err.sqlMessage || err.message);
-            return res.status(500).json({ error: err.sqlMessage || err.message });
+        if (!geocodeResult.success) {
+            return res.status(400).json({ error: geocodeResult.error });
         }
 
-        res.status(201).json({
-            message: 'Dealership added successfully',
-            dealership: {
-                id: dealerID,
-                manufacturerID,
-                dealerName,
-                streetNo,
-                streetName,
-                suburb,
-                postcode,
-                longitude,
-                latitude
+        const dealerID = uuidv4();
+
+        const insertQuery = `
+            INSERT INTO dealers 
+            (dealerID, manufacturerID, dealerName, address, latitude, longitude)
+            VALUES (?, ?, ?, ?, ?, ?)
+        `;
+
+        pool.query(insertQuery, [
+            dealerID,
+            manufacturerID,
+            dealerName,
+            geocodeResult.formattedAddress,
+            geocodeResult.latitude,
+            geocodeResult.longitude
+        ], (err, result) => {
+            if (err) {
+                console.error('SQL Insert Error:', err.sqlMessage || err.message);
+                return res.status(500).json({ error: err.sqlMessage || err.message });
+            }
+
+            res.status(201).json({
+                message: 'Dealership added successfully',
+                dealership: {
+                    dealerID,
+                    manufacturerID,
+                    dealerName,
+                    address: geocodeResult.formattedAddress,
+                    latitude: geocodeResult.latitude,
+                    longitude: geocodeResult.longitude
+                }
+            });
+        });
+
+    } catch (error) {
+        console.error('Error adding dealership:', error);
+        res.status(500).json({ error: 'Internal server error while adding dealership' });
+    }
+});
+
+// PUT update a dealership
+router.put('/update/:id', async (req, res) => {
+    const dealerID = req.params.id;
+    const { name, address } = req.body;
+
+    if (!name || !address) {
+        return res.status(400).json({ error: 'Name and address are required' });
+    }
+
+    try {
+        const geocodeResult = await geocodeAddress(address);
+
+        if (!geocodeResult.success) {
+            return res.status(400).json({ error: geocodeResult.error });
+        }
+
+        const addressComponents = geocodeResult.addressComponents;
+        let streetNo = '';
+        let streetName = '';
+        let suburb = '';
+        let postcode = '';
+
+        addressComponents.forEach(component => {
+            const types = component.types;
+            if (types.includes('street_number')) {
+                streetNo = component.long_name;
+            } else if (types.includes('route')) {
+                streetName = component.long_name;
+            } else if (types.includes('locality') || types.includes('sublocality')) {
+                suburb = component.long_name;
+            } else if (types.includes('postal_code')) {
+                postcode = component.long_name;
             }
         });
-    });
+
+        const updateQuery = `
+            UPDATE dealers 
+            SET dealerName = ?, streetNo = ?, streetName = ?, suburb = ?, postcode = ?, 
+                longitude = ?, latitude = ?, fullAddress = ?
+            WHERE dealerID = ?
+        `;
+
+        pool.query(updateQuery, [
+            name,
+            streetNo || null,
+            streetName || null,
+            suburb || null,
+            postcode || null,
+            geocodeResult.longitude,
+            geocodeResult.latitude,
+            geocodeResult.formattedAddress,
+            dealerID
+        ], (err, result) => {
+            if (err) {
+                console.error('SQL Update Error:', err.sqlMessage || err.message);
+                return res.status(500).json({ error: err.sqlMessage || err.message });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({ error: 'Dealership not found' });
+            }
+
+            res.status(200).json({
+                message: 'Dealership updated successfully',
+                dealership: {
+                    dealerID,
+                    dealerName: name,
+                    streetNo,
+                    streetName,
+                    suburb,
+                    postcode,
+                    longitude: geocodeResult.longitude,
+                    latitude: geocodeResult.latitude,
+                    fullAddress: geocodeResult.formattedAddress
+                }
+            });
+        });
+
+    } catch (error) {
+        console.error('Error updating dealership:', error);
+        res.status(500).json({ error: 'Internal server error while updating dealership' });
+    }
 });
 
 // DELETE a dealership
@@ -91,6 +215,10 @@ router.delete('/delete/:id', (req, res) => {
         if (err) {
             console.error('Error deleting dealership:', err.sqlMessage || err.message);
             return res.status(500).send('Server unable to delete dealership');
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: 'Dealership not found' });
         }
 
         res.status(200).json({ message: 'Dealership deleted successfully' });

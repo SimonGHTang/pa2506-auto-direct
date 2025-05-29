@@ -10,7 +10,7 @@ function ManageDealershipsPage() {
   // State for storing editable dealership data
   const [editData, setEditData] = useState({
     dealerName: "",
-    location: "",
+    address: "",
   });
 
   // Toggle for showing the "Add Dealership" modal
@@ -19,16 +19,15 @@ function ManageDealershipsPage() {
   // Form data for adding a new dealership
   const [addDealerForm, setAddDealerForm] = useState({
     dealerName: "",
-    streetNo: "",
-    streetName: "",
-    suburb: "",
-    postcode: "",
-    longitude: "",
-    latitude: "",
+    address: "",
     manufacturerID: "",
   });
 
-  // Fetch all dealerships from the backend on component load
+  // Loading states
+  const [isAdding, setIsAdding] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  // Fetch all dealerships from the backend on load
   const fetchDealerships = async () => {
     try {
       const response = await fetch(
@@ -46,12 +45,29 @@ function ManageDealershipsPage() {
     fetchDealerships();
   }, []);
 
+  // Helper function to format address from dealership data
+  const formatAddress = (dealership) => {
+    // If the full address exists, use it, otherwise construct from components
+    if (dealership.fullAddress) {
+      return dealership.fullAddress;
+    }
+
+    const parts = [
+      dealership.streetNo,
+      dealership.streetName,
+      dealership.suburb,
+      dealership.postcode,
+    ].filter(Boolean);
+
+    return parts.join(" ");
+  };
+
   // Prepare selected dealership data for editing
   const handleEdit = (dealership) => {
     setEditingId(dealership.dealerID);
     setEditData({
       dealerName: dealership.dealerName,
-      location: `${dealership.streetNo} ${dealership.streetName}, ${dealership.suburb}`,
+      address: formatAddress(dealership),
     });
   };
 
@@ -63,6 +79,13 @@ function ManageDealershipsPage() {
 
   // Save updated dealership data
   const handleSaveEdit = async () => {
+    if (!editData.dealerName.trim() || !editData.address.trim()) {
+      alert("Please fill in both name and address fields");
+      return;
+    }
+
+    setIsUpdating(true);
+
     try {
       const response = await fetch(
         `http://localhost:3000/manage-dealerships/update/${editingId}`,
@@ -71,25 +94,26 @@ function ManageDealershipsPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: editData.dealerName,
-            location: editData.location,
+            address: editData.address,
           }),
         }
       );
 
+      const data = await response.json();
+
       if (response.ok) {
-        // Update the dealership list with new values
-        setDealerships((prev) =>
-          prev.map((d) =>
-            d.dealerID === editingId ? { ...d, ...editData } : d
-          )
-        );
+        // Refresh the dealership list to get updated data
+        await fetchDealerships();
         setEditingId(null);
+        alert("Dealership updated successfully!");
       } else {
-        alert("Error updating dealership");
+        alert(data.error || "Error updating dealership");
       }
     } catch (error) {
       console.error("Error updating dealership:", error);
       alert("Error updating dealership");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -100,36 +124,50 @@ function ManageDealershipsPage() {
 
   // Submit a new dealership to the backend
   const handleAddDealer = async () => {
+    if (
+      !addDealerForm.dealerName.trim() ||
+      !addDealerForm.address.trim() ||
+      !addDealerForm.manufacturerID
+    ) {
+      alert("Please fill in all required fields");
+      return;
+    }
+
+    setIsAdding(true);
+
     try {
       const response = await fetch(
         "http://localhost:3000/manage-dealerships/add",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(addDealerForm),
+          body: JSON.stringify({
+            dealerName: addDealerForm.dealerName,
+            address: addDealerForm.address,
+            manufacturerID: addDealerForm.manufacturerID,
+          }),
         }
       );
+
+      const data = await response.json();
 
       if (response.ok) {
         await fetchDealerships(); // refresh list
         setShowAddDealerForm(false); // close modal
         setAddDealerForm({
           dealerName: "",
-          streetNo: "",
-          streetName: "",
-          suburb: "",
-          postcode: "",
-          longitude: "",
-          latitude: "",
+          address: "",
           manufacturerID: "",
         });
         alert("Dealership added successfully!");
       } else {
-        alert("Error adding dealership");
+        alert(data.error || "Error adding dealership");
       }
     } catch (error) {
       console.error("Error adding dealership:", error);
       alert("Error adding dealership");
+    } finally {
+      setIsAdding(false);
     }
   };
 
@@ -146,8 +184,10 @@ function ManageDealershipsPage() {
           // Remove from local state
           setDealerships(dealerships.filter((d) => d.dealerID !== id));
           if (editingId === id) setEditingId(null);
+          alert("Dealership deleted successfully!");
         } else {
-          alert("Error deleting dealership");
+          const data = await response.json();
+          alert(data.error || "Error deleting dealership");
         }
       } catch (error) {
         console.error("Error deleting dealership:", error);
@@ -178,7 +218,7 @@ function ManageDealershipsPage() {
           <thead>
             <tr className="border-b border-gray-300">
               <th className="py-3 px-4 font-medium">Name</th>
-              <th className="py-3 px-4 font-medium">Location</th>
+              <th className="py-3 px-4 font-medium">Address</th>
               <th className="py-3 px-4 font-medium">Actions</th>
             </tr>
           </thead>
@@ -197,28 +237,30 @@ function ManageDealershipsPage() {
                         value={editData.dealerName}
                         onChange={handleEditChange}
                         className="border p-1 w-full rounded text-sm"
-                        placeholder="Name"
+                        placeholder="Dealership Name"
                       />
                     </td>
                     <td className="py-3 px-4">
                       <input
-                        name="location"
-                        value={editData.location}
+                        name="address"
+                        value={editData.address}
                         onChange={handleEditChange}
                         className="border p-1 w-full rounded text-sm"
-                        placeholder="Location"
+                        placeholder="Full Address (e.g., 123 Main St, Sydney NSW 2000)"
                       />
                     </td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={handleSaveEdit}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
+                        disabled={isUpdating}
+                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100 disabled:opacity-50"
                       >
-                        Save
+                        {isUpdating ? "Saving..." : "Save"}
                       </button>
                       <button
                         onClick={handleCancelEdit}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
+                        disabled={isUpdating}
+                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100 disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -228,7 +270,7 @@ function ManageDealershipsPage() {
                   <>
                     {/* Normal mode display */}
                     <td className="py-3 px-4">{d.dealerName}</td>
-                    <td className="py-3 px-4">{`${d.streetNo} ${d.streetName}, ${d.suburb}`}</td>
+                    <td className="py-3 px-4">{formatAddress(d)}</td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={() => handleEdit(d)}
@@ -255,7 +297,7 @@ function ManageDealershipsPage() {
       {showAddDealerForm && (
         <div
           className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
-          onClick={() => setShowAddDealerForm(false)}
+          onClick={() => !isAdding && setShowAddDealerForm(false)}
         >
           <div
             className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
@@ -263,30 +305,35 @@ function ManageDealershipsPage() {
           >
             <h3 className="text-lg font-semibold mb-4">Add New Dealership</h3>
 
-            {/* Input fields for new dealer */}
-            {[
-              "dealerName",
-              "streetNo",
-              "streetName",
-              "suburb",
-              "postcode",
-              "longitude",
-              "latitude",
-            ].map((field) => (
-              <input
-                key={field}
-                name={field}
-                value={addDealerForm[field]}
-                onChange={(e) =>
-                  setAddDealerForm({
-                    ...addDealerForm,
-                    [field]: e.target.value,
-                  })
-                }
-                placeholder={field.replace(/([A-Z])/g, " $1")}
-                className="w-full mb-3 border p-2 rounded"
-              />
-            ))}
+            {/* Dealership Name */}
+            <input
+              name="dealerName"
+              value={addDealerForm.dealerName}
+              onChange={(e) =>
+                setAddDealerForm({
+                  ...addDealerForm,
+                  dealerName: e.target.value,
+                })
+              }
+              placeholder="Dealership Name"
+              className="w-full mb-3 border p-2 rounded"
+              required
+            />
+
+            {/* Full Address */}
+            <textarea
+              name="address"
+              value={addDealerForm.address}
+              onChange={(e) =>
+                setAddDealerForm({
+                  ...addDealerForm,
+                  address: e.target.value,
+                })
+              }
+              placeholder="Full Address (e.g., 123 Main Street, Sydney NSW 2000, Australia)"
+              className="w-full mb-3 border p-2 rounded h-20 resize-none"
+              required
+            />
 
             {/* Manufacturer dropdown */}
             <select
@@ -310,33 +357,34 @@ function ManageDealershipsPage() {
               </option>
             </select>
 
-            {/* Help message for Lat/Long */}
-            <h4 className="text-sm text-gray-700 mb-4">
-              If you need help filling out Long and Lat, visit{" "}
-              <a
-                href="https://www.openstreetmap.org/"
-                className="text-blue-600 hover:text-blue-800 underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                OpenStreetMap
-              </a>
-              .
-            </h4>
+            {/* Help message */}
+            <div className="text-sm text-gray-600 mb-4 p-3 bg-blue-50 rounded">
+              <strong>Address Tips:</strong>
+              <ul className="list-disc list-inside mt-1 text-xs">
+                <li>
+                  Include street number, street name, suburb, state, and
+                  postcode
+                </li>
+                <li>Example: "123 Collins Street, Sydney NSW 2000"</li>
+                <li>The more specific, the better for accurate mapping</li>
+              </ul>
+            </div>
 
             {/* Modal buttons */}
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowAddDealerForm(false)}
-                className="px-4 py-2 border rounded hover:bg-gray-100"
+                disabled={isAdding}
+                className="px-4 py-2 border rounded hover:bg-gray-100 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAddDealer}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                disabled={isAdding}
+                className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
               >
-                Add
+                {isAdding ? "Adding..." : "Add Dealership"}
               </button>
             </div>
           </div>

@@ -2,15 +2,15 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 import { Heart } from "lucide-react";
 
-import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
 function CarDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
   const [car, setCar] = useState(null);
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -70,6 +70,12 @@ function CarDetailPage() {
     fetchDealerships();
   }, [id]);
 
+  useEffect(() => {
+    if (location.state && location.state.testDriveClicked) {
+      setShowBookingForm(true);
+    }
+  }, [location.state]);
+
   if (!car) return <div className="p-8">Car not found.</div>;
 
   // Format car.price for AUD
@@ -110,7 +116,7 @@ function CarDetailPage() {
       user: userID,
     };
 
-     const adviceResponse = fetch(
+    const adviceResponse = fetch(
       "http://localhost:3000/vehicle/request-advice",
       {
         method: "POST",
@@ -128,7 +134,7 @@ function CarDetailPage() {
       email: "",
       phone: "",
       suburb: "",
-      message: ""
+      message: "",
     });
     setShowAdviceForm(false);
   };
@@ -328,36 +334,28 @@ function CarDetailPage() {
         </div>
       </div>
 
-      {/* Leaflet map showing dealerships */}
-      <div className="p-6 bg-white relative z-0">
-        <h3 className="text-2xl font-bold text-gray-800 mb-6">
-          Nearby Dealerships
-        </h3>
-        <div className="w-full h-[400px] rounded-lg overflow-hidden shadow">
-          <MapContainer
-            center={[-33.8688, 151.2093]}
-            zoom={13}
-            scrollWheelZoom={false}
-            style={{ width: "100%", height: "100%" }}
-          >
-            <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+      {/* Google Map showing dealerships. NOTE: remove API key after the presentation or deactivate */}
+      <LoadScript googleMapsApiKey="AIzaSyCpFWZKeoE-M8Y-iqL1MSsgB0KBjvisPzY">
+        <GoogleMap
+          mapContainerStyle={{ width: "100%", height: "400px" }}
+          center={{
+            lat: Number(dealerships[0]?.latitude) || -33.8688,
+            lng: Number(dealerships[0]?.longitude) || 151.2093,
+          }}
+          zoom={10}
+        >
+          {dealerships.map((dealer, idx) => (
+            <Marker
+              key={idx}
+              position={{
+                lat: Number(dealer.latitude),
+                lng: Number(dealer.longitude),
+              }}
+              title={dealer.dealerName}
             />
-            {dealerships.map((d) => (
-              <Marker
-                key={d.dealerID}
-                position={[parseFloat(d.longitude), parseFloat(d.latitude)]}
-              >
-                <Popup>
-                  <h4 className="font-semibold">{d.dealerName}</h4>
-                  <p className="text-sm">{`${d.streetNo} ${d.streetName}, ${d.suburb}`}</p>
-                </Popup>
-              </Marker>
-            ))}
-          </MapContainer>
-        </div>
-      </div>
+          ))}
+        </GoogleMap>
+      </LoadScript>
 
       {/* Similar Vehicles */}
       <div className="mt-16">
@@ -465,9 +463,13 @@ function CarDetailPage() {
               </div>
             </form>
             <div className="text-xs text-gray-500 mt-4">
-              Disclaimer: By clicking the 'Send' button you acknowledge you have read and agree to abide by the Auto Direct&nbsp;
-              <a href="#" className="text-blue-600 underline">Privacy Policy</a>.
-              When you use this enquiry form your contact details will be forwarded to the seller so they can contact you directly.
+              Disclaimer: By clicking the 'Send' button you acknowledge you have
+              read and agree to abide by the Auto Direct&nbsp;
+              <a href="#" className="text-blue-600 underline">
+                Privacy Policy
+              </a>
+              . When you use this enquiry form your contact details will be
+              forwarded to the seller so they can contact you directly.
             </div>
           </div>
         </div>
@@ -554,9 +556,13 @@ function CarDetailPage() {
               </div>
             </form>
             <div className="text-xs text-gray-500 mt-4">
-              Disclaimer: By clicking the 'Send Message' button you acknowledge you have read and agree to abide by the Auto Direct{" "}
-              <a href="#" className="text-blue-600 underline">Privacy Policy</a>.
-              When you use this enquiry form your contact details will be forwarded to the seller so they can contact you directly.
+              Disclaimer: By clicking the 'Send Message' button you acknowledge
+              you have read and agree to abide by the Auto Direct{" "}
+              <a href="#" className="text-blue-600 underline">
+                Privacy Policy
+              </a>
+              . When you use this enquiry form your contact details will be
+              forwarded to the seller so they can contact you directly.
             </div>
           </div>
         </div>

@@ -1,82 +1,109 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
 
 function BrowsePage() {
-  const [allCars, setAllCars] = useState([]);
   const [cars, setCars] = useState([]);
   const [makeFilter, setMakeFilter] = useState([]);
   const [priceFilter, setPriceFilter] = useState([]);
   const [transmissionFilter, setTransmissionFilter] = useState([]);
   const [bodyTypeFilter, setBodyTypeFilter] = useState([]);
+  const [driveTypeFilter, setDriveTypeFilter] = useState([]);
   const [fuelFilter, setFuelFilter] = useState([]);
 
   const [filterOptions, setFilterOptions] = useState({
     makes: [],
     transmissions: [],
     bodyTypes: [],
-    fuels: []
+    fuels: [],
+    driveTypes: []
   });
 
-   // Favorite state: track favorited car IDs
-  const [favorites, setFavorites] = useState([]);
-  const toggleFavorite = (id) => {
-    setFavorites(prev =>
+  const [favourites, setFavourites] = useState([]);
+  const toggleFavourite = (id) => {
+    setFavourites(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
     );
   };
 
-
-  // page values change itemsPerPage to show more or less items
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+  const itemsPerPage = 9;
 
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Fetch all cars and filter options initially
   useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+
+    // Get parameters, split by comma, and set initial filter states
+    setMakeFilter(queryParams.get('make')?.split(',').filter(Boolean) || []);
+    setPriceFilter(queryParams.get('price')?.split(',').filter(Boolean) || []);
+    setTransmissionFilter(queryParams.get('transmission')?.split(',').filter(Boolean) || []);
+    setBodyTypeFilter(queryParams.get('bodyType')?.split(',').filter(Boolean) || []);
+    setFuelFilter(queryParams.get('fuel')?.split(',').filter(Boolean) || []);
+    setDriveTypeFilter(queryParams.get('driveType')?.split(',').filter(Boolean) || []);
+
     fetch("http://localhost:3000/vehicle/browse-vehicles")
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`HTTP error: ${res.status}`);
+        }
+        return res.json();
+      })
       .then(data => {
-        setAllCars(data);
-        setCars(data);
+
         setFilterOptions({
           makes: [...new Set(data.map(car => car.makeName))],
           transmissions: [...new Set(data.map(car => car.transmission))],
           bodyTypes: [...new Set(data.map(car => car.bodyType))],
-          fuels: [...new Set(data.map(car => car.fuel))]
+          fuels: [...new Set(data.map(car => car.fuel))],
+          driveTypes: [...new Set(data.map(car => car.driveType))]
         });
       })
-      .catch(err => console.error("Failed to fetch vehicles:", err));
-  }, []);
+      .catch(err => console.error("Unabel to dynamically fetc filter options:", err));
 
-  // Filter locally when filters change
+  }, [location.search]);
+
+  // Get the vehicles based on the selected filter criteria in the URL
+  const fetchCars = useCallback(async () => {
+    try {
+      // Build the URL directly from the current location.search
+      const url = `http://localhost:3000/vehicle/browse-vehicles${location.search}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      setCars(data);
+      setCurrentPage(1); // Send user to page 1 if they change filters
+    } catch (err) {
+      console.error("Failed to fetch vehicles with filters:", err);
+    }
+  }, [location.search]);
+
   useEffect(() => {
-    const filtered = allCars.filter(car => {
-      if (makeFilter.length && !makeFilter.includes(car.makeName)) return false;
-      if (priceFilter.length) {
-        const match = priceFilter.some(p => car.price <= Number(p));
-        if (!match) return false;
-      }
-      if (transmissionFilter.length && !transmissionFilter.includes(car.transmission)) return false;
-      if (bodyTypeFilter.length && !bodyTypeFilter.includes(car.bodyType)) return false;
-      if (fuelFilter.length && !fuelFilter.includes(car.fuel)) return false;
-      return true;
-    });
-    setCars(filtered);
-    setCurrentPage(1);
-  }, [allCars, makeFilter, priceFilter, transmissionFilter, bodyTypeFilter, fuelFilter]);
+    fetchCars();
+  }, [fetchCars]);
 
-  // Helper to toggle values
-  const toggleFilter = (value, setter, current) => {
-    setter(
-      current.includes(value)
-        ? current.filter(x => x !== value)
-        : [...current, value]
-    );
+  // Helper to toggle values and update URL
+  const toggleFilter = (value, filterName, currentFilterState) => {
+    const queryParams = new URLSearchParams(location.search);
+    let newFilterState;
+
+    if (currentFilterState.includes(value)) {
+      newFilterState = currentFilterState.filter(x => x !== value);
+    } else {
+      newFilterState = [...currentFilterState, value];
+    }
+
+    if (newFilterState.length > 0) {
+      queryParams.set(filterName, newFilterState.join(','));
+    } else {
+      queryParams.delete(filterName);
+    }
+
+    // Update the URL according to filters
+    navigate(`?${queryParams.toString()}`);
   };
 
-  // Pagination logic 
+  // Pagination logic
   const totalPages = Math.ceil(cars.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedCars = cars.slice(startIndex, startIndex + itemsPerPage);
@@ -98,7 +125,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={makeFilter.includes(make)}
-                      onChange={() => toggleFilter(make, setMakeFilter, makeFilter)}
+                      onChange={() => toggleFilter(make, 'make', makeFilter)}
                     />
                     <span className="text-gray-700">{make}</span>
                   </label>
@@ -119,7 +146,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={priceFilter.includes(opt.value)}
-                      onChange={() => toggleFilter(opt.value, setPriceFilter, priceFilter)}
+                      onChange={() => toggleFilter(opt.value, 'price', priceFilter)}
                     />
                     <span className="text-gray-700">{opt.label}</span>
                   </label>
@@ -136,7 +163,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={transmissionFilter.includes(type)}
-                      onChange={() => toggleFilter(type, setTransmissionFilter, transmissionFilter)}
+                      onChange={() => toggleFilter(type, 'transmission', transmissionFilter)}
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -153,7 +180,24 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={bodyTypeFilter.includes(type)}
-                      onChange={() => toggleFilter(type, setBodyTypeFilter, bodyTypeFilter)}
+                      onChange={() => toggleFilter(type, 'bodyType', bodyTypeFilter)}
+                    />
+                    <span className="text-gray-700">{type}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            {/* Drive Type Filter */}
+            <div>
+              <p className="text-sm font-medium text-gray-700 mb-1">Drive Type</p>
+              <div className="space-y-1 max-h-20 overflow-y-auto">
+                {filterOptions.driveTypes.map((type, idx) => (
+                  <label key={idx} className="flex items-center">
+                    <input
+                      type="checkbox"
+                      className="mr-2"
+                      checked={driveTypeFilter.includes(type)}
+                      onChange={() => toggleFilter(type, 'driveType', driveTypeFilter)}
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -170,7 +214,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={fuelFilter.includes(type)}
-                      onChange={() => toggleFilter(type, setFuelFilter, fuelFilter)}
+                      onChange={() => toggleFilter(type, 'fuel', fuelFilter)}
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -214,21 +258,21 @@ function BrowsePage() {
                         {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(car.price)}
                       </p>
                       <div className="flex items-center space-x-2 px-1">
-                        {/* Favorite button */}
+                        {/* Favourite button */}
                         <button
-                          onClick={() => toggleFavorite(car.vehicleID)}
-                          className={`p-2 rounded-full ${favorites.includes(car.vehicleID) ? ' bg-red-200 hover:bg-red-300' : ' hover:bg-gray-300'}`}
+                          onClick={() => toggleFavourite(car.vehicleID)}
+                          className={`p-2 rounded-full ${favourites.includes(car.vehicleID) ? ' bg-red-200 hover:bg-red-300' : ' hover:bg-gray-300'}`}
                         >
                           <Heart
-                            className={`w-5 h-5 ${favorites.includes(car.vehicleID) ? 'text-red-600' : 'text-gray-600'}`}
+                            className={`w-5 h-5 ${favourites.includes(car.vehicleID) ? 'text-red-600' : 'text-gray-600'}`}
                           />
                         </button>
                         {/* Test drive button */}
                         <button
-                          onClick={() => navigate("/testDrive", { state: { car } })}
+                          onClick={() => navigate(`/car/${car.vehicleID}`, { state: { car, testDriveClicked: true } })}
                           className="bg-black text-white hover:bg-white hover:text-black text-sm px-3 py-1 rounded shadow-sm flex items-center"
                         >
-                          Test drive
+                          Test Drive
                         </button>
                       </div>
                     </div>
@@ -247,7 +291,6 @@ function BrowsePage() {
                 aria-label="Previous page"
                 className="p-2 bg-gray-200 rounded-full disabled:opacity-50"
               >
-              {/* this is HTML Enitity for arrow HTMl*/}
                 &#171;
               </button>
               <span className="text-gray-700">
