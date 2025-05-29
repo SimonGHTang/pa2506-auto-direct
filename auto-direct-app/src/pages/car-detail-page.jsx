@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import cars from "../data/carData";
 import getImageUrl from "../components/getImageUrl";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
 function CarDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
   const [car, setCar] = useState(null);
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -59,6 +60,12 @@ function CarDetailPage() {
 
     fetchDealerships();
   }, [id]);
+
+  useEffect(() => {
+    if (location.state && location.state.testDriveClicked) {
+      setShowBookingForm(true);
+    }
+  }, [location.state]);
 
   if (!car) return <div className="p-8">Car not found.</div>;
 

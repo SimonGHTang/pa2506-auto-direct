@@ -269,10 +269,10 @@ function BrowsePage() {
                         </button>
                         {/* Test drive button */}
                         <button
-                          onClick={() => navigate("/testDrive", { state: { car } })}
+                          onClick={() => navigate(`/car/${car.vehicleID}`, { state: { car, testDriveClicked: true } })}
                           className="bg-black text-white hover:bg-white hover:text-black text-sm px-3 py-1 rounded shadow-sm flex items-center"
                         >
-                          Test drive
+                          Test Drive
                         </button>
                       </div>
                     </div>
