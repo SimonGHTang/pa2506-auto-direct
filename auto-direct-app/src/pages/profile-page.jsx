@@ -1,6 +1,7 @@
 // Description: This is a simple profile page component that displays user information and allows for editing the account.
 import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
+import getImageUrl from "../components/getImageUrl";
 
 const ProfilePage = () =>  {
 	const [profileData, setProfileData] = useState(null);
@@ -33,8 +34,11 @@ const ProfilePage = () =>  {
 				<div className="flex flex-col md:flex-row">
 					{/* Sidebar Profile Image and Edit */}
 					<div className="md:w-1/3 bg-gray-500 flex flex-col items-center justify-center p-6">
-						<div className="w-28 h-28 bg-gray-200 border-2 border-black rounded-full flex items-center justify-center text-sm text-gray-600 font-medium mb-4">
-              Photo
+						<div>
+							<img
+							 src={getImageUrl("../images/avatarHolder.png")}
+							 className="w-28 h-28 bg-gray-200 border-2 border-black rounded-full flex items-center justify-center text-sm text-gray-600 font-medium mb-4"
+							/>
 						</div>
 						<button className="px-4 py-2 text-sm bg-black text-white rounded hover:bg-blue-800 transition">
               Edit Account
