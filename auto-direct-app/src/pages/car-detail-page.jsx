@@ -71,6 +71,7 @@ function CarDetailPage() {
     email: "",
     phone: "",
     customerNotes: "",
+    date: "", 
   });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
   const [adviceForm, setAdviceForm] = useState({
@@ -609,7 +610,7 @@ function CarDetailPage() {
           onClick={() => setShowBookingForm(false)}
         >
           <div
-            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl"
+            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-3xl font-semibold text-center mb-8">
@@ -647,6 +648,16 @@ function CarDetailPage() {
                   className="border rounded p-3 w-full"
                 />
               </div>
+              <div>
+              <input
+                type="date"
+                name="date"
+                required
+                value={bookingForm.date}
+                onChange={handleBookingChange}
+                className="border rounded p-3 w-full"
+              />
+            </div>
               <textarea
                 name="customerNotes"
                 rows={4}
@@ -691,7 +702,7 @@ function CarDetailPage() {
           onClick={() => setShowAdviceForm(false)}
         >
           <div
-            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl"
+            className="bg-white p-8 rounded-lg shadow-lg w-full max-w-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-3xl font-semibold text-center mb-8">
@@ -729,16 +740,7 @@ function CarDetailPage() {
                   className="border rounded p-3 w-full"
                 />
               </div>
-              <div>
-                <input
-                  type="text"
-                  name="suburb"
-                  placeholder="Suburb/Postcode"
-                  value={adviceForm.suburb}
-                  onChange={handleAdviceChange}
-                  className="border rounded p-3 w-full"
-                />
-              </div>
+
               <textarea
                 name="message"
                 rows={4}
@@ -784,7 +786,7 @@ function CarDetailPage() {
     onClick={() => setShowPurchaseForm(false)}
   >
     <div
-      className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+      className="bg-white p-6 rounded-lg shadow-lg w-full max-w-3xl"
       onClick={(e) => e.stopPropagation()}
     >
       <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
@@ -803,7 +805,7 @@ function CarDetailPage() {
           value={purchaseForm.notes || ""}
           onChange={handlePurchaseChange}
           placeholder="Additional notes (optional)"
-          className="w-full border p-2 rounded"
+          className="w-full border p-2 rounded min-h-[250px] "
           rows={3}
         />
         <div className="flex justify-end gap-2">
