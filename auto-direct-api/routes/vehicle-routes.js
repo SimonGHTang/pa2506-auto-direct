@@ -1,11 +1,8 @@
 // '/vehicle' api route
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
-const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
-//const { jwtKey } = require('../config/connectionsConfig.js');
+const { connectionConfig } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
 const pool = mysql.createPool(connectionConfig);

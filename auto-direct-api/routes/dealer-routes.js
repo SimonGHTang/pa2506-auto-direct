@@ -44,7 +44,7 @@ async function geocodeAddress(address) {
 
 // GET manufacturers - simple endpoint without authentication
 router.get('/manufacturers-simple', (req, res) => {
-    const query = `SELECT manufacturerID, manufacturerName, manufacturer_status, ABN, country FROM manufacturers WHERE manufacturer_status = 'Active'`;
+    const query = `SELECT manufacturerID, manufacturerName, manufacturerStatus, ABN, country FROM manufacturers WHERE manufacturerStatus = 'Active'`;
     
     pool.query(query, (err, result) => {
         if (err) {
@@ -62,7 +62,7 @@ router.get('/manufacturers-simple', (req, res) => {
 
 // Alternative manufacturers endpoint
 router.get('/get-manufacturers', (req, res) => {
-    const query = `SELECT manufacturerID, manufacturerName, manufacturer_status, ABN, country FROM manufacturers`;
+    const query = `SELECT manufacturerID, manufacturerName, manufacturerStatus, ABN, country FROM manufacturers`;
     
     pool.query(query, (err, result) => {
         if (err) {
