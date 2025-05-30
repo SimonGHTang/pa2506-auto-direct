@@ -83,13 +83,14 @@ const Navbar = () => {
                 >
                   Saved Cars
                 </a>
-
+              {/* Commenting this out as we haven't gotten it functional
                 <a
                   href="/contact"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Contact Us
                 </a>
+              */}
               </nav>
             </div>
 
