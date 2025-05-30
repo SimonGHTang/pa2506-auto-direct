@@ -425,13 +425,15 @@ INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manuf
 VALUES 
 	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'General Motors', '12345678987' , 'USA', 'Active'),
 	('59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Motors Corporation', '29387487265' , 'Japan', 'Active'),
-	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Volkswagen Group', '98765432112', 'Germany', 'Active');
+	('61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Volkswagen Group', '98765432112', 'Germany', 'Active'),
+	('6737c344-3d52-11f0-ac84-10ffe033a959', 'Polestar Performance AB', '12345678901', 'Sweden', 'Active');
 
 INSERT INTO makes (makeID, manufacturerID, makeName)
 VALUES 
 	('31cef30a-6d27-41af-b254-c8e1f467608f', '59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi'),
 	('692c6fe5-7360-4fea-bda1-53198d715629', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Subaru'),
-	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Polestar');
+	('fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', '6737c344-3d52-11f0-ac84-10ffe033a959', 'Polestar'),
+	('017dfea5-5081-9abd-39de-1628b6de2c00', '61332e03-d464-4db7-ae9d-1e7020bb7c47', 'Volkswagen');
 
 INSERT INTO roles (roleID, label)
 VALUES
@@ -466,4 +468,4 @@ VALUES
 
 INSERT INTO dealers (dealerID, manufacturerID, dealerName, address, latitude, longitude)
 VALUES
-	('a1413d77-fe67-4867-8b16-c179bac1b10b', '59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Dealership', '58 Church St, Parramatta NSW 2150, Australia' -33.821351, 151.004648);
+	('a1413d77-fe67-4867-8b16-c179bac1b10b', '59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Dealership', '58 Church St, Parramatta NSW 2150, Australia', -33.821351, 151.004648);
