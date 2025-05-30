@@ -3,6 +3,7 @@ import Cookies from "js-cookie";
 import { useNavigate, useLocation } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 import { useUser } from "../contexts/UserContext";
+import { ChevronDown } from "lucide-react";
 
 const Navbar = () => {
   const [show, setShow] = useState(true);
@@ -324,9 +325,12 @@ const Navbar = () => {
                 <>
                   <button
                     onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
-                    className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-t-lg font-medium"
+                    className="flex items-center justify-between w-full text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
                   >
-                    Admin Options
+                     <span>Admin Options</span>
+                      <ChevronDown
+                        className={`w-5 h-5 ml-2 text-white transition-transform duration-200 ${showAdminSubmenuMobile ? "rotate-0" : ""}`}
+                      />
                   </button>
                   <div
                     className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
@@ -408,8 +412,8 @@ const Navbar = () => {
           >
             Home
           </a>
-          {/* ADMIN ONLY: Browse Cars in mobile */}
-          {user?.roles?.includes("Administrator") && (
+         
+       
             <a
               href="/browse"
               onClick={() => setShowMobileMenu(false)}
@@ -417,7 +421,7 @@ const Navbar = () => {
             >
               Browse Cars
             </a>
-          )}
+       
           <a
             href="/add"
             onClick={() => setShowMobileMenu(false)}
@@ -467,14 +471,16 @@ const Navbar = () => {
               {/* ADMIN ONLY: Admin Options and submenu in mobile */}
               {user?.roles?.includes("Administrator") && (
                 <>
-                  <button
-                    onClick={() =>
-                      setShowAdminSubmenuMobile(!showAdminSubmenuMobile)
-                    }
-                    className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-                  >
-                    Admin Options
-                  </button>
+              <button
+                onClick={() => setShowAdminSubmenuMobile(!showAdminSubmenuMobile)}
+                className="flex items-center justify-between w-full text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+              >
+                <span>Admin Options</span>
+                <ChevronDown
+                  className={`w-5 h-5 ml-2 text-white transition-transform duration-200 ${showAdminSubmenuMobile ? "rotate-180" : ""}`}
+                />
+              </button>
+
                   <div
                     className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
                       showAdminSubmenuMobile
