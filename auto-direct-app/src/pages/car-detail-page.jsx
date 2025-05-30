@@ -81,7 +81,7 @@ function CarDetailPage() {
     message: "",
   });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
-  const [purchaseForm, setPurchaseForm] = useState({ email: "" });
+  const [purchaseForm, setPurchaseForm] = useState({ email: "", notes: "" });
 
   // Fetch dealerships from backend
   const fetchDealerships = async () => {
@@ -778,45 +778,54 @@ function CarDetailPage() {
       )}
 
       {/* Purchase Modal */}
-      {showPurchaseForm && (
-        <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
-          onClick={() => setShowPurchaseForm(false)}
-        >
-          <div
-            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
+{showPurchaseForm && (
+  <div
+    className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+    onClick={() => setShowPurchaseForm(false)}
+  >
+    <div
+      className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
+      <form onSubmit={handlePurchaseSubmit} className="space-y-4">
+        <input
+          type="email"
+          name="email"
+          required
+          value={purchaseForm.email}
+          onChange={handlePurchaseChange}
+          placeholder="Your email address"
+          className="w-full border p-2 rounded"
+        />
+        <textarea
+          name="notes"
+          value={purchaseForm.notes || ""}
+          onChange={handlePurchaseChange}
+          placeholder="Additional notes (optional)"
+          className="w-full border p-2 rounded"
+          rows={3}
+        />
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setShowPurchaseForm(false)}
+            className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
           >
-            <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
-            <form onSubmit={handlePurchaseSubmit} className="space-y-4">
-              <input
-                type="email"
-                name="email"
-                required
-                value={purchaseForm.email}
-                onChange={handlePurchaseChange}
-                placeholder="Your email address"
-                className="w-full border p-2 rounded"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPurchaseForm(false)}
-                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
-                >
-                  Submit
-                </button>
-              </div>
-            </form>
-          </div>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
+          >
+            Submit
+          </button>
         </div>
-      )}
+      </form>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }
