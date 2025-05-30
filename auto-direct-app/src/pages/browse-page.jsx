@@ -32,7 +32,7 @@ function BrowsePage() {
 
   const handleToggleFavourite = async (vehicleID) => {
     if (!token || !userID) {
-      console.warn("A user must be signed in to save a car", userID);
+      console.log("A user must be signed in to save a car", userID);
       return;
     }
 
