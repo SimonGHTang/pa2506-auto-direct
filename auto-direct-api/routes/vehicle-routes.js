@@ -298,7 +298,7 @@ router.get('/browse-vehicles', (req, res) => {
 router.get('/vehicle-information/:id', async (req, res) => {
     const { id } = req.params;
 
-    const carQuery = `SELECT v.*, m.makeName FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
+    const carQuery = `SELECT v.*, m.makeName, m.manufacturerID FROM vehicles v JOIN makes m ON v.makeID = m.makeID 
     WHERE vehicleID = ?`;
 
     // Images sorted by back-end, but imageOrder included for inspecting the API

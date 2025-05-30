@@ -321,9 +321,7 @@ function CarDetailPage() {
   // Filter dealerships to only show those matching the car's manufacturer
   const vehicleManufacturerID = getManufacturerIDForVehicle();
   const manufacturerDealerships = vehicleManufacturerID
-    ? dealerships.filter(
-        (dealer) => dealer.manufacturerID === vehicleManufacturerID
-      )
+    ? dealerships.filter(dealer => dealer.manufacturerID === vehicleManufacturerID)
     : [];
 
   return (
