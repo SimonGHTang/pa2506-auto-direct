@@ -1,58 +1,81 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
+import Cookies from 'js-cookie';
+import ManufacturerRow from "../components/manufacturer-row"
 
 function ManageManufacturersPage() {
-  const [manufacturers, setManufacturers] = useState([
-    { id: 1, name: "Toyota", country: "Japan", status: "Active" },
-    { id: 2, name: "Ford", country: "USA", status: "Inactive" },
-  ]);
+  const [manufacturers, setManufacturers] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
-  const [editingId, setEditingId] = useState(null);
-  const [editData, setEditData] = useState({
-    name: "",
-    country: "",
-    status: "Active",
-  });
 
-  const handleEdit = (manufacturer) => {
-    setEditingId(manufacturer.id);
-    setEditData({ ...manufacturer });
-  };
+	useEffect(() => {
+		const token = Cookies.get("auto-direct-token");
+		fetch('http://localhost:3000/manufacturer/manufacturers', {method: 'GET', headers: {'Authorization': token} })
+			.then((res) => { return res.json() })
+			.then((data) => { 
+				const dbData = data.result.map(m => { return { ...m, edit: false }});
+				setManufacturers(dbData);
+			});
+	}, []);
 
-  const handleEditChange = (e) => {
-    const { name, value } = e.target;
-    setEditData((prev) => ({ ...prev, [name]: value }));
-  };
+	const handleSaveClick = (m, isNew) => {
+		const token = Cookies.get("auto-direct-token");
+		if (isNew) {
+			fetch('http://localhost:3000/manufacturer/create', {method: 'POST', headers: {"Content-Type": "application/json", 'Authorization': token}, 
+				body: JSON.stringify({manufacturer: m})})
+			.then((res) => { 
+				let data = res.json(); 
+				console.log(res);
+				console.log(data);
+				if (res.status != 200) window.alert('error adding: ' + data.error);
+			});
+		} else {
+			fetch('http://localhost:3000/manufacturer/update', {method: 'PUT', headers: {"Content-Type": "application/json", 'Authorization': token}, 
+				body: JSON.stringify({manufacturer: m})})
+			.then((res) => { 
+				let data = res.json(); 
+				if (res.status != 200) window.alert('error adding: ' + data.error);
+			});
 
-  const handleSaveEdit = () => {
-    setManufacturers((prev) =>
-      prev.map((m) => (m.id === editingId ? { ...editData } : m))
-    );
-    setEditingId(null);
-  };
+		}
+	};
 
-  const handleCancelEdit = () => {
-    setEditingId(null);
-  };
+	const handleAdd = () => {
+		setManufacturers([
+			...manufacturers,
+			{ manufacturerID: "", manufacturerName: "", ABN: "", country: "", manufacturerStatus: "Active", edit: true },
+		]);
+	};
 
-  const handleAdd = () => {
-    const newId = Date.now();
-    setManufacturers([
-      ...manufacturers,
-      { id: newId, name: "", country: "", status: "Active" },
-    ]);
-    setEditingId(newId);
-    setEditData({ name: "", country: "", status: "Active" });
-  };
+	const cancelAdd = (id) => {
+		setManufacturers((prev) => prev.filter(m => m.manufacturerID != id));
+	}
 
-  const handleDelete = (id) => {
-    setManufacturers(manufacturers.filter((m) => m.id !== id));
-    if (editingId === id) setEditingId(null);
-  };
+	const toggleStatus = (newM) => {
+		const confirmed = window.confirm(
+			"Are you sure you want to delete this user?"
+		);
+		if (!confirmed) return;
+		const token = Cookies.get("auto-direct-token");
+		fetch('http://localhost:3000/manufacturer/toggleStatus', 
+			{
+				method: 'PUT', 
+				headers: {"Content-Type": "application/json", "Authorization": token}, 
+				body: JSON.stringify({manufacturerID: newM.manufacturerID, status: newM.manufacturerStatus}) 
+			})
+		.then((res) => {
+			let data = res.json();
+			if(res.status != 200) { 
+				window.alert('toggle status failed ' + data.error);
+				return;
+			}
 
-  const filteredManufacturers =
+			setManufacturers((prev) => prev.map(m => m.manufacturerID == newM.manufacturerID ? newM : m));
+		});
+	};
+
+  let filteredManufacturers =
     filterStatus === "All"
       ? manufacturers
-      : manufacturers.filter((m) => m.status === filterStatus);
+      : manufacturers.filter((m) => m.manufacturerStatus === filterStatus);
 
   return (
     <div className="p-8 max-w-7xl mx-auto pt-20">
@@ -85,94 +108,26 @@ function ManageManufacturersPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-left text-sm text-gray-700">
-          <thead>
-            <tr className="border-b border-gray-300">
-              <th className="py-3 px-4 font-medium">Name</th>
-              <th className="py-3 px-4 font-medium">Country</th>
-              <th className="py-3 px-4 font-medium">Status</th>
-              <th className="py-3 px-4 font-medium text-middle">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredManufacturers.map((m) => (
-              <tr
-                key={m.id}
-                className="border-b border-gray-200 hover:bg-gray-50 transition"
-              >
-                {editingId === m.id ? (
-                  <>
-                    <td className="py-3 px-4">
-                      <input
-                        name="name"
-                        value={editData.name}
-                        onChange={handleEditChange}
-                        className="border p-1 w-full rounded text-sm"
-                        placeholder="Name"
-                      />
-                    </td>
-                    <td className="py-3 px-4">
-                      <input
-                        name="country"
-                        value={editData.country}
-                        onChange={handleEditChange}
-                        className="border p-1 w-full rounded text-sm"
-                        placeholder="Country"
-                      />
-                    </td>
-                    <td className="py-3 px-4">
-                      <select
-                        name="status"
-                        value={editData.status}
-                        onChange={handleEditChange}
-                        className="border p-1 w-full rounded text-sm"
-                      >
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                      </select>
-                    </td>
-                    <td className="py-3 px-4 text-right flex gap-2">
-                      <button
-                        onClick={handleSaveEdit}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                      >
-                        Save
-                      </button>
-                      <button
-                        onClick={handleCancelEdit}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                      >
-                        Cancel
-                      </button>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td className="py-3 px-4">{m.name}</td>
-                    <td className="py-3 px-4">{m.country}</td>
-                    <td className="py-3 px-4">{m.status}</td>
-                    <td className="py-3 px-4 text-right flex gap-2">
-                      <button
-                        onClick={() => handleEdit(m)}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(m.id)}
-                        className="text-sm border px-3 py-1 rounded hover:bg-gray-100 text-red-600"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+		<div className="overflow-x-auto">
+			<table className="min-w-full border-collapse text-left text-sm text-gray-700">
+				<thead>
+					<tr className="border-b border-gray-300">
+					<th className="py-3 px-4 font-medium">Name</th>
+					<th className="py-3 px-4 font-medium">Country</th>
+					<th className="py-3 px-4 font-medium">ABN</th>
+					<th className="py-3 px-4 font-medium">Status</th>
+					<th className="py-3 px-4 font-medium text-right">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{filteredManufacturers.map((m) => (
+						<ManufacturerRow manufacturerData={m} handleSave={handleSaveClick} handleToggleStatus={toggleStatus} cancelAdd={cancelAdd} key={m.manufacturerID}/>
+					))}
+				</tbody>
+			</table>
+		</div> 
+
+      
     </div>
   );
 }
