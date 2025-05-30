@@ -29,18 +29,24 @@ router.get('/advice-requests/employees', (req, res) => {
 });
 
 /*
-* View All Advice Requests Function
+* View All  Unassigned Advice Requests Function
 *
 */
 
-router.get('/advice-requests/all', (req, res) => {
+router.get('/advice-requests/unassigned', (req, res) => {
 
     // Once session management is fully implemented, we will probably need to
     // check the that the accessing user has Employee or Administrator role
 
-    const pendingRequestsQuery = `SELECT * FROM advice_requests`;
+    const unassignedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+            ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
+        FROM advice_requests AS ar
+        JOIN Users AS u ON ar.requesterID = u.userID
+        JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
+        JOIN Makes AS m ON v.makeID = m.makeID;
+    `;
 
-    pool.query(pendingRequestsQuery, (err, result) => {
+    pool.query(unassignedRequestsQuery, (err, result) => {
         if (err) {
             console.error('Error retrieving advice requests: ', err);
             return res.status(500).send('Server unable to retrieve advice requests');

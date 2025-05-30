@@ -57,7 +57,7 @@ function App() {
             <Route
               path="/add-vehicle"
               element={
-                <ProtectedRoute allowedRoles={["Administrator"]}>
+                <ProtectedRoute allowedRoles={["Administrator", "Manufacturer"]}>
                   <AddVehiclePage />
                 </ProtectedRoute>
               }
@@ -99,7 +99,7 @@ function App() {
             <Route
               path="/manage-vehicles"
               element={
-                <ProtectedRoute allowedRoles={["Administrator"]}>
+                <ProtectedRoute allowedRoles={["Administrator", "Manufacturer"]}>
                   <ManageVehiclesPage />
                 </ProtectedRoute>
               }
@@ -131,7 +131,7 @@ function App() {
             <Route
               path="/add-vehicle"
               element={
-                <ProtectedRoute allowedRoles={["Administrator"]}>
+                <ProtectedRoute allowedRoles={["Administrator", "Manufacturer"]}>
                   <Placeholder text="Add a Vehicle Placeholder" />
                 </ProtectedRoute>
               }
