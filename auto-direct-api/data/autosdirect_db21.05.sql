@@ -463,3 +463,7 @@ VALUES
 	('1cd86305-33c4-42d6-859d-8b0dc1e95c7d', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217145-450598682.jpg', '1', NULL, '2025-05-27 17:33:44'),
 	('8b2c7651-dcd4-4fd9-b7bd-e7ea638dc6f7', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217146-925386797.avif', '2', NULL, '2025-05-27 17:33:44'),
 	('c7390fcb-0b71-4ec3-b188-a4dbd2b85f45', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217152-378043651.webp', '3', NULL, '2025-05-27 17:33:44');
+
+INSERT INTO dealers (dealerID, manufacturerID, dealerName, address, latitude, longitude)
+VALUES
+	('a1413d77-fe67-4867-8b16-c179bac1b10b', '59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Dealership', '58 Church St, Parramatta NSW 2150, Australia' -33.821351, 151.004648);
