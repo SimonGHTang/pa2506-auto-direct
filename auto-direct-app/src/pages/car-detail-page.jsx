@@ -78,10 +78,6 @@ function CarDetailPage() {
   });
   const [showAdviceForm, setShowAdviceForm] = useState(false);
   const [adviceForm, setAdviceForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    suburb: "",
     message: "",
   });
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
@@ -229,12 +225,6 @@ function CarDetailPage() {
   };
   const handleAdviceSubmit = (e) => {
     e.preventDefault();
-    const newRequest = {
-      id: Date.now(),
-      ...adviceForm,
-      carId: id,
-      user: userID,
-    };
 
     const adviceResponse = fetch(
       "http://localhost:3000/vehicle/request-advice",
@@ -250,10 +240,6 @@ function CarDetailPage() {
     );
     alert("Thank you! Your request for advice has been sent.");
     setAdviceForm({
-      name: "",
-      email: "",
-      phone: "",
-      suburb: "",
       message: "",
     });
     setShowAdviceForm(false);
@@ -798,48 +784,16 @@ function CarDetailPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-3xl font-semibold text-center mb-8">
-              Contact Seller
+              Ask a question about {car.makeName} {car.modelName}
             </h3>
             <form onSubmit={handleAdviceSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Name*"
-                  required
-                  value={adviceForm.name}
-                  onChange={handleAdviceChange}
-                  className="border rounded p-3 w-full"
-                />
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Email*"
-                  required
-                  value={adviceForm.email}
-                  onChange={handleAdviceChange}
-                  className="border rounded p-3 w-full"
-                />
-              </div>
-              <div>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Phone*"
-                  required
-                  value={adviceForm.phone}
-                  onChange={handleAdviceChange}
-                  className="border rounded p-3 w-full"
-                />
-              </div>
-
               <textarea
                 name="message"
                 rows={4}
                 required
                 value={adviceForm.message}
                 onChange={handleAdviceChange}
-                placeholder="Your question"
+                placeholder="Ask a question about this vehicle and a friendly staff member from Auto's Direct will get back to you shortly."
                 className="w-full border rounded p-3"
               />
               <div className="flex justify-end gap-2">
