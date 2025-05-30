@@ -6,6 +6,7 @@ const manufacturerRoutes = require('./routes/manufacturer-routes');
 const adminRoutes = require('./routes/admin-routes');
 const dealerRoutes = require('./routes/dealer-routes');
 const testDriveBookingRoutes = require('./routes/test-drive-booking-routes');
+const purchasesRoute = require('./routes/purchase-routes');
 
 const app = express();
 const connectDB = require("./service/databaseConnection");
@@ -24,6 +25,7 @@ app.use('/vehicle-images', express.static('vehicle-images'));
 app.use('/admin', adminRoutes);
 app.use("/manage-dealerships", dealerRoutes);
 app.use("/test-drive", testDriveBookingRoutes);
+app.use("/purchases", purchasesRoute);
 
 connectDB();
 

@@ -2,7 +2,9 @@
 const express = require('express');
 const router = express.Router();
 const { v4: uuidv4 } = require('uuid');
-const { createPurchase, getPurchasesByManufacturer, getPurchasesByPurchaser, updatePurchase, cancelPurchase } = require('../service/purchase-services.js');
+const verifyToken = require('../middleware/authentication');
+const authorizeUser = require('../middleware/authorization');
+const { createPurchase, getPurchasesByManufacturer, getPurchasesByPurchaser, updatePurchase, updatePurchaseNote, cancelPurchase } = require('../service/purchase-services.js');
 const { getManufacturerByUserID } = require('../service/manufacturer-services.js')
 
 router.post('/purchase', [ verifyToken, authorizeUser ], async (req, res) => {
@@ -48,6 +50,16 @@ router.put('/manage-purchase', [ verifyToken, authorizeUser ], async (req, res) 
 		res.status(200).json({ result: result })
 	} catch (error) {
 		res.status(500).json({ error: 'update purchase failed: ' + error });
+	}
+})
+
+router.put('/manage-user-purchase', [ verifyToken, authorizeUser ], async (req, res) => {
+	try {
+		const result = await updatePurchaseNote(req.body.note);
+
+		res.status(200).json({ result: result })
+	} catch (error) {
+		res.status(500).json({ error: 'update purchase note failed: ' + error });
 	}
 })
 
