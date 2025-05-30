@@ -1,61 +1,41 @@
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
-import { useLocation } from "react-router-dom";
+import { useUser } from "../contexts/UserContext";
 
 const Navbar = () => {
   const [show, setShow] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showSlider, setShowSlider] = useState(false); // user slider (desktop)
-  const [showMobileMenu, setShowMobileMenu] = useState(false); // mobile menu slider
-  const [showAdminSubmenu, setShowAdminSubmenu] = useState(false); // admin submenu (desktop)
-  const [showAdminSubmenuMobile, setShowAdminSubmenuMobile] = useState(false); // admin submenu (mobile)
+  const [showSlider, setShowSlider] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showAdminSubmenu, setShowAdminSubmenu] = useState(false);
+  const [showAdminSubmenuMobile, setShowAdminSubmenuMobile] = useState(false);
 
   const navigate = useNavigate();
-  const { pathname } = useLocation();  // uesd to rerender nav bar when signed in 
+  const { pathname } = useLocation();
+  const { user, setUser } = useUser();
+  // console.log("User from context in navbar:", user);
 
+  // Only use 'user' from context for UI logic!
   useEffect(() => {
-    setIsLoggedIn(!!Cookies.get("auto-direct-token"));
-  }, []);
-
-
-  // update login state on route change ,so navbar refreshes on login
-  useEffect(() => {
-    setIsLoggedIn(!!Cookies.get("auto-direct-token"));
-  }, [pathname]);
-
-
-
-  const controlNavbar = () => {
-    if (window.scrollY > lastScrollY) {
-      setShow(false);
-    } else {
-      setShow(true);
-    }
-    setLastScrollY(window.scrollY);
-  };
-
-  useEffect(() => {
-    window.addEventListener("scroll", controlNavbar);
-    return () => {
-      window.removeEventListener("scroll", controlNavbar);
+    // Just for scroll hiding logic
+    const controlNavbar = () => {
+      if (window.scrollY > lastScrollY) setShow(false);
+      else setShow(true);
+      setLastScrollY(window.scrollY);
     };
+    window.addEventListener("scroll", controlNavbar);
+    return () => window.removeEventListener("scroll", controlNavbar);
   }, [lastScrollY]);
 
-  const handleUserClick = () => {
-    setShowSlider(true);
-  };
-
-  const closeSlider = () => {
-    setShowSlider(false);
-  };
+  const handleUserClick = () => setShowSlider(true);
+  const closeSlider = () => setShowSlider(false);
 
   const handleLogout = () => {
-	Cookies.remove("auto-direct-token", { path: '' })
-	Cookies.remove('auto-direct-userID', { path: '' });
-    setIsLoggedIn(false);
+    Cookies.remove("auto-direct-token", { path: '' });
+    Cookies.remove('auto-direct-userID', { path: '' });
+    setUser(null); // <-- Context and UI update instantly!
     setShowSlider(false);
     setShowMobileMenu(false);
     navigate("/");
@@ -83,19 +63,23 @@ const Navbar = () => {
               </div>
 
               {/* Desktop Nav */}
-              <nav className="hidden md:flex space-x-4  ">
+              <nav className="hidden md:flex space-x-4">
                 <a
                   href="/"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Home
                 </a>
-                <a
-                  href="/browse"
-                  className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
-                >
-                  Browse Cars
-                </a>
+
+                {/* ADMIN ONLY: Browse Cars */}
+
+                  <a
+                    href="/browse"
+                    className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
+                  >
+                    Browse Cars
+                  </a>
+
                 <a
                   href="/contact"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
@@ -144,278 +128,294 @@ const Navbar = () => {
         </div>
       </header>
 
-{/* User Slider (desktop only) */}
-<div
-  className={`fixed top-16 right-0 h-full w-72 bg-black border-l-2 border-white/10 font-normal z-50 transform transition-transform duration-300  ${
-    showSlider ? "translate-x-0" : "translate-x-full"
-  }`}
-  style={{
-    borderTopLeftRadius: "1.2rem",
-    borderBottomLeftRadius: "1.2rem",
-    boxShadow: "0 8px 32px 0 rgba(0,0,0,0.32)",
-  }}
->
-  <div className="p-6 flex justify-between items-center border-b border-white/10">
-    <h3 className="text-lg font-semibold text-white">Welcome</h3>
-    <button
-      onClick={closeSlider}
-      className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
-    >
-      &times;
-    </button>
-  </div>
-  <div className="flex flex-col">
-    {!isLoggedIn ? (
-      <>
-        <button
-          onClick={() => {
-            navigate("/login");
-            setShowSlider(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
-        >
-          Login
-        </button>
-        <button
-          onClick={() => {
-            navigate("/register");
-            setShowSlider(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
-        >
-          Register
-        </button>
-      </>
-    ) : (
-      <>
-        <button
-          onClick={() => {
-            navigate("/profile");
-            setShowSlider(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
-        >
-          Profile Page
-        </button>
-        <button
-          onClick={() => {
-            navigate("manage-my-requests");
-            setShowSlider(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
-        >
-          Manage My Requests
-        </button>
-        <button
-          onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-t-lg font-medium"
-        >
-          Admin Options
-        </button>
-        <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
-            showAdminSubmenu ? "max-h-[500px] shadow-inner" : "max-h-0"
-          }`}
-        >
-          <div className="pl-8 text-sm text-white">
-            <button
-              onClick={() => navigate("/manage-vehicles")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Vehicles
-            </button>
-            <button
-              onClick={() => navigate("/manage-users")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Users
-            </button>
-            <button
-              onClick={() => navigate("/manage-manufacturers")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Manufacturers
-            </button>
-            <button
-              onClick={() => navigate("/advice-queue")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Advice Request Queue
-            </button>
-            <button
-              onClick={() => navigate("/manage-dealerships")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Dealerships
-            </button>
-          </div>
+      {/* User Slider (desktop only) */}
+      <div
+        className={`fixed top-16 right-0 h-full w-72 bg-black border-l-2 border-white/10 font-normal z-50 transform transition-transform duration-300  ${
+          showSlider ? "translate-x-0" : "translate-x-full"
+        }`}
+        style={{
+          borderTopLeftRadius: "1.2rem",
+          borderBottomLeftRadius: "1.2rem",
+          boxShadow: "0 8px 32px 0 rgba(0,0,0,0.32)",
+        }}
+      >
+        <div className="p-6 flex justify-between items-center border-b border-white/10">
+          <h3 className="text-lg font-semibold text-white">Welcome</h3>
+          <button
+            onClick={closeSlider}
+            className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
+          >
+            &times;
+          </button>
         </div>
-        <button
-          onClick={handleLogout}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-b-lg font-medium"
-        >
-          Logout
-        </button>
-      </>
-    )}
-  </div>
-</div>
+        <div className="flex flex-col">
+          {!user ? (
+            <>
+              <button
+                onClick={() => {
+                  navigate("/login");
+                  setShowSlider(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+              >
+                Login
+              </button>
+              <button
+                onClick={() => {
+                  navigate("/register");
+                  setShowSlider(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+              >
+                Register
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => {
+                  navigate("/profile");
+                  setShowSlider(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+              >
+                Profile Page
+              </button>
+              <button
+                onClick={() => {
+                  navigate("manage-my-requests");
+                  setShowSlider(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+              >
+                Manage My Requests
+              </button>
 
+              {/* ADMIN ONLY: Admin Options and submenu */}
+              {user?.roles?.includes("Administrator") && (
+                <>
+                  <button
+                    onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
+                    className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-t-lg font-medium"
+                  >
+                    Admin Options
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
+                      showAdminSubmenu ? "max-h-[500px] shadow-inner" : "max-h-0"
+                    }`}
+                  >
+                    <div className="pl-8 text-sm text-white">
+                      <button
+                        onClick={() => navigate("/manage-vehicles")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Vehicles
+                      </button>
+                      <button
+                        onClick={() => navigate("/manage-users")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Users
+                      </button>
+                      <button
+                        onClick={() => navigate("/manage-manufacturers")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Manufacturers
+                      </button>
+                      <button
+                        onClick={() => navigate("/advice-queue")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Advice Request Queue
+                      </button>
+                      <button
+                        onClick={() => navigate("/manage-dealerships")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Dealerships
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
 
-{/* Mobile Menu Slider (nav + user) */}
-<div
-  className={`fixed top-0 right-0 h-full w-64 bg-black  border-white/10  z-50 transform transition-transform duration-300 ${
-    showMobileMenu ? "translate-x-0" : "translate-x-full"
-  }`}
-  style={{
-    borderTopLeftRadius: "1.2rem",
-    borderBottomLeftRadius: "1.2rem",
-    boxShadow: "0 8px 32px 0 rgba(0,0,0,0.32)",
-  }}
->
-  <div className="p-6 flex justify-between items-center border-b border-white/10">
-    <h3 className="text-lg font-semibold text-white">Menu</h3>
-    <button
-      onClick={() => setShowMobileMenu(false)}
-      className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
-    >
-      &times;
-    </button>
-  </div>
-  <div className=" flex flex-col">
-    <a
-      href="/"
-      onClick={() => setShowMobileMenu(false)}
-      className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
-    >
-      Home
-    </a>
-    <a
-      href="/browse"
-      onClick={() => setShowMobileMenu(false)}
-      className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
-    >
-      Browse Cars
-    </a>
-    <a
-      href="/add"
-      onClick={() => setShowMobileMenu(false)}
-      className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
-    >
-      Add Vehicle
-    </a>
-    <a
-      href="/contact"
-      onClick={() => setShowMobileMenu(false)}
-      className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
-    >
-      Contact Us
-    </a>
-
-    {!isLoggedIn ? (
-      <>
-        <button
-          onClick={() => {
-            navigate("/login");
-            setShowMobileMenu(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-        >
-          Login
-        </button>
-        <button
-          onClick={() => {
-            navigate("/register");
-            setShowMobileMenu(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-        >
-          Register
-        </button>
-      </>
-    ) : (
-      <>
-        <button
-          onClick={() => {
-            navigate("/profile");
-            setShowMobileMenu(false);
-          }}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-        >
-          Profile Page
-        </button>
-        <button
-          onClick={() => setShowAdminSubmenuMobile(!showAdminSubmenuMobile)}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-        >
-          Admin Options
-        </button>
-
-        <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
-            showAdminSubmenuMobile ? "max-h-[500px] shadow-inner" : "max-h-0"
-          }`}
-        >
-          <div className="pl-8 text-sm text-white">
-            <button
-              onClick={() => navigate("/approve")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Vehicles
-            </button>
-            <button
-              onClick={() => navigate("/admin/users")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Users
-            </button>
-            <button
-              onClick={() => navigate("/admin/manufacturers")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Manufacturers
-            </button>
-            <button
-              onClick={() => navigate("/admin/advice-queue")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Advice Request Queue
-            </button>
-            <button
-              onClick={() => navigate("/admin/dealerships")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage Dealerships
-            </button>
-            <button
-              onClick={() => navigate("/admin/my-requests")}
-              className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
-            >
-              Manage My Requests
-            </button>
-          </div>
+              <button
+                onClick={handleLogout}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-b-lg font-medium"
+              >
+                Logout
+              </button>
+            </>
+          )}
         </div>
-        <button
-          onClick={handleLogout}
-          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
-        >
-          Logout
-        </button>
-      </>
-    )}
-  </div>
-</div>
+      </div>
 
-{/* Overlay */}
-{(showSlider || showMobileMenu) && (
-  <div
-    className="fixed inset-0 backdrop-blur-sm bg-black/20 z-40"
-    onClick={() => {
-      setShowSlider(false);
-      setShowMobileMenu(false);
-    }}
-  ></div>
-)}
+      {/* Mobile Menu Slider */}
+      <div
+        className={`fixed top-0 right-0 h-full w-64 bg-black  border-white/10  z-50 transform transition-transform duration-300 ${
+          showMobileMenu ? "translate-x-0" : "translate-x-full"
+        }`}
+        style={{
+          borderTopLeftRadius: "1.2rem",
+          borderBottomLeftRadius: "1.2rem",
+          boxShadow: "0 8px 32px 0 rgba(0,0,0,0.32)",
+        }}
+      >
+        <div className="p-6 flex justify-between items-center border-b border-white/10">
+          <h3 className="text-lg font-semibold text-white">Menu</h3>
+          <button
+            onClick={() => setShowMobileMenu(false)}
+            className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div className=" flex flex-col">
+          <a
+            href="/"
+            onClick={() => setShowMobileMenu(false)}
+            className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
+          >
+            Home
+          </a>
+          {/* ADMIN ONLY: Browse Cars in mobile */}
+          {user?.roles?.includes("Administrator") && (
+            <a
+              href="/browse"
+              onClick={() => setShowMobileMenu(false)}
+              className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
+            >
+              Browse Cars
+            </a>
+          )}
+          <a
+            href="/add"
+            onClick={() => setShowMobileMenu(false)}
+            className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
+          >
+            Add Vehicle
+          </a>
+          <a
+            href="/contact"
+            onClick={() => setShowMobileMenu(false)}
+            className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
+          >
+            Contact Us
+          </a>
+          {!user ? (
+            <>
+              <button
+                onClick={() => {
+                  navigate("/login");
+                  setShowMobileMenu(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+              >
+                Login
+              </button>
+              <button
+                onClick={() => {
+                  navigate("/register");
+                  setShowMobileMenu(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+              >
+                Register
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => {
+                  navigate("/profile");
+                  setShowMobileMenu(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+              >
+                Profile Page
+              </button>
+              {/* ADMIN ONLY: Admin Options and submenu in mobile */}
+              {user?.roles?.includes("Administrator") && (
+                <>
+                  <button
+                    onClick={() =>
+                      setShowAdminSubmenuMobile(!showAdminSubmenuMobile)
+                    }
+                    className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+                  >
+                    Admin Options
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
+                      showAdminSubmenuMobile
+                        ? "max-h-[500px] shadow-inner"
+                        : "max-h-0"
+                    }`}
+                  >
+                    <div className="pl-8 text-sm text-white">
+                      <button
+                        onClick={() => navigate("/approve")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Vehicles
+                      </button>
+                      <button
+                        onClick={() => navigate("/admin/users")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Users
+                      </button>
+                      <button
+                        onClick={() => navigate("/admin/manufacturers")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Manufacturers
+                      </button>
+                      <button
+                        onClick={() => navigate("/admin/advice-queue")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Advice Request Queue
+                      </button>
+                      <button
+                        onClick={() => navigate("/admin/dealerships")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage Dealerships
+                      </button>
+                      <button
+                        onClick={() => navigate("/admin/my-requests")}
+                        className="block py-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                      >
+                        Manage My Requests
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+              <button
+                onClick={handleLogout}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
+              >
+                Logout
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Overlay */}
+      {(showSlider || showMobileMenu) && (
+        <div
+          className="fixed inset-0 backdrop-blur-sm bg-black/20 z-40"
+          onClick={() => {
+            setShowSlider(false);
+            setShowMobileMenu(false);
+          }}
+        ></div>
+      )}
     </>
   );
 };

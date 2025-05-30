@@ -28,9 +28,13 @@ import ManageDealershipsPage from "./pages/manage-dealerships-page";
 import ManageMyRequestsPage from "./pages/manage-myrequests-page"; // this is a regular user page to view and manage sent requests and their status
 import DbConnectionTestPage from "./pages/db-connection-test-page"; // to be deleted before handover
 
+import ProtectedRoute from "./components/ProtectedRoute";
+import { UserProvider } from "./contexts/UserContext"; // path may change based on your setup
+
 // Main App component: Sets up routing and page layout structure
 function App() {
   return (
+    <UserProvider> {/* Wrap the app in UserProvider to manage user state */}
     <Router>
       <div className="min-h-screen bg-white font-sans">
         {/* Persistent Navigation Bar */}
@@ -39,7 +43,7 @@ function App() {
         {/* Routing Logic */}
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/browse" element={<BrowsePage />} />
+          <Route path="/browse" element={   <BrowsePage />  }  />
           <Route path="/car/:id" element={<CarDetailPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -47,92 +51,147 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
-          <Route path="/add-vehicle" element={<AddVehiclePage />} />
-          <Route path="/approve" element={<ApproveVehiclesPage />} />
-          <Route path="/testDrive" element={<BookingTestDrive />} />
-          <Route path="/advice-queue" element={<AdviceRequestQueue />} />
-          <Route path="/manage-users" element={<ManageUsersPage />} />
-          <Route path="/manage-vehicles" element={<ManageVehiclesPage />} />
-          <Route path="manage-my-requests" element={<ManageMyRequestsPage />} />
-          <Route
-            path="/manage-manufacturers"
-            element={<ManageManufacturersPage />}
-          />
-          <Route
-            path="/manage-dealerships"
-            element={<ManageDealershipsPage />}
-          />
-          {/* <Route path="/my-requests" element={<ManageMyRequestsPage />} /> */}
 
-          {/* Placeholder Routes (for admin/manufacturer functionality) add or remove as needed */}
+{/* Add Vehicle: Only admin */}
+            <Route
+              path="/add-vehicle"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <AddVehiclePage />
+                </ProtectedRoute>
+              }
+            />
+            
+            {/* Approve Vehicles: Only admin */}
+            <Route
+              path="/approve"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <ApproveVehiclesPage />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/bookings"
-            element={
-              <Placeholder text="Customer Booked Test Drives Placeholder" />
-            }
-          />
-          <Route
-            path="/received-bookings"
-            element={
-              <Placeholder text="Manufacturer Received Bookings Placeholder" />
-            }
-          />
-          <Route
-            path="/dealer-locator"
-            element={<Placeholder text="Dealer Locator Placeholder" />}
-          />
+            <Route path="/testDrive" element={<BookingTestDrive />} />
 
-          <Route
-            path="/employee-queue"
-            element={
-              <Placeholder text="Employee Advice Request Queue Placeholder" />
-            }
-          />
-          <Route
-            path="/purchase"
-            element={
-              <Placeholder text="Vehicle Purchase / Transaction Placeholder" />
-            }
-          />
-          <Route
-            path="/add-vehicle"
-            element={<Placeholder text="Add a Vehicle Placeholder" />}
-          />
-          <Route
-            path="/edit-vehicle"
-            element={<Placeholder text="Edit a Vehicle Placeholder" />}
-          />
-          <Route
-            path="/all-listings-manufacturer"
-            element={<Placeholder text="Manufacturer Listings Placeholder" />}
-          />
-          <Route
-            path="/all-listings-admin"
-            element={<Placeholder text="Admin Listings Placeholder" />}
-          />
+            {/* Advice Queue: Only admin */}
+            <Route
+              path="/advice-queue"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <AdviceRequestQueue />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/admin-approval"
-            element={<Placeholder text="Admin Approval Page Placeholder" />}
-          />
-        </Routes>
+            {/* Manage Users: Only admin */}
+            <Route
+              path="/manage-users"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <ManageUsersPage />
+                </ProtectedRoute>
+              }
+            />
 
-        {/* Footer */}
-        <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
-          &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. | {" "}
-          <a href="/contact" className="text-blue-700 hover:underline">
-            Contact
-          </a>{" | "}
-          <a href="/privacy-policy" className="text-blue-700 hover:underline">
-            Privacy Policy
-          </a>{" | "}
-          <a href="/glossary" className="text-blue-700 hover:underline">
-            Glossary
-          </a>
-        </footer>
-      </div>
-    </Router>
+            {/* Manage Vehicles: Only admin */}
+            <Route
+              path="/manage-vehicles"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <ManageVehiclesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="manage-my-requests" element={<ManageMyRequestsPage />} />
+
+            {/* Manage Manufacturers: Only admin */}
+            <Route
+              path="/manage-manufacturers"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <ManageManufacturersPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Manage Dealerships: Only admin */}
+            <Route
+              path="/manage-dealerships"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <ManageDealershipsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Placeholder/Admin-Only Routes */}
+            <Route
+              path="/add-vehicle"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <Placeholder text="Add a Vehicle Placeholder" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/edit-vehicle"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <Placeholder text="Edit a Vehicle Placeholder" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/all-listings-manufacturer"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <Placeholder text="Manufacturer Listings Placeholder" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/all-listings-admin"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <Placeholder text="Admin Listings Placeholder" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin-approval"
+              element={
+                <ProtectedRoute allowedRoles={["Administrator"]}>
+                  <Placeholder text="Admin Approval Page Placeholder" />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Unprotected/other placeholder routes */}
+            <Route path="/bookings" element={<Placeholder text="Customer Booked Test Drives Placeholder" />} />
+            <Route path="/received-bookings" element={<Placeholder text="Manufacturer Received Bookings Placeholder" />} />
+            <Route path="/dealer-locator" element={<Placeholder text="Dealer Locator Placeholder" />} />
+            <Route path="/employee-queue" element={<Placeholder text="Employee Advice Request Queue Placeholder" />} />
+            <Route path="/purchase" element={<Placeholder text="Vehicle Purchase / Transaction Placeholder" />} />
+
+          </Routes>
+
+          <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
+            &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. |{" "}
+            <a href="/contact" className="text-blue-700 hover:underline">
+              Contact
+            </a>{" | "}
+            <a href="/privacy-policy" className="text-blue-700 hover:underline">
+              Privacy Policy
+            </a>{" | "}
+            <a href="/glossary" className="text-blue-700 hover:underline">
+              Glossary
+            </a>
+          </footer>
+        </div>
+      </Router>
+    </UserProvider>
   );
 }
 

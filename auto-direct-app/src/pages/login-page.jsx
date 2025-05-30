@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Cookies from 'js-cookie';
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+import { useUser } from "../contexts/UserContext"; // Import your UserContext
 
 function Login() {
 	const [formData, setFormData] = useState({
@@ -10,6 +11,8 @@ function Login() {
 	});
 	const [errorMessage, setErrorMessage] = useState(""); // To display errors
 	const navigate = useNavigate(); // Initialize navigate
+	
+	const { setUser } = useUser(); //get setUser from context
 
   // handleChange updates formData state
   const handleChange = (e) => {
@@ -36,6 +39,14 @@ function Login() {
 		    // store result.roles (array)
 		    Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
 		    Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
+
+        // ⬇Save user info (including roles) in context
+        setUser({
+          userID: result.userID,
+          roles: result.roles,
+          token: result.token
+          
+        });			
 
         // Redirect to home page
         navigate("/");
