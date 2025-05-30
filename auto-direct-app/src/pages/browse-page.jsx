@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
+import ProtectedRoute from "../components/ProtectedRoute";
+import { UserProvider } from "../contexts/UserContext"; // path may change based on your setup
 
 function BrowsePage() {
   const [cars, setCars] = useState([]);
