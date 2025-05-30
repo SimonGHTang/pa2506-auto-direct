@@ -15,12 +15,13 @@ function CarDetailPage() {
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [dealerships, setDealerships] = useState([]);
+  const [manufacturers, setManufacturers] = useState([]);
   const userID = Cookies.get("auto-direct-userID");
-  const token = Cookies.get('auto-direct-token');
+  const token = Cookies.get("auto-direct-token");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [favourites, setFavourites] = useState([]);
 
- // Process the heart icon based for save and unsave
+  // Process the heart icon based for save and unsave
   const handleToggleFavourite = async (vehicleID) => {
     if (!token || !userID) {
       console.warn("A user must be signed in to save a car", userID);
@@ -32,39 +33,41 @@ function CarDetailPage() {
     let method;
     let bodyData = { userID, vehicleID };
 
-    // Handle route dpeending on if the vehicle is a favourite or not
+    // Handle route depending on if the vehicle is a favourite or not
     if (isCurrentlyFavourite) {
       route = `http://localhost:3000/vehicle/save-vehicle/remove`;
-      method = 'POST';
+      method = "POST";
     } else {
       route = `http://localhost:3000/vehicle/save-vehicle/add`;
-      method = 'POST';
+      method = "POST";
     }
 
     try {
       const response = await fetch(route, {
         method: method,
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token,
+          "Content-Type": "application/json",
+          Authorization: token,
         },
-        body: JSON.stringify(bodyData)
+        body: JSON.stringify(bodyData),
       });
 
       if (!response.ok) {
-        throw new Error('Unable to toggle favourite');
+        throw new Error("Unable to toggle favourite");
       }
 
-      setFavourites(prev =>
-        isCurrentlyFavourite ? prev.filter(x => x !== vehicleID) : [...prev, vehicleID]
+      setFavourites((prev) =>
+        isCurrentlyFavourite
+          ? prev.filter((x) => x !== vehicleID)
+          : [...prev, vehicleID]
       );
       console.log(`Vehicle saved successfully.`);
     } catch (error) {
-      console.error('Error toggling favourite:', error);
+      console.error("Error toggling favourite:", error);
     }
   };
 
-  // state for modals
+  // State for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [bookingForm, setBookingForm] = useState({
     name: "",
@@ -83,6 +86,19 @@ function CarDetailPage() {
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [purchaseForm, setPurchaseForm] = useState({ email: "", notes: "" });
 
+  // Fetch manufacturers for mapping makeID to manufacturerID
+  const fetchManufacturers = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:3000/manage-dealerships/manufacturers-simple"
+      );
+      const data = await response.json();
+      setManufacturers(data.manufacturers || []);
+    } catch (error) {
+      console.error("Error fetching manufacturers:", error);
+    }
+  };
+
   // Fetch dealerships from backend
   const fetchDealerships = async () => {
     try {
@@ -96,7 +112,7 @@ function CarDetailPage() {
     }
   };
 
-  // Fetch car info and dealerships on mount or when ID changes
+  // Fetch car info, dealerships, and manufacturers on mount or when ID changes
   useEffect(() => {
     fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
       .then((res) => res.json())
@@ -107,34 +123,42 @@ function CarDetailPage() {
       .catch((err) => console.error("Error fetching car:", err));
 
     fetchDealerships();
+    fetchManufacturers();
   }, [id]);
 
   // Fetch the if the vehicle has been saved by the user
   useEffect(() => {
     const fetchSavedVehicles = async () => {
-      if (token && userID) { // Only fetch if user is logged in and userID is available
+      if (token && userID) {
+        // Only fetch if user is logged in and userID is available
         try {
-          const savedVehiclesRes = await fetch(`http://localhost:3000/vehicle/saved-vehicles/`, {
-            headers: {
-              'Authorization': token,
-              'UserID': userID
+          const savedVehiclesRes = await fetch(
+            `http://localhost:3000/vehicle/saved-vehicles/`,
+            {
+              headers: {
+                Authorization: token,
+                UserID: userID,
+              },
             }
-          });
+          );
           if (!savedVehiclesRes.ok) {
             // Log a warning if saved vehicles can't be fetched (e.g., token invalid, user not found)
-            console.warn("Could not fetch saved vehicles for initial favorite state. User might not be logged in or token is invalid.", savedVehiclesRes.status);
+            console.warn(
+              "Could not fetch saved vehicles for initial favorite state. User might not be logged in or token is invalid.",
+              savedVehiclesRes.status
+            );
             setFavourites([]); // Ensure favorites are empty if fetch fails
             return;
           }
           const savedVehiclesData = await savedVehiclesRes.json();
           // Assuming savedVehiclesData is an array of objects, each with a vehicleID
-          setFavourites(savedVehiclesData.map(sv => sv.vehicleID));
+          setFavourites(savedVehiclesData.map((sv) => sv.vehicleID));
         } catch (err) {
           console.error("Error fetching initial saved vehicles:", err);
           setFavourites([]);
         }
       } else {
-          setFavourites([]); // No user, no token, or no userID, so no favorites
+        setFavourites([]); // No user, no token, or no userID, so no favorites
       }
     };
 
@@ -185,7 +209,7 @@ function CarDetailPage() {
     setIsLightboxOpen(true);
   };
 
-  // booking handlers
+  // Booking handlers
   const handleBookingChange = (e) => {
     const { name, value } = e.target;
     setBookingForm((p) => ({ ...p, [name]: value }));
@@ -197,7 +221,7 @@ function CarDetailPage() {
     setShowBookingForm(false);
   };
 
-  // advice handlers
+  // Advice handlers
   const handleAdviceChange = (e) => {
     const { name, value } = e.target;
     setAdviceForm((p) => ({ ...p, [name]: value }));
@@ -234,7 +258,7 @@ function CarDetailPage() {
     setShowAdviceForm(false);
   };
 
-  // purchase handlers
+  // Purchase handlers
   const handlePurchaseChange = (e) => {
     const { name, value } = e.target;
     setPurchaseForm((p) => ({ ...p, [name]: value }));
@@ -252,6 +276,54 @@ function CarDetailPage() {
     .filter((c) => c.id !== car.id)
     .sort(() => 0.5 - Math.random())
     .slice(0, 3);
+
+  // Get manufacturerID for the vehicle - handle makeName to manufacturerID mapping
+  const getManufacturerIDForVehicle = () => {
+    // Method 1: If car has manufacturerID directly
+    if (car?.manufacturerID) {
+      return car.manufacturerID;
+    }
+
+    // Method 2: Since manufacturers endpoint is failing, hardcode the mapping for now
+    // This maps makeName to the correct manufacturerID from your database
+    const makeNameToManufacturerMapping = {
+      Mitsubishi: "59a87656-618a-4683-9f9b-bbf61047fb87",
+      "General Motors": "5444c7e1-4e87-48d2-9adf-45430fa3ceb0",
+      Volkswagen: "61332e03-d464-4db7-ae9d-1e7020bb7c47",
+    };
+
+    if (car?.makeName) {
+      const manufacturerID = makeNameToManufacturerMapping[car.makeName];
+      if (manufacturerID) {
+        return manufacturerID;
+      }
+    }
+
+    // Method 3: If manufacturers loaded successfully, find by make name
+    if (car?.makeName && manufacturers.length > 0) {
+      const matchingManufacturer = manufacturers.find(
+        (m) =>
+          m.manufacturerName
+            .toLowerCase()
+            .includes(car.makeName.toLowerCase()) ||
+          car.makeName.toLowerCase().includes(m.manufacturerName.toLowerCase())
+      );
+
+      if (matchingManufacturer) {
+        return matchingManufacturer.manufacturerID;
+      }
+    }
+
+    return null;
+  };
+
+  // Filter dealerships to only show those matching the car's manufacturer
+  const vehicleManufacturerID = getManufacturerIDForVehicle();
+  const manufacturerDealerships = vehicleManufacturerID
+    ? dealerships.filter(
+        (dealer) => dealer.manufacturerID === vehicleManufacturerID
+      )
+    : [];
 
   return (
     <div className="p-8 max-w-6xl mx-auto pt-20 space-y-16">
@@ -324,29 +396,34 @@ function CarDetailPage() {
 
         {/* Car Info + Actions */}
         <div className="pt-4 space-y-4 text-left">
-            <div className="flex items-center justify-between">
-              {/* fav button*/ }
-          
-              <h2 className="text-4xl font-bold text-gray-900">
-                {`${car.makeName} ${car.modelName}`}
-              </h2>
-              <button
-                onClick={() => handleToggleFavourite(car.vehicleID)}
-                className={`p-2 rounded-full border transition
-                  ${favourites.includes(car.vehicleID)
-                    ? 'bg-red-100 border-red-400 hover:bg-red-200'
-                    : 'bg-gray-100 border-gray-200 hover:bg-gray-200'}`}
-                aria-label="Favourite"
-              >
-                <Heart
-                  className={`w-6 h-6 transition
-                    ${favourites.includes(car.vehicleID)
-                      ? 'text-red-600 fill-red-600'
-                      : 'text-gray-500'}`}
-                  fill={favourites.includes(car.vehicleID) ? "currentColor" : "none"}
-                />
-              </button>
-            </div>
+          <div className="flex items-center justify-between">
+            {/* Favourite button */}
+            <h2 className="text-4xl font-bold text-gray-900">
+              {`${car.makeName} ${car.modelName}`}
+            </h2>
+            <button
+              onClick={() => handleToggleFavourite(car.vehicleID)}
+              className={`p-2 rounded-full border transition
+                  ${
+                    favourites.includes(car.vehicleID)
+                      ? "bg-red-100 border-red-400 hover:bg-red-200"
+                      : "bg-gray-100 border-gray-200 hover:bg-gray-200"
+                  }`}
+              aria-label="Favourite"
+            >
+              <Heart
+                className={`w-6 h-6 transition
+                    ${
+                      favourites.includes(car.vehicleID)
+                        ? "text-red-600 fill-red-600"
+                        : "text-gray-500"
+                    }`}
+                fill={
+                  favourites.includes(car.vehicleID) ? "currentColor" : "none"
+                }
+              />
+            </button>
+          </div>
 
           <p className="text-md text-black leading-relaxed">
             {car.description}
@@ -381,14 +458,13 @@ function CarDetailPage() {
               className="bg-transparent border-2 border-black text-black font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Request Advice
-            </button>            
+            </button>
             <button
               onClick={() => setShowPurchaseForm(true)}
               className="bg-black border-2 border-black text-white font-semibold py-2 px-6 rounded-lg  transition hover:bg-black hover:text-white flex-1"
             >
               Purchase
             </button>
-
           </div>
         </div>
       </div>
@@ -543,28 +619,44 @@ function CarDetailPage() {
         </div>
       </div>
 
-      {/* Google Map showing dealerships. NOTE: remove API key after the presentation or deactivate */}
-      <LoadScript googleMapsApiKey="AIzaSyCpFWZKeoE-M8Y-iqL1MSsgB0KBjvisPzY">
-        <GoogleMap
-          mapContainerStyle={{ width: "100%", height: "400px" }}
-          center={{
-            lat: Number(dealerships[0]?.latitude) || -33.8688,
-            lng: Number(dealerships[0]?.longitude) || 151.2093,
-          }}
-          zoom={10}
-        >
-          {dealerships.map((dealer, idx) => (
-            <Marker
-              key={idx}
-              position={{
-                lat: Number(dealer.latitude),
-                lng: Number(dealer.longitude),
+      {/* Google Map showing manufacturer-specific dealerships */}
+      <div className="mt-16">
+        <h3 className="text-2xl font-bold text-gray-800 mb-6">
+          Available Dealerships - {car.makeName}
+        </h3>
+        {manufacturerDealerships.length > 0 ? (
+          <LoadScript googleMapsApiKey="AIzaSyCpFWZKeoE-M8Y-iqL1MSsgB0KBjvisPzY">
+            <GoogleMap
+              mapContainerStyle={{ width: "100%", height: "400px" }}
+              center={{
+                lat: Number(manufacturerDealerships[0]?.latitude) || -33.8688,
+                lng: Number(manufacturerDealerships[0]?.longitude) || 151.2093,
               }}
-              title={dealer.dealerName}
-            />
-          ))}
-        </GoogleMap>
-      </LoadScript>
+              zoom={10}
+            >
+              {manufacturerDealerships.map((dealer, idx) => (
+                <Marker
+                  key={idx}
+                  position={{
+                    lat: Number(dealer.latitude),
+                    lng: Number(dealer.longitude),
+                  }}
+                  title={dealer.dealerName}
+                />
+              ))}
+            </GoogleMap>
+          </LoadScript>
+        ) : (
+          <div className="border border-gray-200 rounded-lg p-8 text-center bg-gray-50">
+            <p className="text-gray-600 text-lg">
+              No dealerships available for {car.makeName} vehicles at this time.
+            </p>
+            <p className="text-gray-500 text-sm mt-2">
+              Please contact us directly for assistance with this vehicle.
+            </p>
+          </div>
+        )}
+      </div>
 
       {/* Similar Vehicles */}
       <div className="mt-16">
@@ -778,54 +870,53 @@ function CarDetailPage() {
       )}
 
       {/* Purchase Modal */}
-{showPurchaseForm && (
-  <div
-    className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
-    onClick={() => setShowPurchaseForm(false)}
-  >
-    <div
-      className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
-      <form onSubmit={handlePurchaseSubmit} className="space-y-4">
-        <input
-          type="email"
-          name="email"
-          required
-          value={purchaseForm.email}
-          onChange={handlePurchaseChange}
-          placeholder="Your email address"
-          className="w-full border p-2 rounded"
-        />
-        <textarea
-          name="notes"
-          value={purchaseForm.notes || ""}
-          onChange={handlePurchaseChange}
-          placeholder="Additional notes (optional)"
-          className="w-full border p-2 rounded"
-          rows={3}
-        />
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => setShowPurchaseForm(false)}
-            className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+      {showPurchaseForm && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setShowPurchaseForm(false)}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
           >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
-          >
-            Submit
-          </button>
+            <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
+            <form onSubmit={handlePurchaseSubmit} className="space-y-4">
+              <input
+                type="email"
+                name="email"
+                required
+                value={purchaseForm.email}
+                onChange={handlePurchaseChange}
+                placeholder="Your email address"
+                className="w-full border p-2 rounded"
+              />
+              <textarea
+                name="notes"
+                value={purchaseForm.notes || ""}
+                onChange={handlePurchaseChange}
+                placeholder="Additional notes (optional)"
+                className="w-full border p-2 rounded"
+                rows={3}
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPurchaseForm(false)}
+                  className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
+                >
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </form>
-    </div>
-  </div>
-)}
-
+      )}
     </div>
   );
 }

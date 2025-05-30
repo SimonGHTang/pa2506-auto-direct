@@ -4,6 +4,9 @@ function ManageDealershipsPage() {
   // State for all dealerships
   const [dealerships, setDealerships] = useState([]);
 
+  // State for manufacturers
+  const [manufacturers, setManufacturers] = useState([]);
+
   // State for tracking which dealership is being edited
   const [editingId, setEditingId] = useState(null);
 
@@ -26,6 +29,37 @@ function ManageDealershipsPage() {
   // Loading states
   const [isAdding, setIsAdding] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isLoadingManufacturers, setIsLoadingManufacturers] = useState(false);
+
+  // Fetch manufacturers from the database
+  const fetchManufacturers = async () => {
+    setIsLoadingManufacturers(true);
+    try {
+      const response = await fetch(
+        "http://localhost:3000/manage-dealerships/manufacturers-simple"
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.manufacturers && data.manufacturers.length > 0) {
+        setManufacturers(data.manufacturers);
+      } else {
+        throw new Error("No manufacturers returned from API");
+      }
+    } catch (error) {
+      console.error("Error fetching manufacturers:", error);
+      alert(
+        "Failed to load manufacturers from database. Please refresh the page."
+      );
+      setManufacturers([]);
+    } finally {
+      setIsLoadingManufacturers(false);
+    }
+  };
 
   // Fetch all dealerships from the backend on load
   const fetchDealerships = async () => {
@@ -40,9 +74,10 @@ function ManageDealershipsPage() {
     }
   };
 
-  // Load dealerships on initial render
+  // Load dealerships and manufacturers on initial render
   useEffect(() => {
     fetchDealerships();
+    fetchManufacturers();
   }, []);
 
   // Helper function to format address from dealership data
@@ -60,6 +95,16 @@ function ManageDealershipsPage() {
     ].filter(Boolean);
 
     return parts.join(" ");
+  };
+
+  // Get manufacturer name by ID
+  const getManufacturerName = (manufacturerID) => {
+    const manufacturer = manufacturers.find(
+      (m) => m.manufacturerID === manufacturerID
+    );
+    return manufacturer
+      ? manufacturer.manufacturerName
+      : `Unknown Manufacturer (${manufacturerID?.substring(0, 8)}...)`;
   };
 
   // Prepare selected dealership data for editing
@@ -136,16 +181,18 @@ function ManageDealershipsPage() {
     setIsAdding(true);
 
     try {
+      const payload = {
+        dealerName: addDealerForm.dealerName,
+        address: addDealerForm.address,
+        manufacturerID: addDealerForm.manufacturerID,
+      };
+
       const response = await fetch(
         "http://localhost:3000/manage-dealerships/add",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            dealerName: addDealerForm.dealerName,
-            address: addDealerForm.address,
-            manufacturerID: addDealerForm.manufacturerID,
-          }),
+          body: JSON.stringify(payload),
         }
       );
 
@@ -161,11 +208,21 @@ function ManageDealershipsPage() {
         });
         alert("Dealership added successfully!");
       } else {
-        alert(data.error || "Error adding dealership");
+        console.error("Server error:", data);
+
+        // Show detailed error with available manufacturers
+        let errorMessage = `Error: ${data.error}`;
+        if (data.availableManufacturers) {
+          errorMessage += "\n\nAvailable manufacturers:";
+          data.availableManufacturers.forEach((m) => {
+            errorMessage += `\n- ${m.manufacturerName}: ${m.manufacturerID}`;
+          });
+        }
+        alert(errorMessage);
       }
     } catch (error) {
-      console.error("Error adding dealership:", error);
-      alert("Error adding dealership");
+      console.error("Network error adding dealership:", error);
+      alert("Network error adding dealership. Check your connection.");
     } finally {
       setIsAdding(false);
     }
@@ -207,10 +264,22 @@ function ManageDealershipsPage() {
         <button
           onClick={() => setShowAddDealerForm(true)}
           className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100"
+          disabled={manufacturers.length === 0}
         >
           <span className="text-xl leading-none">＋</span> Add Dealership
         </button>
       </div>
+
+      {/* Warning if no manufacturers */}
+      {manufacturers.length === 0 && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded">
+          <p className="text-red-800 font-medium">Cannot add dealerships</p>
+          <p className="text-red-700 text-sm">
+            Manufacturers failed to load from database. Please refresh the page
+            or check your server connection.
+          </p>
+        </div>
+      )}
 
       {/* Dealership Table */}
       <div className="overflow-x-auto">
@@ -219,6 +288,7 @@ function ManageDealershipsPage() {
             <tr className="border-b border-gray-300">
               <th className="py-3 px-4 font-medium">Name</th>
               <th className="py-3 px-4 font-medium">Address</th>
+              <th className="py-3 px-4 font-medium">Manufacturer</th>
               <th className="py-3 px-4 font-medium">Actions</th>
             </tr>
           </thead>
@@ -267,6 +337,9 @@ function ManageDealershipsPage() {
                         />
                       </div>
                     </td>
+                    <td className="py-3 px-4 text-sm text-gray-600">
+                      {getManufacturerName(d.manufacturerID)}
+                    </td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={handleSaveEdit}
@@ -289,6 +362,9 @@ function ManageDealershipsPage() {
                     {/* Normal mode display */}
                     <td className="py-3 px-4">{d.dealerName}</td>
                     <td className="py-3 px-4">{formatAddress(d)}</td>
+                    <td className="py-3 px-4">
+                      {getManufacturerName(d.manufacturerID)}
+                    </td>
                     <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={() => handleEdit(d)}
@@ -383,22 +459,31 @@ function ManageDealershipsPage() {
                 id="add-dealer-manufacturer"
                 name="manufacturerID"
                 value={addDealerForm.manufacturerID}
-                onChange={(e) =>
+                onChange={(e) => {
                   setAddDealerForm({
                     ...addDealerForm,
-                    manufacturerID: e.target.value.trim(),
-                  })
-                }
+                    manufacturerID: e.target.value,
+                  });
+                }}
                 className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 required
+                disabled={isLoadingManufacturers || manufacturers.length === 0}
               >
-                <option value="">Select Manufacturer</option>
-                <option value="5444c7e1-4e87-48d2-9adf-45430fa3ceb0">
-                  Fake Motors PTY LTD
+                <option value="">
+                  {isLoadingManufacturers
+                    ? "Loading manufacturers..."
+                    : manufacturers.length === 0
+                    ? "No manufacturers available"
+                    : "Select Manufacturer"}
                 </option>
-                <option value="61332e03-d464-4db7-ae9d-1e7020bb7c47">
-                  Test Motors PTY LTD
-                </option>
+                {manufacturers.map((manufacturer) => (
+                  <option
+                    key={manufacturer.manufacturerID}
+                    value={manufacturer.manufacturerID}
+                  >
+                    {manufacturer.manufacturerName}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -426,8 +511,12 @@ function ManageDealershipsPage() {
               </button>
               <button
                 onClick={handleAddDealer}
-                disabled={isAdding}
-                className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
+                disabled={
+                  isAdding ||
+                  isLoadingManufacturers ||
+                  manufacturers.length === 0
+                }
+                className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg disabled:opacity-50"
               >
                 {isAdding ? "Adding..." : "Add Dealership"}
               </button>

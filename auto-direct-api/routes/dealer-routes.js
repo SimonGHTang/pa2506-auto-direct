@@ -4,7 +4,7 @@ const mysql = require('mysql2');
 const { connectionConfig } = require('../config/connectionsConfig.js');
 const pool = mysql.createPool(connectionConfig);
 const { v4: uuidv4 } = require('uuid');
-const axios = require('axios'); // note to team in auto-direct-api do: npm install axios
+const axios = require('axios');
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyCpFWZKeoE-M8Y-iqL1MSsgB0KBjvisPzY';
 
@@ -42,6 +42,41 @@ async function geocodeAddress(address) {
     }
 }
 
+// GET manufacturers - simple endpoint without authentication
+router.get('/manufacturers-simple', (req, res) => {
+    const query = `SELECT manufacturerID, manufacturerName, manufacturer_status, ABN, country FROM manufacturers WHERE manufacturer_status = 'Active'`;
+    
+    pool.query(query, (err, result) => {
+        if (err) {
+            console.error('Error fetching manufacturers:', err);
+            return res.status(500).json({ error: 'Failed to retrieve manufacturers', details: err.message });
+        }
+        
+        res.status(200).json({ 
+            manufacturers: result,
+            count: result.length,
+            message: 'Successfully retrieved manufacturers'
+        });
+    });
+});
+
+// Alternative manufacturers endpoint
+router.get('/get-manufacturers', (req, res) => {
+    const query = `SELECT manufacturerID, manufacturerName, manufacturer_status, ABN, country FROM manufacturers`;
+    
+    pool.query(query, (err, result) => {
+        if (err) {
+            console.error('Error in alternative manufacturers endpoint:', err);
+            return res.status(500).json({ error: 'Failed to retrieve manufacturers' });
+        }
+        
+        res.status(200).json({ 
+            manufacturers: result,
+            count: result.length
+        });
+    });
+});
+
 // GET all dealerships
 router.get('/manage', (req, res) => {
     const query = `SELECT * FROM dealers`;
@@ -58,9 +93,6 @@ router.get('/manage', (req, res) => {
 
 // POST add a new dealership
 router.post('/add', async (req, res) => {
-    console.log("DEBUG: Incoming dealership payload:", req.body);
-    console.log("DEBUG: Types -", typeof req.body.dealerName, typeof req.body.address, typeof req.body.manufacturerID);
-
     const {
         manufacturerID,
         dealerName,
@@ -73,52 +105,82 @@ router.post('/add', async (req, res) => {
         return res.status(400).json({ error: 'Missing required fields: manufacturerID, dealerName, and address are required' });
     }
 
-    try {
-        // Geocode the address
-        const geocodeResult = await geocodeAddress(address);
-
-        if (!geocodeResult.success) {
-            return res.status(400).json({ error: geocodeResult.error });
+    // Check what manufacturers actually exist
+    const checkAllManufacturersQuery = `SELECT manufacturerID, manufacturerName FROM manufacturers`;
+    
+    pool.query(checkAllManufacturersQuery, async (err, allManufacturers) => {
+        if (err) {
+            console.error("Error checking manufacturers:", err);
+            return res.status(500).json({ error: 'Database error checking manufacturers' });
+        }
+        
+        const foundManufacturer = allManufacturers.find(m => m.manufacturerID === manufacturerID);
+        
+        if (!foundManufacturer) {
+            console.log("Manufacturer NOT FOUND!");
+            console.log("Available manufacturer IDs:");
+            allManufacturers.forEach(m => {
+                console.log(`  - "${m.manufacturerID}" (${m.manufacturerName})`);
+                console.log(`    Length: ${m.manufacturerID.length}, Type: ${typeof m.manufacturerID}`);
+            });
+            
+            return res.status(400).json({ 
+                error: 'Invalid manufacturerID - not found in database',
+                receivedID: manufacturerID,
+                availableManufacturers: allManufacturers
+            });
         }
 
-        const dealerID = uuidv4();
+        try {
+            // Geocode the address
+            const geocodeResult = await geocodeAddress(address);
 
-        const insertQuery = `
-            INSERT INTO dealers 
-            (dealerID, manufacturerID, dealerName, address, latitude, longitude)
-            VALUES (?, ?, ?, ?, ?, ?)
-        `;
-
-        pool.query(insertQuery, [
-            dealerID,
-            manufacturerID,
-            dealerName,
-            geocodeResult.formattedAddress,
-            geocodeResult.latitude,
-            geocodeResult.longitude
-        ], (err, result) => {
-            if (err) {
-                console.error('SQL Insert Error:', err.sqlMessage || err.message);
-                return res.status(500).json({ error: err.sqlMessage || err.message });
+            if (!geocodeResult.success) {
+                return res.status(400).json({ error: geocodeResult.error });
             }
 
-            res.status(201).json({
-                message: 'Dealership added successfully',
-                dealership: {
-                    dealerID,
-                    manufacturerID,
-                    dealerName,
-                    address: geocodeResult.formattedAddress,
-                    latitude: geocodeResult.latitude,
-                    longitude: geocodeResult.longitude
-                }
-            });
-        });
+            const dealerID = uuidv4();
 
-    } catch (error) {
-        console.error('Error adding dealership:', error);
-        res.status(500).json({ error: 'Internal server error while adding dealership' });
-    }
+            const insertQuery = `
+                INSERT INTO dealers 
+                (dealerID, manufacturerID, dealerName, address, latitude, longitude)
+                VALUES (?, ?, ?, ?, ?, ?)
+            `;
+
+            const insertValues = [
+                dealerID,
+                manufacturerID,
+                dealerName,
+                geocodeResult.formattedAddress,
+                geocodeResult.latitude,
+                geocodeResult.longitude
+            ];
+
+            pool.query(insertQuery, insertValues, (err, result) => {
+                if (err) {
+                    console.error('SQL Insert Error:', err.sqlMessage || err.message);
+                    console.error('Full error object:', err);
+                    return res.status(500).json({ error: err.sqlMessage || err.message });
+                }
+
+                res.status(201).json({
+                    message: 'Dealership added successfully',
+                    dealership: {
+                        dealerID,
+                        manufacturerID,
+                        dealerName,
+                        address: geocodeResult.formattedAddress,
+                        latitude: geocodeResult.latitude,
+                        longitude: geocodeResult.longitude
+                    }
+                });
+            });
+
+        } catch (error) {
+            console.error('Error in dealership creation process:', error);
+            res.status(500).json({ error: 'Internal server error while adding dealership' });
+        }
+    });
 });
 
 // PUT update a dealership
