@@ -662,7 +662,7 @@ function CarDetailPage() {
       {/* Similar Vehicles */}
       <div className="mt-16">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
-          Similar Vehicles
+          Explore Vehicles
         </h3>
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
           {similarCars.map((c) => (
