@@ -1,23 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
+import Cookies from 'js-cookie';
 
 function SavedCarsPage() {
   const [cars, setCars] = useState([]);
-  const [makeFilter, setMakeFilter] = useState([]);
-  const [priceFilter, setPriceFilter] = useState([]);
-  const [transmissionFilter, setTransmissionFilter] = useState([]);
-  const [bodyTypeFilter, setBodyTypeFilter] = useState([]);
-  const [driveTypeFilter, setDriveTypeFilter] = useState([]);
-  const [fuelFilter, setFuelFilter] = useState([]);
-
-  const [filterOptions, setFilterOptions] = useState({
-    makes: [],
-    transmissions: [],
-    bodyTypes: [],
-    fuels: [],
-    driveTypes: []
-  });
 
   const [favourites, setFavourites] = useState([]);
   const toggleFavourite = (id) => {
@@ -29,79 +16,47 @@ function SavedCarsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
   useEffect(() => {
-    const queryParams = new URLSearchParams(location.search);
+    const fetchSavedCars = async () => {
+      try {
+        const token = Cookies.get("auto-direct-token");
 
-    // Get parameters, split by comma, and set initial filter states
-    setMakeFilter(queryParams.get('make')?.split(',').filter(Boolean) || []);
-    setPriceFilter(queryParams.get('price')?.split(',').filter(Boolean) || []);
-    setTransmissionFilter(queryParams.get('transmission')?.split(',').filter(Boolean) || []);
-    setBodyTypeFilter(queryParams.get('bodyType')?.split(',').filter(Boolean) || []);
-    setFuelFilter(queryParams.get('fuel')?.split(',').filter(Boolean) || []);
-    setDriveTypeFilter(queryParams.get('driveType')?.split(',').filter(Boolean) || []);
-
-    fetch("http://localhost:3000/vehicle/browse-vehicles")
-      .then(res => {
-        if (!res.ok) {
-          throw new Error(`HTTP error: ${res.status}`);
+        if (!token) {
+          // Handle case where user is not logged in/no token
+          console.warn("No authentication token found. User might not be logged in.");
+          setCars([]);
+          return;
         }
-        return res.json();
-      })
-      .then(data => {
 
-        setFilterOptions({
-          makes: [...new Set(data.map(car => car.makeName))],
-          transmissions: [...new Set(data.map(car => car.transmission))],
-          bodyTypes: [...new Set(data.map(car => car.bodyType))],
-          fuels: [...new Set(data.map(car => car.fuel))],
-          driveTypes: [...new Set(data.map(car => car.driveType))]
+        const res = await fetch("http://localhost:3000/saved-vehicles/", {
+          headers: {
+            'Authorization': token
+          }
         });
-      })
-      .catch(err => console.error("Unabel to dynamically fetc filter options:", err));
 
-  }, [location.search]);
+        /*
 
-  // Get the vehicles based on the selected filter criteria in the URL
-  const fetchCars = useCallback(async () => {
-    try {
-      // Build the URL directly from the current location.search
-      const url = `http://localhost:3000/vehicle/browse-vehicles${location.search}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      setCars(data);
-      setCurrentPage(1); // Send user to page 1 if they change filters
-    } catch (err) {
-      console.error("Failed to fetch vehicles with filters:", err);
-    }
-  }, [location.search]);
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+             console.error("Authentication failed or forbidden access. Redirecting to login.");
+          }
+          throw new Error(`Auth error: ${res.status}`);
+        }
+          
+        */
 
-  useEffect(() => {
-    fetchCars();
-  }, [fetchCars]);
+        const data = await res.json();
+        setCars(data);
+        setFavourites(data.map(car => car.vehicleID));
 
-  // Helper to toggle values and update URL
-  const toggleFilter = (value, filterName, currentFilterState) => {
-    const queryParams = new URLSearchParams(location.search);
-    let newFilterState;
+      } catch (err) {
+        console.error("Failed to fetch saved vehicles:", err);
+        setCars([]);
+      }
+    };
 
-    if (currentFilterState.includes(value)) {
-      newFilterState = currentFilterState.filter(x => x !== value);
-    } else {
-      newFilterState = [...currentFilterState, value];
-    }
-
-    if (newFilterState.length > 0) {
-      queryParams.set(filterName, newFilterState.join(','));
-    } else {
-      queryParams.delete(filterName);
-    }
-
-    // Update the URL according to filters
-    navigate(`?${queryParams.toString()}`);
-  };
+    fetchSavedCars();
+  }, []);
 
   // Pagination logic
   const totalPages = Math.ceil(cars.length / itemsPerPage);
@@ -117,7 +72,7 @@ function SavedCarsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[500px]">
             {paginatedCars.length === 0 ? (
               <div className="col-span-full text-center text-gray-500 text-lg my-auto">
-                No cars found. Please adjust your filters.
+                You haven't saved any vehicles yet! You can save a vehicle by selecting the heart icon in the listing.
               </div>
             ) : (
               paginatedCars.map(car => (

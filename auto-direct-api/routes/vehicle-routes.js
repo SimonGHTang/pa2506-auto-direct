@@ -5,6 +5,9 @@ const express = require('express');
 const router = express.Router();
 const mysql = require('mysql2')
 const { connectionConfig, jwtKey } = require('../config/connectionsConfig.js');
+const { jwtKey } = require('../config/connectionsConfig.js');
+const verifyToken = require('../middleware/authentication');
+const authorizeUser = require('../middleware/authorization');
 const pool = mysql.createPool(connectionConfig);
 const multer = require('multer');
 const path = require('path');
@@ -545,7 +548,44 @@ router.post('/save-vehicle/remove', async (req, res) => {
 
 /* Retrieve Saved Vehicles Function */
 
-router.get('/saved-vehicles/', async (req, res) => {
+router.get('/saved-vehicles/', [ verifyToken, authorizeUser ], async (req, res) => {
+    const userID = req.userID;
+    try {
+        // Retrieve saved vehicles
+        const savedVehiclesQuery = `SELECT sv.vehicleID, sv.savedAt FROM saved_vehicle sv
+            WHERE sv.userID = ? ORDER BY sv.savedAt DESC;`;
+
+        const [savedVehicles] = await pool.promise().query(savedVehiclesQuery, [userID]);
+
+        if (savedVehicles.length === 0) {
+            return res.status(200).json([]);
+        }
+
+        // Prep vehicle ID's to get the vehicle details
+        const vehicleIDs = savedVehicles.map(row => row.vehicleID);
+        const placeholders = vehicleIDs.map(() => '?').join(', ');
+
+        // Get vehicle details from the prepped ID's
+        const vehicleDetailsQuery = `
+            SELECT v.*, vi.path AS mainImage, m.makeName
+            FROM vehicles v
+            LEFT JOIN (
+                SELECT vehicleID, path FROM vehicle_images WHERE imageOrder = 1
+            ) vi ON v.vehicleID = vi.vehicleID
+            JOIN Makes m ON v.makeID = m.makeID
+            JOIN saved_vehicle sv ON v.vehicleID = sv.vehicleID
+            WHERE v.vehicleID IN (${placeholders}) AND v.approvalStatus = 'Approved' AND v.deletedStatus != 'Deleted'
+            ORDER BY sv.savedAt DESC
+        `;
+
+        const [savedVehicleDetails] = await pool.promise().query(vehicleDetailsQuery, vehicleIDs);
+
+        res.status(200).json(savedVehicleDetails);
+
+    } catch (error) {
+        console.error('Error fetching saved vehicles:', error);
+        res.status(500).json({ message: 'Internal server error.' });
+    }
     
 })
 
