@@ -54,7 +54,6 @@ const insertVehicle =  async (req, res, next) => {
           console.error('Unable to insert vehicle: ', err);
           return res.status(500).send('Server error');
         }
-    
         req.vehicleId = vehicleNewID;
         next();
     });
@@ -107,7 +106,15 @@ const insertVehicleImages = (req, res) => {
         });
     });
 
-    Promise.all(insertPromises);
+    Promise.all(insertPromises)
+        .then(() => {
+            res.status(200).json({ message: 'Vehicle and images added successfully!' });
+        })
+        .catch(error => {
+            console.error('Error inserting images:', error);
+            res.status(500).send('Server unable to upload images');
+        }
+    );
 };
 
 router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVehicleImages);

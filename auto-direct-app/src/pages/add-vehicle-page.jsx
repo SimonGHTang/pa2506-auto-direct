@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import Dropzone from "../components/Dropzone";
+import { useNavigate } from "react-router-dom";
 
 const AddVehiclePage = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     makeName: "",
     modelName: "",
@@ -18,6 +20,10 @@ const AddVehiclePage = () => {
 
   const [makes, setMakes] = useState([]);
   const [files, setFiles] = useState([]);
+  const [showSubmittedConfirmation, setShowSubmittedConfirmation] = useState(false);
+  const handleConfirmation = async () => {
+    setShowSubmittedConfirmation(true);
+  }
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -60,11 +66,8 @@ const AddVehiclePage = () => {
         }
       );
 
-      const result = await response.json();
-      console.log("Server response:", result);
-
       if (response.ok) {
-        alert("Vehicle added successfully!");
+        handleConfirmation();
 
         // Reset form
         setFormData({
@@ -84,7 +87,6 @@ const AddVehiclePage = () => {
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("There was an error submitting the form.");
     }
   };
 
@@ -366,6 +368,41 @@ const AddVehiclePage = () => {
           Add Vehicle
         </button>
       </form>
+
+    {/* Vehicle Submitted Modal */}
+      {showSubmittedConfirmation && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => navigate("/manage-vehicles")}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4 text-gray-900">
+              Vehicle Submitted!
+            </h3>
+            <img
+              src="http://localhost:5173/src/images/pendingapproval.png"
+              alt="Pending Approval"
+              title="Pendign Approval"
+              className="w-12 h-12 mx-auto mb-3"
+            />
+            <p className="mb-3 text-gray-700">
+              Your vehicle has now been submitted and is pending approval by Auto's Direct. Once
+              it has been approved. It will be visible on the platform.
+            </p>
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => navigate("/manage-vehicles")}
+                className="px-4 py-2 bg-black text-white font-semibold rounded-md hover:bg-gray-700 transition shadow-md mx-auto"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}       
     </div>
   );
 };

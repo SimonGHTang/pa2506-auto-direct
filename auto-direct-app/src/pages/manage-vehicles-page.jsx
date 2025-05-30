@@ -15,7 +15,7 @@ function ManageVehiclesPage() {
     makeName: "",
     modelName: "",
     bodyType: "",
-    fuelType: "", // Corrected from 'fuel' to 'fuelType' to match handleEdit
+    fuelType: "",
     driveType: "",
     cylinders: "",
     doors: "",
@@ -29,7 +29,7 @@ function ManageVehiclesPage() {
     makeName: "",
     modelName: "",
     bodyType: "",
-    fuelType: "", // Corrected from 'fuel' to 'fuelType'
+    fuelType: "",
     driveType: "",
     cylinders: "",
     doors: "",
@@ -40,6 +40,10 @@ function ManageVehiclesPage() {
   });
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [carToDelete, setCarToDelete] = useState(null);
+  const [showEditedConfirmation, setShowEditedConfirmation] = useState(false);
+  const handleEditConfirmation = async () => {
+    setShowEditedConfirmation(true);
+  }
 
   const handleEditChange = (e) => {
     const { name, value } = e.target;
@@ -182,7 +186,8 @@ function ManageVehiclesPage() {
       const result = await response.json();
       console.log("Vehicle updated successfully:", result);
       setShowEditVehicleForm(false);
-      window.location.reload();
+      handleEditConfirmation();
+      //window.location.reload();
     } catch (error) {
       console.error("Error updating vehicle:", error);
     }
@@ -797,6 +802,41 @@ function ManageVehiclesPage() {
           </div>
         </div>
       )}
+
+      {/* Vehicle Edit Submitted Modal - try to make only appear for manufacturers, not staff */}
+      {showEditedConfirmation && (
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => window.location.reload()}
+        >
+          <div
+            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4 text-gray-900">
+              Vehicle Changes Submitted!
+            </h3>
+            <img
+              src="http://localhost:5173/src/images/pendingapproval.png"
+              alt="Pending Approval"
+              title="Pendign Approval"
+              className="w-12 h-12 mx-auto mb-3"
+            />
+            <p className="mb-3 text-gray-700">
+              Your vehicle changes have now been submitted and are pending approval by Auto's Direct.
+              Once they have been approved. The vehicle will be visible on the platform again.
+            </p>
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 bg-black text-white font-semibold rounded-md hover:bg-gray-700 transition shadow-md mx-auto"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}      
     </div>
   );
 }
