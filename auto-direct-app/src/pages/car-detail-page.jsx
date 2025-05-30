@@ -15,16 +15,54 @@ function CarDetailPage() {
   const [images, setImages] = useState([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [dealerships, setDealerships] = useState([]);
-  const userID = Cookies.get("userID");
+  const userID = Cookies.get("auto-direct-userID");
+  const token = Cookies.get('auto-direct-token');
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [favourites, setFavourites] = useState([]);
 
-     // Favorite state: track favorited car IDs
-    const [favorites, setFavorites] = useState([]);
-    const toggleFavorite = (id) => {
-      setFavorites(prev =>
-        prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+ // Process the heart icon based for save and unsave
+  const handleToggleFavourite = async (vehicleID) => {
+    if (!token || !userID) {
+      console.warn("A user must be signed in to save a car", userID);
+      return;
+    }
+
+    const isCurrentlyFavourite = favourites.includes(vehicleID);
+    let route;
+    let method;
+    let bodyData = { userID, vehicleID };
+
+    // Handle route dpeending on if the vehicle is a favourite or not
+    if (isCurrentlyFavourite) {
+      route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      method = 'POST';
+    } else {
+      route = `http://localhost:3000/vehicle/save-vehicle/add`;
+      method = 'POST';
+    }
+
+    try {
+      const response = await fetch(route, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token,
+        },
+        body: JSON.stringify(bodyData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to toggle favourite');
+      }
+
+      setFavourites(prev =>
+        isCurrentlyFavourite ? prev.filter(x => x !== vehicleID) : [...prev, vehicleID]
       );
-    };
+      console.log(`Vehicle saved successfully.`);
+    } catch (error) {
+      console.error('Error toggling favourite:', error);
+    }
+  };
 
   // state for modals
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -70,6 +108,38 @@ function CarDetailPage() {
 
     fetchDealerships();
   }, [id]);
+
+  // Fetch the if the vehicle has been saved by the user
+  useEffect(() => {
+    const fetchSavedVehicles = async () => {
+      if (token && userID) { // Only fetch if user is logged in and userID is available
+        try {
+          const savedVehiclesRes = await fetch(`http://localhost:3000/vehicle/saved-vehicles/`, {
+            headers: {
+              'Authorization': token,
+              'UserID': userID
+            }
+          });
+          if (!savedVehiclesRes.ok) {
+            // Log a warning if saved vehicles can't be fetched (e.g., token invalid, user not found)
+            console.warn("Could not fetch saved vehicles for initial favorite state. User might not be logged in or token is invalid.", savedVehiclesRes.status);
+            setFavourites([]); // Ensure favorites are empty if fetch fails
+            return;
+          }
+          const savedVehiclesData = await savedVehiclesRes.json();
+          // Assuming savedVehiclesData is an array of objects, each with a vehicleID
+          setFavourites(savedVehiclesData.map(sv => sv.vehicleID));
+        } catch (err) {
+          console.error("Error fetching initial saved vehicles:", err);
+          setFavourites([]);
+        }
+      } else {
+          setFavourites([]); // No user, no token, or no userID, so no favorites
+      }
+    };
+
+    fetchSavedVehicles();
+  }, [userID, token]);
 
   useEffect(() => {
     if (location.state && location.state.testDriveClicked) {
@@ -261,19 +331,19 @@ function CarDetailPage() {
                 {`${car.makeName} ${car.modelName}`}
               </h2>
               <button
-                onClick={() => toggleFavorite(car.vehicleID)}
-                className={`p-2 rounded-full border transition 
-                  ${favorites.includes(car.vehicleID) 
-                    ? 'bg-red-100 border-red-400 hover:bg-red-200' 
+                onClick={() => handleToggleFavourite(car.vehicleID)}
+                className={`p-2 rounded-full border transition
+                  ${favourites.includes(car.vehicleID)
+                    ? 'bg-red-100 border-red-400 hover:bg-red-200'
                     : 'bg-gray-100 border-gray-200 hover:bg-gray-200'}`}
-                aria-label="Favorite"
+                aria-label="Favourite"
               >
                 <Heart
-                  className={`w-6 h-6 transition 
-                    ${favorites.includes(car.vehicleID) 
-                      ? 'text-red-600 fill-red-600' 
+                  className={`w-6 h-6 transition
+                    ${favourites.includes(car.vehicleID)
+                      ? 'text-red-600 fill-red-600'
                       : 'text-gray-500'}`}
-                  fill={favorites.includes(car.vehicleID) ? "currentColor" : "none"}
+                  fill={favourites.includes(car.vehicleID) ? "currentColor" : "none"}
                 />
               </button>
             </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
+import Cookies from "js-cookie";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { UserProvider } from "../contexts/UserContext"; // path may change based on your setup
 
@@ -12,6 +13,8 @@ function BrowsePage() {
   const [bodyTypeFilter, setBodyTypeFilter] = useState([]);
   const [driveTypeFilter, setDriveTypeFilter] = useState([]);
   const [fuelFilter, setFuelFilter] = useState([]);
+  const userID = Cookies.get("auto-direct-userID");
+  const token = Cookies.get('auto-direct-token');
 
   const [filterOptions, setFilterOptions] = useState({
     makes: [],
@@ -22,11 +25,49 @@ function BrowsePage() {
   });
 
   const [favourites, setFavourites] = useState([]);
-  const toggleFavourite = (id) => {
-    setFavourites(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    );
-  };
+
+  const handleToggleFavourite = async (vehicleID) => {
+    if (!token || !userID) {
+      console.warn("A user must be signed in to save a car", userID);
+      return;
+    }
+
+    const isCurrentlyFavourite = favourites.includes(vehicleID);
+    let route;
+    let method;
+    let bodyData = { userID, vehicleID };
+
+    // Handle route dpeending on if the vehicle is a favourite or not
+    if (isCurrentlyFavourite) {
+      route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      method = 'POST';
+    } else {
+      route = `http://localhost:3000/vehicle/save-vehicle/add`;
+      method = 'POST';
+    }
+
+    try {
+      const response = await fetch(route, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token,
+        },
+        body: JSON.stringify(bodyData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to toggle favourite');
+      }
+
+      setFavourites(prev =>
+        isCurrentlyFavourite ? prev.filter(x => x !== vehicleID) : [...prev, vehicleID]
+      );
+      console.log(`Vehicle saved successfully.`);
+    } catch (error) {
+      console.error('Error toggling favourite:', error);
+    }
+  };  
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
@@ -80,9 +121,42 @@ function BrowsePage() {
     }
   }, [location.search]);
 
+  // Get the user's favourited vehicles on load
+
+  const fetchUserFavourites = useCallback(async () => {
+    if (!token || !userID) {  // if a user isn't signed in, favourites will be empty
+      setFavourites([]);
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:3000/vehicle/saved-vehicles/", {
+        headers: {
+          'Authorization': token, 
+        }
+      });
+
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          throw new Error('Failed to fetch user favourites');
+        }
+      }
+      const returnedSaves = await res.json();
+
+      // Pull ID's from the API result to populate favourites
+      const favouriteIDs = returnedSaves.map(car => car.vehicleID);
+      setFavourites(favouriteIDs);
+
+    } catch (err) {
+      console.error("Failed to fetch user favourites:", err);
+      setFavourites([]);
+    }
+  }, [token, userID]);
+
   useEffect(() => {
     fetchCars();
-  }, [fetchCars]);
+    fetchUserFavourites();
+  }, [fetchCars, fetchUserFavourites]);
 
   // Helper to toggle values and update URL
   const toggleFilter = (value, filterName, currentFilterState) => {
@@ -262,8 +336,12 @@ function BrowsePage() {
                       <div className="flex items-center space-x-2 px-1">
                         {/* Favourite button */}
                         <button
-                          onClick={() => toggleFavourite(car.vehicleID)}
-                          className={`p-2`}
+                          onClick={() => handleToggleFavourite(car.vehicleID)}
+                          className={`p-2
+                                  ${favourites.includes(car.vehicleID)
+                                    ? 'border-red-400'
+                                    : 'border-gray-200'}`}
+                          aria-label="Favourite"                          
                         >
                           <Heart
                             className={`w-5 h-5 transition

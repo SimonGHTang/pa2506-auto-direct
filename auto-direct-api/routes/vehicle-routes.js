@@ -490,50 +490,49 @@ router.post('/request-advice/', async (req, res) => {
  * Checks if it has already been saved to avoid duplicate entries
  */
 
-router.post('/save-vehicle/add', async (req, res) => {
+router.post('/save-vehicle/add', [verifyToken, authorizeUser], (req, res) => { // No 'async' keyword here
     const savedID = uuidv4();
-    const {userID, vehicleID} = req.body;
+    const { userID, vehicleID } = req.body;
+    const dateTime = new Date();
+    const formattedDateTime = dateTime.toISOString().slice(0, 19).replace('T', ' ')
 
-    if (!userID || !vehicleID) {
-        return res.status(400).json({ message: 'User ID and Vehicle ID are required for removal.' });
-    }
+    const existingSaveQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
 
-    try {
-        const existingSaveQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
-        const [rows] = await pool.query(existingSaveQuery, [userID, vehicleID]);
-
-        if (rows.length > 0) {
-            console.log(`Vehicle has already been saved`);
-            return res.status(500).send("Server error saving vehicle");
+    pool.query(existingSaveQuery, [userID, vehicleID], (err, rows) => { // Callback for the SELECT query
+        if (err) {
+            console.error('Database error checking existing save:', err);
+            return res.status(500).json({ error: err.message });
         }
 
-        const saveVehicleQuery = `INSERT INTO saved_vehicle (savedID, userID, vehicleID)
-        VALUES (?, ?, ?)`;
-        
-        pool.query(saveVehicleQuery, [savedID, userID, vehicleID], (err, result) => {
-            if (err) {
-                console.error('Unable to save vehicle', err);
-                return res.status(500).send('Server error saving vehicle');
+        if (rows.length > 0) {
+            console.log(`Vehicle ${vehicleID} has already been saved by user ${userID}.`);
+        }
+
+        // If no existing save, proceed to insert
+        const saveVehicleQuery = `INSERT INTO saved_vehicle (savedID, userID, vehicleID, savedAt) VALUES (?, ?, ?, ?)`;
+
+        pool.query(saveVehicleQuery, [savedID, userID, vehicleID, formattedDateTime], (error, result) => {
+            if (error) {
+                console.error('Database error inserting saved vehicle:', error);
+                return res.status(500).json({ error: error.message });
             }
-            console.log ("Saved vehicle:", result);
-            res.status(200).json(result);
+
+            console.log("Saved vehicle successfully:", result);
+            return res.status(200).json({ message: 'Vehicle saved successfully', savedID: savedID, result: result });
         });
-    } catch (err) {
-        console.error('Server error:', err);
-        return res.status(500).send('Server error processing request.');
-    }
+    });
 });
 
 /* Remove Saved Vehicle Function */
 
-router.post('/save-vehicle/remove', async (req, res) => {
+router.post('/save-vehicle/remove', [verifyToken, authorizeUser ], async (req, res) => {
     const {userID, vehicleID} = req.body;
 
     if (!userID || !vehicleID) {
         return res.status(400).json({ message: 'User ID and Vehicle ID are required for removal.' });
     }
 
-    const unsaveVehicleQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
+    const unsaveVehicleQuery = `DELETE FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
 
     pool.query(unsaveVehicleQuery, [userID, vehicleID], (err, result) => {
         if (err) {

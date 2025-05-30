@@ -5,41 +5,28 @@ import Cookies from 'js-cookie';
 
 function SavedCarsPage() {
   const [cars, setCars] = useState([]);
-
+  const userID = Cookies.get("auto-direct-userID");
+  const token = Cookies.get('auto-direct-token');
   const [favourites, setFavourites] = useState([]);
-  const toggleFavourite = (id) => {
-    setFavourites(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    );
-  };
-
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
+
+  // Retrieved saved cars for th user
 
   useEffect(() => {
     const fetchSavedCars = async () => {
       try {
-        const token = Cookies.get("auto-direct-token");
 
         if (!token) {
-          // Handle case where user is not logged in/no token
-          console.warn("No authentication token found. User might not be logged in.");
           setCars([]);
           return;
         }
 
-        const res = await fetch("http://localhost:3000/saved-vehicles/", {
+        const res = await fetch("http://localhost:3000/vehicle/saved-vehicles/", {
           headers: {
             'Authorization': token
           }
         });
-
-        if (!res.ok) {
-          if (res.status === 401 || res.status === 403) {
-             console.error("Authentication failed or forbidden access. Redirecting to login.");
-          }
-          throw new Error(`Auth error: ${res.status}`);
-        }
 
         const data = await res.json();
         setCars(data);
@@ -53,6 +40,45 @@ function SavedCarsPage() {
 
     fetchSavedCars();
   }, []);
+
+  // Clicking the heart unsaves the vehicle and reloads the page
+
+  const handleToggleFavourite = async (vehicleID) => {
+    if (!userID) {
+      console.warn("User ID not found. Cannot remove favourite.");
+      return;
+    }
+
+    if (!token) {
+      console.warn("Auth token not found. Cannot remove favourite.");
+      return;
+    }
+
+    try {
+      const route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      const method = 'POST';
+
+      const response = await fetch(route, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token
+        },
+        body: JSON.stringify({ userID, vehicleID })
+      });
+
+      if (!response.ok) {
+        throw new Error("Error unsaving vehicle");
+      }
+
+      console.log(`Vehicle ${vehicleID} successfully removed.`);
+      window.location.reload();
+
+    } catch (error) {
+      console.error('Error removing favourite:', error);
+    }
+  };
+
 
   // Pagination logic
   const totalPages = Math.ceil(cars.length / itemsPerPage);
@@ -100,7 +126,7 @@ function SavedCarsPage() {
                       <div className="flex items-center space-x-2 px-1">
                         {/* Favourite button */}
                         <button
-                          onClick={() => toggleFavourite(car.vehicleID)}
+                          onClick={() => handleToggleFavourite(car.vehicleID)}
                           className={`p-2`}
                         >
                           <Heart
