@@ -5,9 +5,31 @@ import Cookies from "js-cookie";
 
 // Hardcoded options for filters (edit these to what you want available by default)
 const TRANSMISSION_OPTIONS = ["Automatic", "Manual"];
-const BODY_TYPE_OPTIONS = ['Cab Chassis', 'Convertible', 'Coupe', 'Hatchback', 'Sedan', 'SUV', 'Ute', 'Van', 'Wagon'];
+const BODY_TYPE_OPTIONS = [
+  "Cab Chassis",
+  "Convertible",
+  "Coupe",
+  "Hatchback",
+  "Sedan",
+  "SUV",
+  "Ute",
+  "Van",
+  "Wagon",
+];
 const FUEL_OPTIONS = ["Petrol", "Diesel", "Hybrid", "Electric"];
-const DRIVE_TYPE_OPTIONS = ["4x2", "4x4", "Front Wheel Drive", "Rear Wheel Drive"];
+const DRIVE_TYPE_OPTIONS = [
+  "4x2",
+  "4x4",
+  "Front Wheel Drive",
+  "Rear Wheel Drive",
+];
+
+// Helper function to truncate text by character count
+const truncateText = (text, maxLength) => {
+  if (!text) return "";
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength).trim() + "...";
+};
 
 function BrowsePage() {
   const [cars, setCars] = useState([]);
@@ -18,14 +40,14 @@ function BrowsePage() {
   const [driveTypeFilter, setDriveTypeFilter] = useState([]);
   const [fuelFilter, setFuelFilter] = useState([]);
   const userID = Cookies.get("auto-direct-userID");
-  const token = Cookies.get('auto-direct-token');
+  const token = Cookies.get("auto-direct-token");
 
   const [filterOptions, setFilterOptions] = useState({
     makes: [],
     transmissions: [],
     bodyTypes: [],
     fuels: [],
-    driveTypes: []
+    driveTypes: [],
   });
 
   const [favourites, setFavourites] = useState([]);
@@ -44,34 +66,36 @@ function BrowsePage() {
     // Handle route dpeending on if the vehicle is a favourite or not
     if (isCurrentlyFavourite) {
       route = `http://localhost:3000/vehicle/save-vehicle/remove`;
-      method = 'POST';
+      method = "POST";
     } else {
       route = `http://localhost:3000/vehicle/save-vehicle/add`;
-      method = 'POST';
+      method = "POST";
     }
 
     try {
       const response = await fetch(route, {
         method: method,
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token,
+          "Content-Type": "application/json",
+          Authorization: token,
         },
-        body: JSON.stringify(bodyData)
+        body: JSON.stringify(bodyData),
       });
 
       if (!response.ok) {
-        throw new Error('Unable to toggle favourite');
+        throw new Error("Unable to toggle favourite");
       }
 
-      setFavourites(prev =>
-        isCurrentlyFavourite ? prev.filter(x => x !== vehicleID) : [...prev, vehicleID]
+      setFavourites((prev) =>
+        isCurrentlyFavourite
+          ? prev.filter((x) => x !== vehicleID)
+          : [...prev, vehicleID]
       );
       console.log(`Vehicle saved successfully.`);
     } catch (error) {
-      console.error('Error toggling favourite:', error);
+      console.error("Error toggling favourite:", error);
     }
-  };  
+  };
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
@@ -83,50 +107,56 @@ function BrowsePage() {
     const queryParams = new URLSearchParams(location.search);
 
     // Get parameters, split by comma, and set initial filter states
-    setMakeFilter(queryParams.get('make')?.split(',').filter(Boolean) || []);
-    setPriceFilter(queryParams.get('price')?.split(',').filter(Boolean) || []);
-    setTransmissionFilter(queryParams.get('transmission')?.split(',').filter(Boolean) || []);
-    setBodyTypeFilter(queryParams.get('bodyType')?.split(',').filter(Boolean) || []);
-    setFuelFilter(queryParams.get('fuel')?.split(',').filter(Boolean) || []);
-    setDriveTypeFilter(queryParams.get('driveType')?.split(',').filter(Boolean) || []);
+    setMakeFilter(queryParams.get("make")?.split(",").filter(Boolean) || []);
+    setPriceFilter(queryParams.get("price")?.split(",").filter(Boolean) || []);
+    setTransmissionFilter(
+      queryParams.get("transmission")?.split(",").filter(Boolean) || []
+    );
+    setBodyTypeFilter(
+      queryParams.get("bodyType")?.split(",").filter(Boolean) || []
+    );
+    setFuelFilter(queryParams.get("fuel")?.split(",").filter(Boolean) || []);
+    setDriveTypeFilter(
+      queryParams.get("driveType")?.split(",").filter(Boolean) || []
+    );
 
     fetch("http://localhost:3000/vehicle/browse-vehicles")
-      .then(res => {
+      .then((res) => {
         if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
         return res.json();
       })
-      .then(data => {
-
+      .then((data) => {
         setFilterOptions({
-          makes: [...new Set(data.map(car => car.makeName))],
+          makes: [...new Set(data.map((car) => car.makeName))],
           transmissions: [
             ...new Set([
               ...TRANSMISSION_OPTIONS,
-              ...data.map(car => car.transmission).filter(Boolean)
-            ])
+              ...data.map((car) => car.transmission).filter(Boolean),
+            ]),
           ],
           bodyTypes: [
             ...new Set([
               ...BODY_TYPE_OPTIONS,
-              ...data.map(car => car.bodyType).filter(Boolean)
-            ])
+              ...data.map((car) => car.bodyType).filter(Boolean),
+            ]),
           ],
           fuels: [
             ...new Set([
               ...FUEL_OPTIONS,
-              ...data.map(car => car.fuel).filter(Boolean)
-            ])
+              ...data.map((car) => car.fuel).filter(Boolean),
+            ]),
           ],
           driveTypes: [
             ...new Set([
               ...DRIVE_TYPE_OPTIONS,
-              ...data.map(car => car.driveType).filter(Boolean)
-            ])
-          ]
+              ...data.map((car) => car.driveType).filter(Boolean),
+            ]),
+          ],
         });
       })
-      .catch(err => console.error("Unable to dynamically fetch filter options:", err));
-
+      .catch((err) =>
+        console.error("Unable to dynamically fetch filter options:", err)
+      );
   }, [location.search]);
 
   // Get the vehicles based on the selected filter criteria in the URL
@@ -146,7 +176,8 @@ function BrowsePage() {
   // Get the user's favourited vehicles on load
 
   const fetchUserFavourites = useCallback(async () => {
-    if (!token || !userID) {  // if a user isn't signed in, favourites will be empty
+    if (!token || !userID) {
+      // if a user isn't signed in, favourites will be empty
       setFavourites([]);
       return;
     }
@@ -154,21 +185,20 @@ function BrowsePage() {
     try {
       const res = await fetch("http://localhost:3000/vehicle/saved-vehicles/", {
         headers: {
-          'Authorization': token, 
-        }
+          Authorization: token,
+        },
       });
 
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
-          throw new Error('Failed to fetch user favourites');
+          throw new Error("Failed to fetch user favourites");
         }
       }
       const returnedSaves = await res.json();
 
       // Pull ID's from the API result to populate favourites
-      const favouriteIDs = returnedSaves.map(car => car.vehicleID);
+      const favouriteIDs = returnedSaves.map((car) => car.vehicleID);
       setFavourites(favouriteIDs);
-
     } catch (err) {
       console.error("Failed to fetch user favourites:", err);
       setFavourites([]);
@@ -186,13 +216,13 @@ function BrowsePage() {
     let newFilterState;
 
     if (currentFilterState.includes(value)) {
-      newFilterState = currentFilterState.filter(x => x !== value);
+      newFilterState = currentFilterState.filter((x) => x !== value);
     } else {
       newFilterState = [...currentFilterState, value];
     }
 
     if (newFilterState.length > 0) {
-      queryParams.set(filterName, newFilterState.join(','));
+      queryParams.set(filterName, newFilterState.join(","));
     } else {
       queryParams.delete(filterName);
     }
@@ -212,7 +242,9 @@ function BrowsePage() {
         {/* Filter Sidebar */}
         <aside className="lg:col-span-1">
           <div className="bg-white p-6  space-y-5 sticky top-24 border-r border-gray-200 ">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Filter Vehicles</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+              Filter Vehicles
+            </h2>
             {/* Make Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Make</p>
@@ -223,7 +255,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={makeFilter.includes(make)}
-                      onChange={() => toggleFilter(make, 'make', makeFilter)}
+                      onChange={() => toggleFilter(make, "make", makeFilter)}
                     />
                     <span className="text-gray-700">{make}</span>
                   </label>
@@ -237,14 +269,16 @@ function BrowsePage() {
                 {[
                   { label: "Under $30,000", value: "30000" },
                   { label: "Under $50,000", value: "50000" },
-                  { label: "Under $70,000", value: "70000" }
+                  { label: "Under $70,000", value: "70000" },
                 ].map((opt, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
                       type="checkbox"
                       className="mr-2"
                       checked={priceFilter.includes(opt.value)}
-                      onChange={() => toggleFilter(opt.value, 'price', priceFilter)}
+                      onChange={() =>
+                        toggleFilter(opt.value, "price", priceFilter)
+                      }
                     />
                     <span className="text-gray-700">{opt.label}</span>
                   </label>
@@ -253,7 +287,9 @@ function BrowsePage() {
             </div>
             {/* Transmission Filter */}
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-1">Transmission</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">
+                Transmission
+              </p>
               <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.transmissions.map((type, idx) => (
                   <label key={idx} className="flex items-center">
@@ -261,7 +297,9 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={transmissionFilter.includes(type)}
-                      onChange={() => toggleFilter(type, 'transmission', transmissionFilter)}
+                      onChange={() =>
+                        toggleFilter(type, "transmission", transmissionFilter)
+                      }
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -270,7 +308,9 @@ function BrowsePage() {
             </div>
             {/* Body Type Filter */}
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-1">Body Type</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">
+                Body Type
+              </p>
               <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.bodyTypes.map((type, idx) => (
                   <label key={idx} className="flex items-center">
@@ -278,7 +318,9 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={bodyTypeFilter.includes(type)}
-                      onChange={() => toggleFilter(type, 'bodyType', bodyTypeFilter)}
+                      onChange={() =>
+                        toggleFilter(type, "bodyType", bodyTypeFilter)
+                      }
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -287,7 +329,9 @@ function BrowsePage() {
             </div>
             {/* Drive Type Filter */}
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-1">Drive Type</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">
+                Drive Type
+              </p>
               <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.driveTypes.map((type, idx) => (
                   <label key={idx} className="flex items-center">
@@ -295,7 +339,9 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={driveTypeFilter.includes(type)}
-                      onChange={() => toggleFilter(type, 'driveType', driveTypeFilter)}
+                      onChange={() =>
+                        toggleFilter(type, "driveType", driveTypeFilter)
+                      }
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -304,7 +350,9 @@ function BrowsePage() {
             </div>
             {/* Fuel Filter */}
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-1">Fuel Type</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">
+                Fuel Type
+              </p>
               <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.fuels.map((type, idx) => (
                   <label key={idx} className="flex items-center">
@@ -312,7 +360,7 @@ function BrowsePage() {
                       type="checkbox"
                       className="mr-2"
                       checked={fuelFilter.includes(type)}
-                      onChange={() => toggleFilter(type, 'fuel', fuelFilter)}
+                      onChange={() => toggleFilter(type, "fuel", fuelFilter)}
                     />
                     <span className="text-gray-700">{type}</span>
                   </label>
@@ -329,12 +377,15 @@ function BrowsePage() {
                 No cars found. Please adjust your filters.
               </div>
             ) : (
-              paginatedCars.map(car => (
+              paginatedCars.map((car) => (
                 <div
                   key={car.vehicleID}
                   className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-md transform hover:scale-[1.02] transition duration-300 flex flex-col h-[370px]"
                 >
-                  <Link to={`/car/${car.vehicleID}`} className="relative w-full h-56 overflow-hidden">
+                  <Link
+                    to={`/car/${car.vehicleID}`}
+                    className="relative w-full h-56 overflow-hidden"
+                  >
                     <img
                       src={`http://localhost:3000/vehicle-images/${car.mainImage}`}
                       alt={car.modelName}
@@ -345,37 +396,60 @@ function BrowsePage() {
                     <h3 className="text-lg font-semibold text-gray-900 mb-1">
                       {`${car.makeName} ${car.modelName}`}
                     </h3>
-                    <p className="text-sm text-gray-500 mb-3">{car.description}</p>
+                    <p className="text-sm text-gray-500 mb-3">
+                      {truncateText(car.description, 35)}
+                    </p>
                     <div className="flex flex-wrap gap-2 mb-3">
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.bodyType}</span>
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.transmission}</span>
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{car.fuel}</span>
+                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                        {car.bodyType}
+                      </span>
+                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                        {car.transmission}
+                      </span>
+                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                        {car.fuel}
+                      </span>
                     </div>
                     <div className="mt-auto flex items-center justify-between">
                       <p className="text-xl font-bold">
-                        {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(car.price)}
+                        {new Intl.NumberFormat("en-AU", {
+                          style: "currency",
+                          currency: "AUD",
+                        }).format(car.price)}
                       </p>
                       <div className="flex items-center space-x-2 px-1">
                         {/* Favourite button */}
                         <button
                           onClick={() => handleToggleFavourite(car.vehicleID)}
                           className={`p-2
-                                  ${favourites.includes(car.vehicleID)
-                                    ? 'border-red-400'
-                                    : 'border-gray-200'}`}
-                          aria-label="Favourite"                          
+                                  ${
+                                    favourites.includes(car.vehicleID)
+                                      ? "border-red-400"
+                                      : "border-gray-200"
+                                  }`}
+                          aria-label="Favourite"
                         >
                           <Heart
                             className={`w-5 h-5 transition
-                              ${favourites.includes(car.vehicleID) 
-                                ? 'text-red-600 fill-red-600' 
-                                : 'text-gray-500'}`}
-                            fill={favourites.includes(car.vehicleID) ? "currentColour" : "none"}
+                              ${
+                                favourites.includes(car.vehicleID)
+                                  ? "text-red-600 fill-red-600"
+                                  : "text-gray-500"
+                              }`}
+                            fill={
+                              favourites.includes(car.vehicleID)
+                                ? "currentColour"
+                                : "none"
+                            }
                           />
                         </button>
                         {/* Test drive button */}
                         <button
-                          onClick={() => navigate(`/car/${car.vehicleID}`, { state: { car, testDriveClicked: true } })}
+                          onClick={() =>
+                            navigate(`/car/${car.vehicleID}`, {
+                              state: { car, testDriveClicked: true },
+                            })
+                          }
                           className="bg-black text-white hover:bg-white hover:text-black text-sm px-3 py-1 rounded shadow-sm flex items-center"
                         >
                           Test Drive
@@ -392,7 +466,7 @@ function BrowsePage() {
           {totalPages > 1 && (
             <div className="flex justify-center items-center space-x-4 mt-6">
               <button
-                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
                 aria-label="Previous page"
                 className="p-2 bg-gray-200 rounded-full disabled:opacity-50"
@@ -403,7 +477,9 @@ function BrowsePage() {
                 {currentPage} / {totalPages}
               </span>
               <button
-                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
                 disabled={currentPage === totalPages}
                 aria-label="Next page"
                 className="p-2 bg-gray-200 rounded-full disabled:opacity-50"
