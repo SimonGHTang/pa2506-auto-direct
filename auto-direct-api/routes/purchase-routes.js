@@ -9,7 +9,7 @@ router.post('/purchase', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
 		const purchaseNewID = uuidv4();
 		const { vehicleID, notes } = req.body;
-		const result = await createPurchase(purchaseNewID. req.userID, vehicleID, notes);
+		const result = await createPurchase(purchaseNewID, req.userID, vehicleID, notes);
 
 		res.status(200).json({ result: result })
 	} catch (error) {
