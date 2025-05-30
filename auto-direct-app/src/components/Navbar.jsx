@@ -161,7 +161,7 @@ const Navbar = () => {
     </button>
   </div>
   <div className="flex flex-col">
-    {!isLoggedIn ? (
+    {!user ? (
       <>
         <button
           onClick={() => {
