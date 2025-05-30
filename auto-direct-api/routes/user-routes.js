@@ -8,7 +8,7 @@ const { jwtKey } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
 const { getRoleIDByLabel, getUserRolesByID, createUserRole } = require('../service/role-services.js');
-const { getUserByEmail, createUser, getEmailPasswordRole, getUserByID } = require('../service/user-services.js');
+const { createUser, getUserByEmail, getUserByID, getUserInfoByID, updateUserPassword } = require('../service/user-services.js');
 
 /*
  * Initial Register User Function
@@ -38,7 +38,7 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
 	const { emailAddress, password } = req.body;
 	try {
-		const rows = await getEmailPasswordRole(emailAddress, password);
+		const rows = await getUserByEmail(emailAddress);
 		if (rows.length == 0) {
 			return res.status(401).json({ message: 'There is no user by this email.' });
 		}
@@ -62,14 +62,14 @@ router.post('/login', async (req, res) => {
 // returns user profile
 router.get('/profile', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
-		const user = await getUserByID(req.userID);
+		const user = await getUserInfoByID(req.userID);
 		res.status(200).json({ user: user });
 	} catch (error) {
 		res.status(500).json({ error: 'view profile failed: ' + error });
 	}
 });
 
-router.put('/roles', [ verifyToken, authorizeUser ], async(req, res)=> {
+router.put('/roles', [ verifyToken, authorizeUser ], async(req, res) => {
 	try {
 		const userRoles = getUserRoles(req.userID);
 		if(!userRoles.includes('Adminstrator')) throw 'User is not an Administrator';
@@ -86,6 +86,39 @@ router.put('/roles', [ verifyToken, authorizeUser ], async(req, res)=> {
 		res.status(200).json({ roles: req.roles });
 	} catch (error) {
 		res.status(500).json({ error: 'roles update failed: ' + error });
+	}
+})
+
+router.put('/user', [ verifyToken, authorizeUser ], async(req, res) => {
+	try {
+		const { firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode } = req.body;
+
+		const result = await updateUserAsUser(req.userID, firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode);
+
+		res.status(200).json({ result: result });
+	} catch (error) {
+		res.status(500).json({ error: 'update user failed: ' + error });
+	}
+})
+
+router.put('/userPassword', [ verifyToken, authorizeUser ], async(req, res) => {
+	try {
+		const rows = await getUserByID(req.userID);
+		if (rows.length == 0) {
+			return res.status(401).json({ message: 'There is no user by this email.' });
+		}
+
+		let user = rows[0];
+		const passwordMatch = bcrypt.compareSync(password, user.passwordHash);
+		if (!passwordMatch) {
+			return res.status(401).json({ message: 'Email and password do not match.' });
+		}
+
+		const result = await updateUserPassword(req.userID, req.body.newPassword);
+
+		res.status(200).json({ result: result });
+	} catch (error) {
+		res.status(500).json({ error: 'update password failed: ' + error });
 	}
 })
 

@@ -46,7 +46,7 @@ router.get('/advice-requests/all', (req, res) => {
             return res.status(500).send('Server unable to retrieve advice requests');
         }
         console.log("Query result:", result);
-        res.status(200).json(result);
+        res.json(result);
     });
 });
 
@@ -70,7 +70,7 @@ router.get('/advice-requests/pending', [ verifyToken, authorizeUser ], (req, res
             return res.status(500).send('Server unable to retrieve advice requests');
         }
         console.log("Query result:", result);
-        res.status(200).json(result);
+        res.json(result);
     });
 });
 	

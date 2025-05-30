@@ -54,7 +54,6 @@ const insertVehicle =  async (req, res, next) => {
           console.error('Unable to insert vehicle: ', err);
           return res.status(500).send('Server error');
         }
-    
         req.vehicleId = vehicleNewID;
         next();
     });
@@ -107,7 +106,15 @@ const insertVehicleImages = (req, res) => {
         });
     });
 
-    Promise.all(insertPromises);
+    Promise.all(insertPromises)
+        .then(() => {
+            res.status(200).json({ message: 'Vehicle and images added successfully!' });
+        })
+        .catch(error => {
+            console.error('Error inserting images:', error);
+            res.status(500).send('Server unable to upload images');
+        }
+    );
 };
 
 router.post('/add-vehicle', upload.array('images', 10), insertVehicle, insertVehicleImages);
@@ -369,7 +376,7 @@ router.get('/manage-vehicles', (req, res) => {
             console.error('Error searching for vehicles: ', err);
             return res.status(500).send('Server unable to search for vehicles');
         }
-        res.status(200).json(result);
+        res.json(result);
     });
 });
 
@@ -475,5 +482,71 @@ router.post('/request-advice/', async (req, res) => {
     });
 
 });
+
+/* Save Vehicle Function
+ * Checks if it has already been saved to avoid duplicate entries
+ */
+
+router.post('/save-vehicle/add', async (req, res) => {
+    const savedID = uuidv4();
+    const {userID, vehicleID} = req.body;
+
+    if (!userID || !vehicleID) {
+        return res.status(400).json({ message: 'User ID and Vehicle ID are required for removal.' });
+    }
+
+    try {
+        const existingSaveQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
+        const [rows] = await pool.query(existingSaveQuery, [userID, vehicleID]);
+
+        if (rows.length > 0) {
+            console.log(`Vehicle has already been saved`);
+            return res.status(500).send("Server error saving vehicle");
+        }
+
+        const saveVehicleQuery = `INSERT INTO saved_vehicle (savedID, userID, vehicleID)
+        VALUES (?, ?, ?)`;
+        
+        pool.query(saveVehicleQuery, [savedID, userID, vehicleID], (err, result) => {
+            if (err) {
+                console.error('Unable to save vehicle', err);
+                return res.status(500).send('Server error saving vehicle');
+            }
+            console.log ("Saved vehicle:", result);
+            res.status(200).json(result);
+        });
+    } catch (err) {
+        console.error('Server error:', err);
+        return res.status(500).send('Server error processing request.');
+    }
+});
+
+/* Remove Saved Vehicle Function */
+
+router.post('/save-vehicle/remove', async (req, res) => {
+    const {userID, vehicleID} = req.body;
+
+    if (!userID || !vehicleID) {
+        return res.status(400).json({ message: 'User ID and Vehicle ID are required for removal.' });
+    }
+
+    const unsaveVehicleQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
+
+    pool.query(unsaveVehicleQuery, [userID, vehicleID], (err, result) => {
+        if (err) {
+            console.error('Unable to unsave vehicle:', err);
+            return res.status(500).send('Server error unsaving vehicle:');
+        }
+        console.log("Unsaved vehicle:", result);
+        res.status(200).json(result);
+    })
+
+})
+
+/* Retrieve Saved Vehicles Function */
+
+router.get('/saved-vehicles/', async (req, res) => {
+    
+})
 
 module.exports = router;

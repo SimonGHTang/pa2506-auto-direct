@@ -1,13 +1,13 @@
 const express = require('express');
+const cors = require('cors');
 const userRoutes = require('./routes/user-routes');
 const vehicleRoutes = require('./routes/vehicle-routes');
 const manufacturerRoutes = require('./routes/manufacturer-routes');
 const adminRoutes = require('./routes/admin-routes');
+const dealerRoutes = require('./routes/dealer-routes');
+const testDriveBookingRoutes = require('./routes/test-drive-booking-routes');
+
 const app = express();
-const dealerRoutes = require("./routes/dealer-routes");
-
-
-const cors = require("cors");
 const connectDB = require("./service/databaseConnection");
 const PORT = process.env.PORT || 3000;
 
@@ -23,6 +23,7 @@ app.use('/manufacturer', manufacturerRoutes);
 app.use('/vehicle-images', express.static('vehicle-images'));
 app.use('/admin', adminRoutes);
 app.use("/manage-dealerships", dealerRoutes);
+app.use("/test-drive", testDriveBookingRoutes);
 
 connectDB();
 
