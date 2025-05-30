@@ -3,10 +3,14 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom"; // added navigate
 import Cookies from "js-cookie";
+import { useUser } from "../contexts/UserContext"; 
+
 
 //function RegisterPage() {
 const RegisterPage = () => {
   const navigate = useNavigate(); // useNavigate hook
+
+  const { setUser } = useUser(); 
 
   // Set the JSON data fields
   const [errorMessage, setErrorMessage] = useState(""); // To display errors
@@ -21,6 +25,9 @@ const RegisterPage = () => {
     suburb: "",
     postcode: "",
   });
+
+  
+
 
   // handleChange will get the form data and plug it into JSON above
   const handleChange = (e) => {
@@ -68,6 +75,14 @@ const RegisterPage = () => {
         // ADDED: Save token and userID to cookies for Navbar to detect login immediately
         Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true });
         Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true });
+        Cookies.set("auto-direct-roles", JSON.stringify(loginResult.roles), { expires: 1, secure: true });
+
+        // Update user context immediately!
+        setUser({
+          userID: loginResult.userID,
+          roles: loginResult.roles,
+          token: loginResult.token
+        });
 
         // Redirect to the home page
         navigate("/");

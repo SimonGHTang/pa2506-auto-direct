@@ -2,8 +2,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
 import Cookies from "js-cookie";
-import ProtectedRoute from "../components/ProtectedRoute";
-import { UserProvider } from "../contexts/UserContext"; // path may change based on your setup
+
+// Hardcoded options for filters (edit these to what you want available by default)
+const TRANSMISSION_OPTIONS = ["Automatic", "Manual"];
+const BODY_TYPE_OPTIONS = ['Cab Chassis', 'Convertible', 'Coupe', 'Hatchback', 'Sedan', 'SUV', 'Ute', 'Van', 'Wagon'];
+const FUEL_OPTIONS = ["Petrol", "Diesel", "Hybrid", "Electric"];
+const DRIVE_TYPE_OPTIONS = ["4x2", "4x4", "Front Wheel Drive", "Rear Wheel Drive"];
 
 function BrowsePage() {
   const [cars, setCars] = useState([]);
@@ -88,22 +92,40 @@ function BrowsePage() {
 
     fetch("http://localhost:3000/vehicle/browse-vehicles")
       .then(res => {
-        if (!res.ok) {
-          throw new Error(`HTTP error: ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
         return res.json();
       })
       .then(data => {
 
         setFilterOptions({
           makes: [...new Set(data.map(car => car.makeName))],
-          transmissions: [...new Set(data.map(car => car.transmission))],
-          bodyTypes: [...new Set(data.map(car => car.bodyType))],
-          fuels: [...new Set(data.map(car => car.fuel))],
-          driveTypes: [...new Set(data.map(car => car.driveType))]
+          transmissions: [
+            ...new Set([
+              ...TRANSMISSION_OPTIONS,
+              ...data.map(car => car.transmission).filter(Boolean)
+            ])
+          ],
+          bodyTypes: [
+            ...new Set([
+              ...BODY_TYPE_OPTIONS,
+              ...data.map(car => car.bodyType).filter(Boolean)
+            ])
+          ],
+          fuels: [
+            ...new Set([
+              ...FUEL_OPTIONS,
+              ...data.map(car => car.fuel).filter(Boolean)
+            ])
+          ],
+          driveTypes: [
+            ...new Set([
+              ...DRIVE_TYPE_OPTIONS,
+              ...data.map(car => car.driveType).filter(Boolean)
+            ])
+          ]
         });
       })
-      .catch(err => console.error("Unabel to dynamically fetc filter options:", err));
+      .catch(err => console.error("Unable to dynamically fetch filter options:", err));
 
   }, [location.search]);
 
@@ -189,12 +211,12 @@ function BrowsePage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
         {/* Filter Sidebar */}
         <aside className="lg:col-span-1">
-          <div className="bg-white p-6 rounded-xl space-y-5 sticky top-24">
+          <div className="bg-white p-6  space-y-5 sticky top-24 border-r border-gray-200 ">
             <h2 className="text-xl font-semibold text-gray-900 mb-2">Filter Vehicles</h2>
             {/* Make Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Make</p>
-              <div className="space-y-1 max-h-20 overflow-y-auto">
+              <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.makes.map((make, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
@@ -232,7 +254,7 @@ function BrowsePage() {
             {/* Transmission Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Transmission</p>
-              <div className="space-y-1 max-h-20 overflow-y-auto">
+              <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.transmissions.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
@@ -249,7 +271,7 @@ function BrowsePage() {
             {/* Body Type Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Body Type</p>
-              <div className="space-y-1 max-h-20 overflow-y-auto">
+              <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.bodyTypes.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
@@ -266,7 +288,7 @@ function BrowsePage() {
             {/* Drive Type Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Drive Type</p>
-              <div className="space-y-1 max-h-20 overflow-y-auto">
+              <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.driveTypes.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
@@ -283,7 +305,7 @@ function BrowsePage() {
             {/* Fuel Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Fuel Type</p>
-              <div className="space-y-1 max-h-20 overflow-y-auto">
+              <div className="space-y-1 max-h-50 overflow-y-auto">
                 {filterOptions.fuels.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
