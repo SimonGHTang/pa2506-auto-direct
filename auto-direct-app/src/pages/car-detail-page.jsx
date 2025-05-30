@@ -644,8 +644,7 @@ function CarDetailPage() {
           </div>
         )}
       </div>
-
-      {/* Similar Vehicles */}
+      {/* Similar Vehicles 
       <div className="mt-16">
         <h3 className="text-2xl font-bold text-gray-800 mb-6">
           Explore Vehicles
@@ -680,6 +679,7 @@ function CarDetailPage() {
           ))}
         </div>
       </div>
+      */}
 
       {/* Booking Modal */}
       {showBookingForm && (
