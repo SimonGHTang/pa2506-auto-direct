@@ -312,7 +312,7 @@ const Navbar = () => {
               </button>
 
               {/* ADMIN ONLY: Admin Options and submenu */}
-              {user?.roles?.includes("Administrator") && (
+              {user?.roles?.some(role => ["Manufacturer", "Administrator"].includes(role) ) && (
                 <>
                   <button
                     onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
@@ -323,42 +323,56 @@ const Navbar = () => {
                         className={`w-5 h-5 ml-2 text-white transition-transform duration-200 ${showAdminSubmenuMobile ? "rotate-0" : ""}`}
                       />
                   </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
-                      showAdminSubmenu ? "max-h-[500px] shadow-inner" : "max-h-0"
-                    }`}
-                  >
-                    <div className="pl-8 text-sm text-white">
-                      <button
-                        onClick={() => navigate("/manage-vehicles")}
-                        className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                    <div
+                      className={`overflow-hidden transition-all duration-300 ease-in-out bg-black ${
+                        showAdminSubmenu ? "max-h-[500px] shadow-inner" : "max-h-0"
+                      }`}
                       >
-                        Manage Vehicles
-                      </button>
-                      <button
-                        onClick={() => navigate("/manage-users")}
-                        className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
-                      >
-                        Manage Users
-                      </button>
-                      <button
-                        onClick={() => navigate("/manage-manufacturers")}
-                        className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
-                      >
-                        Manage Manufacturers
-                      </button>
-                      <button
-                        onClick={() => navigate("/advice-queue")}
-                        className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
-                      >
-                        Advice Request Queue
-                      </button>
-                      <button
-                        onClick={() => navigate("/manage-dealerships")}
-                        className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
-                      >
-                        Manage Dealerships
-                      </button>
+
+                        <div className="pl-8 text-sm text-white">
+                        {user?.roles?.some(role => ["Manufacturer", "Administrator"].includes(role) ) && (
+                          <button
+                            onClick={() => navigate("/manage-vehicles")}
+                            className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                          >
+                            Manage Vehicles
+                          </button>
+                        )}
+
+                        {user?.roles?.some(role => [ "Administrator"].includes(role) ) && (
+                          <button
+                            onClick={() => navigate("/manage-users")}
+                            className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                          >
+                            Manage Users
+                          </button>
+                        )}
+
+                        {user?.roles?.some(role => [ "Administrator"].includes(role) ) && (
+                          <button
+                            onClick={() => navigate("/manage-manufacturers")}
+                            className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                          >
+                            Manage Manufacturers
+                          </button>
+                        )}
+
+                      {user?.roles?.some(role => [ "Administrator"].includes(role) ) && (
+                          <button
+                            onClick={() => navigate("/advice-queue")}
+                            className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded"
+                            >
+                            Advice Request Queue
+                          </button>
+                        )}
+
+                        {user?.roles?.some(role => [ "Administrator"].includes(role) ) && (
+                        <button onClick={() => navigate("/manage-dealerships")} className="block py-2 px-2 hover:underline hover:bg-white hover:text-black transition rounded" >
+                          Manage Dealerships
+                        </button>
+                        )}
+
+                        
                     </div>
                   </div>
                 </>
