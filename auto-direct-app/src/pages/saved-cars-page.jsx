@@ -34,16 +34,12 @@ function SavedCarsPage() {
           }
         });
 
-        /*
-
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) {
              console.error("Authentication failed or forbidden access. Redirecting to login.");
           }
           throw new Error(`Auth error: ${res.status}`);
         }
-          
-        */
 
         const data = await res.json();
         setCars(data);
