@@ -46,7 +46,7 @@ function ManageUsersPage() {
 		})
 	.then((res) => {
 		let data = res.json();
-		if(!res.ok) { 
+		if(res.status != 200) { 
 			window.alert('disable failed ' + data.error);
 			return;
 		}

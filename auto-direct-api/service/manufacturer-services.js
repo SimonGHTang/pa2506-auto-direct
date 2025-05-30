@@ -4,7 +4,7 @@ const pool = mysql.createPool(connectionConfig);
 
 const createManufacturer = async ( manufacturerID, name, ABN, country ) => {
 	try {
-		const query = `INSERT INTO user_roles (manufacturerID, manufacturerName, ABN, country, manufacturer_status)	VALUES (?, ?, ?)`;
+		const query = `INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturerStatus)	VALUES (?, ?, ?, ?, ?)`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [ manufacturerID, name, ABN, country, 'Active' ], 
 				(err, result) => {
@@ -36,7 +36,7 @@ const getManufacturers = async () => {
 
 const getManufacturerByID = async (manufacturerID) => {
 	try {
-		const query = `SELECT * FROM manufacturers WHERE manufacturerID = ? AND manufacturer_status = 'Active'`;
+		const query = `SELECT * FROM manufacturers WHERE manufacturerID = ? AND manufacturerStatus = 'Active'`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [ manufacturerID ], 
 				(err, result) => {
@@ -52,9 +52,9 @@ const getManufacturerByID = async (manufacturerID) => {
 
 const getManufacturerByUserID = async (userID) => {
 	try {
-		const query = `SELECT manufacturerID, manufacturerName, ABN, country, manufacturer_status FROM manufacturers 
+		const query = `SELECT manufacturerID, manufacturerName, ABN, country, manufacturerStatus FROM manufacturers 
 JOIN user_roles ON user_roles.manufacturerID = manufacturers.manufacturerID
-WHERE user_roles.userID = ? AND manufacturer_status = 'Active'`;
+WHERE user_roles.userID = ? AND manufacturerStatus = 'Active'`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [ userID ], 
 				(err, result) => {
@@ -68,11 +68,11 @@ WHERE user_roles.userID = ? AND manufacturer_status = 'Active'`;
 	}
 }
 
-const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, manufacturer_status) => {
+const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country, manufacturerStatus) => {
 	try {
-		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, manufacturer_status = ? WHERE manufacturerID = ?`;
+		const query = `UPDATE manufacturers SET manufacturerName = ?, ABN = ?, country = ?, manufacturerStatus = ? WHERE manufacturerID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [manufacturerName, ABN, country, manufacturer_status, manufacturerID ],
+			pool.query(query, [manufacturerName, ABN, country, manufacturerStatus, manufacturerID ],
 			(err, result) => {
 				if (err) reject(err);
 				resolve(result);
@@ -84,11 +84,11 @@ const updateManufacturer = async (manufacturerID, manufacturerName, ABN, country
 	}
 };
 
-const disableManufacturer = async (manufacturerID) => {
+const toggleManufacturerStatus = async (manufacturerID, status) => {
 	try {
-		const query = `UPDATE manufacturers SET manufacturer_status = ? WHERE manufacturerID = ?`;
+		const query = `UPDATE manufacturers SET manufacturerStatus = ? WHERE manufacturerID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, ['Active', manufacturerID ],
+			pool.query(query, [status, manufacturerID ],
 			(err, result) => {
 				if (err) reject(err);
 				resolve(result);
@@ -100,4 +100,4 @@ const disableManufacturer = async (manufacturerID) => {
 	}
 }
 
-module.exports = { createManufacturer, getManufacturers, getManufacturerByID, getManufacturerByUserID, updateManufacturer, disableManufacturer };
+module.exports = { createManufacturer, getManufacturers, getManufacturerByID, getManufacturerByUserID, updateManufacturer, toggleManufacturerStatus };

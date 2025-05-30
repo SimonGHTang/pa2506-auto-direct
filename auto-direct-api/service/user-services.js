@@ -104,11 +104,11 @@ const updateUser = async (userID, firstName, lastName, emailAddress, phoneNumber
 	}
 }
 
-const updateUserAsUser = async (userID, firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode, user_status) => {
+const updateUserAsUser = async (userID, firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode) => {
 	try {
-		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ?, streetNo = ?, streetName = ?, suburb = ?, postcode = ?, user_status = ? WHERE userID = ?`;
+		const query = `UPDATE users SET firstName = ?, lastName = ?, emailAddress = ?, phone = ?, streetNo = ?, streetName = ?, suburb = ?, postcode = ? WHERE userID = ?`;
 		return new Promise((resolve, reject) => {
-			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode, user_status, userID],
+			pool.query(query, [firstName, lastName, emailAddress, phoneNumber, streetNo, streetName, suburb, postcode, userID],
 				(err, result) => {
 					if (err) reject(err);
 					resolve(result);

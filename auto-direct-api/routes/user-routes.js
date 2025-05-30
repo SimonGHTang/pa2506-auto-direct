@@ -8,7 +8,7 @@ const { jwtKey } = require('../config/connectionsConfig.js');
 const verifyToken = require('../middleware/authentication');
 const authorizeUser = require('../middleware/authorization');
 const { getRoleIDByLabel, getUserRolesByID, createUserRole } = require('../service/role-services.js');
-const { createUser, getUserByEmail, getUserByID, getUserInfoByID, updateUserPassword } = require('../service/user-services.js');
+const { updateUserAsUser, createUser, getUserByEmail, getUserByID, getUserInfoByID, updateUserPassword } = require('../service/user-services.js');
 
 /*
  * Initial Register User Function

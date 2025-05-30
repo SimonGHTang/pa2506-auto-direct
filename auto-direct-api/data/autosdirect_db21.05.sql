@@ -74,9 +74,9 @@ CREATE TABLE IF NOT EXISTS `autos-direct`.`manufacturers` (
   `manufacturerName` VARCHAR(45) NOT NULL,
   `ABN` VARCHAR(45) NOT NULL,
   `country` VARCHAR(45) NOT NULL,
-  `manufacturer_status` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active', 
+  `manufacturerStatus` ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active', 
   PRIMARY KEY (`manufacturerID`),
-  INDEX `manufacturer_status-idx` (`manufacturer_status` ASC) VISIBLE)
+  INDEX `manufacturerStatus-idx` (`manufacturerStatus` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -421,7 +421,7 @@ SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 
-INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturer_status)
+INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturerStatus)
 VALUES 
 	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'General Motors', '12345678987' , 'USA', 'Active'),
 	('59a87656-618a-4683-9f9b-bbf61047fb87', 'Mitsubishi Motors Corporation', '29387487265' , 'Japan', 'Active'),
