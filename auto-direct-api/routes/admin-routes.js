@@ -15,8 +15,10 @@ const { getAllUsers, updateUser, disableUserByUserID } = require('../service/use
 * for Advice Request Assignment.
 */
 router.get('/advice-requests/employees', (req, res) => {
-    const allEmployeesQuery = `SELECT employees.*, users.firstName, users.lastName
-    FROM employees JOIN users ON employees.userID = users.userID`;
+    const allEmployeesQuery = `SELECT u.userID, u.firstName, u.lastName
+    FROM users AS u
+    JOIN user_roles AS ur ON u.userID = ur.userID
+    WHERE ur.roleID = 'f717e308-64de-4a7a-a050-892221e982bf'`;
 
     pool.query(allEmployeesQuery, (err, result) => {
         if (err) {
@@ -43,7 +45,8 @@ router.get('/advice-requests/unassigned', (req, res) => {
         FROM advice_requests AS ar
         JOIN Users AS u ON ar.requesterID = u.userID
         JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
-        JOIN Makes AS m ON v.makeID = m.makeID;
+        JOIN Makes AS m ON v.makeID = m.makeID
+        WHERE ar.employeeID IS NULL AND ar.status ='Pending';
     `;
 
     pool.query(unassignedRequestsQuery, (err, result) => {
@@ -57,20 +60,56 @@ router.get('/advice-requests/unassigned', (req, res) => {
 });
 
 /*
- * View All Unassigned Requests Function
+ * View All In Progress Requests Function
  * This function returns all of the advice requests that have been submitted by
  * customers.
 */
 
-router.get('/advice-requests/pending', [ verifyToken, authorizeUser ], (req, res) => {
+router.get('/advice-requests/in-progress', (req, res) => {
 
     // Once session management is fully implemented, we will probably need to
     // check the that the accessing user has Employee or Administrator role
 
-    const pendingRequestsQuery = `SELECT * FROM advice_requests WHERE status = 'Pending',
-    employeeID = NULL`;
+    const inProgressRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+            ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
+        FROM advice_requests AS ar
+        JOIN Users AS u ON ar.requesterID = u.userID
+        JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
+        JOIN Makes AS m ON v.makeID = m.makeID
+        WHERE ar.status ='In Progress';
+    `;
 
-    pool.query(pendingRequestsQuery, (err, result) => {
+    pool.query(inProgressRequestsQuery, (err, result) => {
+        if (err) {
+            console.error('Error retrieving advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve advice requests');
+        }
+        console.log("Query result:", result);
+        res.json(result);
+    });
+});
+
+/*
+ * View AllCompleted Requests Function
+ * This function returns all of the advice requests that have been submitted by
+ * customers.
+*/
+
+router.get('/advice-requests/completed', (req, res) => {
+
+    // Once session management is fully implemented, we will probably need to
+    // check the that the accessing user has Employee or Administrator role
+
+    const completedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+            ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
+        FROM advice_requests AS ar
+        JOIN Users AS u ON ar.requesterID = u.userID
+        JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
+        JOIN Makes AS m ON v.makeID = m.makeID
+        WHERE ar.status ='Completed';
+    `;
+
+    pool.query(completedRequestsQuery, (err, result) => {
         if (err) {
             console.error('Error retrieving advice requests: ', err);
             return res.status(500).send('Server unable to retrieve advice requests');
@@ -84,23 +123,21 @@ router.get('/advice-requests/pending', [ verifyToken, authorizeUser ], (req, res
  * Assign Advice Request Function
  * This function assigns an advice request to an employee
 */
-router.post('/advice-requests/assign/:id', [ verifyToken, authorizeUser ], async (req, res) => {
-    const {requestID} = req.params;
-    const {employeeID} = req.userID;
-	const userRoles = await getUserRolesByID(userID);
-	if (!userRoles.includes('Employee')) throw 'User not an employee';
+router.post('/advice-requests/assign/', [ verifyToken, authorizeUser ], async (req, res) => {
+    const {requestID} = req.body;
+    const {employeeID} = req.body;
 
-    const pickUpQuery = `UPDATE advice_requests SET employeeID = ? WHERE
-     requestID = ?`;
+    const pickUpQuery = `UPDATE advice_requests SET employeeID = ?, status = 
+    'In Progress' WHERE requestID = ?`;
     
-    pool.query(pickUpQuery), [employeeID, requestID], (err, result) => {
+    pool.query(pickUpQuery, [employeeID, requestID], (err, result) => {
         if (err) {
             console.error('Error picking up advice request: ', err);
             return res.status(500).send('Server unable to allocate advice request');
         }
         console.log("Query result:", result);
         res.status(200).json(result);
-    }
+    });
 });
 
 /*
