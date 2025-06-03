@@ -196,6 +196,15 @@ const Navbar = () => {
           Manage My Requests
         </button>
         <button
+          onClick={() => {
+            navigate("manage-my-purchases");
+            setShowSlider(false);
+          }}
+          className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+        >
+          Manage My Purchases
+        </button>
+        <button
           onClick={() => setShowAdminSubmenu(!showAdminSubmenu)}
           className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-t-lg font-medium"
         >
@@ -310,6 +319,15 @@ const Navbar = () => {
                 className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
               >
                 Manage My Requests
+              </button>
+              <button
+                onClick={() => {
+                  navigate("manage-my-purchases");
+                  setShowSlider(false);
+                }}
+                className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-6 rounded-none font-medium"
+              >
+                Manage My Purchases
               </button>
 
               {/* ADMIN ONLY: Admin Options and submenu */}

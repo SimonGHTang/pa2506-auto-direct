@@ -252,10 +252,23 @@ function CarDetailPage() {
   };
   const handlePurchaseSubmit = (e) => {
     e.preventDefault();
+    setPurchaseForm({ email: "" });
+	
+	fetch('http://localhost:3000/purchases/purchase', {
+		method: 'POST', 
+		headers: {"Content-Type": "application/json", 'Authorization': token}, 
+		body: JSON.stringify({vehicleID: car.vehicleID, notes: purchaseForm.notes})
+	})
+	.then((res) => {
+		let data = res.json();
+		if(res.status != 200) { 
+			window.alert('purchase error failed ' + data.error);
+			return;
+		}
+	})
     alert(
       `Thank you! We'll contact you at ${purchaseForm.email} to complete your purchase.`
     );
-    setPurchaseForm({ email: "" });
     setShowPurchaseForm(false);
   };
 
@@ -309,21 +322,6 @@ function CarDetailPage() {
   const manufacturerDealerships = vehicleManufacturerID
     ? dealerships.filter(dealer => dealer.manufacturerID === vehicleManufacturerID)
     : [];
-
-	const handlePurchase = () => {
-		fetch('http://localhost:3000/purchases/purchase', {
-			method: 'POST', 
-			headers: {"Content-Type": "application/json", 'Authorization': token}, 
-			body: JSON.stringify({vehicleID: car.vehicleID, notes: purchaseForm.notes})
-		})
-		.then((res) => {
-			let data = res.json();
-			if(res.status != 200) { 
-				window.alert('purchase error failed ' + data.error);
-				return;
-			}
-		})
-	}
 
   return (
     <div className="p-8 max-w-6xl mx-auto pt-20 space-y-16">
@@ -850,15 +848,6 @@ function CarDetailPage() {
           >
             <h3 className="text-xl font-bold mb-4">Purchase Vehicle</h3>
             <form onSubmit={handlePurchaseSubmit} className="space-y-4">
-              <input
-                type="email"
-                name="email"
-                required
-                value={purchaseForm.email}
-                onChange={handlePurchaseChange}
-                placeholder="Your email address"
-                className="w-full border p-2 rounded"
-              />
               <textarea
                 name="notes"
                 value={purchaseForm.notes || ""}
@@ -877,7 +866,6 @@ function CarDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  onClick={(e) => handlePurchase(e)}
                   className="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border font-semibold text-lg"
                 >
                   Submit

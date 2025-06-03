@@ -458,7 +458,8 @@ VALUES
 
 INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, description, price, colour, transmission, approvalStatus, deletedStatus)
 VALUES
-	('c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', '31cef30a-6d27-41af-b254-c8e1f467608f', 'Pajero Sport', 'SUV', 'Diesel', '4x4', 6, 4, 'Info', 59000, 'Red', 'Automatic', 'Approved', 'Active');
+	('c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', '31cef30a-6d27-41af-b254-c8e1f467608f', 'Pajero Sport', 'SUV', 'Diesel', '4x4', 6, 4, 'Info', 59000, 'Red', 'Automatic', 'Approved', 'Active'),
+	('49e2b246-6b73-4155-8261-b630be438d23', 'fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', 'Polestar 2', 'Sedan', 'Electric', '4x4', '0', '4', 'Polestar 2', '54000', 'Grey', 'Automatic', 'Approved', 'Active');
 
 INSERT INTO vehicle_images(imageID, vehicleID, path, imageOrder, altText, uploadedAt)
 VALUES
