@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RolesModal from '../components/roles-modal'
 
 const UserRow = ({userData, handleSave, handleDelete}) => {
 	const [user, setUser] = useState(userData);
@@ -7,6 +8,10 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 	const handleChange = (e) => {
 		setUser({ ...user, [e.target.name]: e.target.value });
 	};
+
+	const handleRolesChange = (roles) => {
+		setUser({ ...user, roles: roles });
+	}
 
 	const toggleEdit = () => {setIsEditing(!isEditing)};
 
@@ -58,7 +63,7 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 					className="border px-2 py-1 rounded w-full"
 				/>
 				</td>
-				<td className="py-3 px-4">
+				{/* <td className="py-3 px-4">
 					<select
 						value={user.role}
 						onChange={handleChange}
@@ -69,7 +74,8 @@ const UserRow = ({userData, handleSave, handleDelete}) => {
 						<option value="Employee">Employee</option>
 						<option value="Customer">Customer</option>
 					</select>
-				</td>
+				</td> */}
+				<RolesModal u={user} handleRolesChange={handleRolesChange}/>
 				<td className="py-3 px-4">
 					<select
 						value={user.user_status}
