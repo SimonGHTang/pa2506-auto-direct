@@ -44,8 +44,9 @@ router.get('/my-purchases', [ verifyToken, authorizeUser ], async (req, res) => 
 
 router.put('/manage-purchase', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
+		const { purchaseID, notes } = req.body;
 		if(!req.roles.includes('Manufacturer') && !req.roles.includes('Administrator')) throw 'User does not have permission for Manufacturer actions!'
-		const result = await updatePurchase(req.body.purchase);
+		const result = await updatePurchase(purchaseID, notes);
 
 		res.status(200).json({ result: result })
 	} catch (error) {
@@ -55,7 +56,8 @@ router.put('/manage-purchase', [ verifyToken, authorizeUser ], async (req, res) 
 
 router.put('/manage-user-purchase', [ verifyToken, authorizeUser ], async (req, res) => {
 	try {
-		const result = await updatePurchaseNote(req.body.note);
+		const { purchaseID, notes } = req.body.purchase;
+		const result = await updatePurchaseNote(purchaseID, notes);
 
 		res.status(200).json({ result: result })
 	} catch (error) {

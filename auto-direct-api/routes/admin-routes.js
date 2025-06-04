@@ -368,16 +368,16 @@ router.put("/updateUser", [ verifyToken, authorizeUser ], async (req, res) => {
 
 		if(deleteRoles.length > 0) {
 			deleteRoles.forEach( async (roleLabel) => {
-				let deleteRoleID = allRoles.find((role) => role.label = roleLabel)
-				await deleteUserRoleByUserIDAndLabel(userID, deleteRoleID)
+				let deleteRole = allRoles.find((role) => role.label == roleLabel)
+				await deleteUserRoleByUserIDAndLabel(userID, deleteRole.roleID)
 			});
 		}
 
 		if(addedRoles.length > 0) {
 			addedRoles.forEach( async (roleLabel) => {
 				const newUserRoleID = uuidv4();
-				const addRoleID = allRoles.find((role) => role.label = roleLabel)
-				await createUserRole( newUserRoleID, userID, addRoleID );
+				const addRole = allRoles.find((role) => role.label == roleLabel)
+				await createUserRole( newUserRoleID, userID, addRole.roleID );
 			});
 		}
 

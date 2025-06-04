@@ -41,7 +41,12 @@ WHERE manufacturers.manufacturerID = ?;`;
 
 const getPurchasesByPurchaser = async (userID) => {
 	try {
-		const query = `SELECT purchaseID, purchaserID, vehicleID, orderStatus, paymentStatus, paymentDate, deliveryStatus, deliveryDate, notes FROM purchases WHERE purchaserID = ?;`;
+		const query = `SELECT purchaseID, purchaserID, purchases.vehicleID, orderStatus, orderDate, paymentStatus, paymentDate, deliveryStatus, deliveryDate, notes,
+vehicles.modelName, vehicles.price, makes.makeName
+FROM purchases 
+JOIN vehicles ON purchases.vehicleID = vehicles.vehicleID
+JOIN makes ON makes.makeID = vehicles.makeID
+WHERE purchaserID = ?;`;
 		return new Promise((resolve, reject) => {
 			pool.query(query, [userID],
 			(err, result) => {
@@ -73,6 +78,22 @@ SET orderStatus = ?, paymentStatus = ?, paymentDate = ?, deliveryStatus = ?, del
 	}
 };
 
+const updatePurchaseNote = async (purchaseID, notes) => {
+	try {
+		const query = `UPDATE purchases SET notes = ? WHERE purchaseID = ?`
+		return new Promise((resolve, reject) => {
+			pool.query(query, [notes, purchaseID], 
+			(err, result) => {
+				if (err) reject(err);
+				resolve(result);
+				}
+			);
+		})
+	} catch (err) {
+		throw 'getRoleIDByLabel error: ' + err;
+	}
+};
+
 const cancelPurchase = async (purchaseID) => {
 	try {
 		const query = `UPDATE purchases
@@ -90,4 +111,4 @@ SET orderStatus = ? WHERE purchaseID = ?`
 	}
 };
 
-module.exports = { createPurchase, getPurchasesByManufacturer, getPurchasesByPurchaser, updatePurchase, cancelPurchase };
+module.exports = { createPurchase, getPurchasesByManufacturer, getPurchasesByPurchaser, updatePurchase, updatePurchaseNote, cancelPurchase };

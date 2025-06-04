@@ -5,6 +5,7 @@ import UserRow from "../components/user-row"
 function ManageUsersPage() {
   const [users, setUsers] = useState([]);
   const [filterRole, setFilterRole] = useState("All");
+//   const [roles, setRoles] = useState([]);
 
   useEffect(() => {
 	const token = Cookies.get("auto-direct-token");
@@ -60,7 +61,7 @@ function ManageUsersPage() {
     filterRole === "All" ? users : users.filter((u) => u.roles.includes(filterRole));
 
   return (
-    <div className="p-8 max-w-7xl mx-auto pt-20">
+    <div className="p-8 w-auto max-w-max mx-auto pt-20">
       <h2 className="text-3xl font-bold mb-6 text-gray-800">Manage Users</h2>
 
       <div className="mb-4 flex gap-3">
