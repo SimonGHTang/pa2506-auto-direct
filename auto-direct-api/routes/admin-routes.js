@@ -36,25 +36,39 @@ router.get('/advice-requests/employees', (req, res) => {
 */
 
 router.get('/advice-requests/unassigned', (req, res) => {
+    const searchQuery = req.query.search || '';
+    const queryParams = [];
+    let conditions = [];
 
-    // Once session management is fully implemented, we will probably need to
-    // check the that the accessing user has Employee or Administrator role
-
-    const unassignedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+    let unassignedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
             ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
         FROM advice_requests AS ar
         JOIN Users AS u ON ar.requesterID = u.userID
         JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
-        JOIN Makes AS m ON v.makeID = m.makeID
-        WHERE ar.employeeID IS NULL AND ar.status ='Pending';
-    `;
+        JOIN Makes AS m ON v.makeID = m.makeID`;
 
-    pool.query(unassignedRequestsQuery, (err, result) => {
+    conditions.push(`ar.employeeID IS NULL`);
+    conditions.push(`ar.status ='Pending'`);
+
+    // Handle the search entry
+
+    if (searchQuery) {
+        conditions.push(`u.emailAddress LIKE ?`);
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (conditions.length > 0) {
+        unassignedRequestsQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+
+    unassignedRequestsQuery += ';'; // Janky but need to do this in case we've got the extra details
+
+    pool.query(unassignedRequestsQuery, queryParams, (err, result) => {
         if (err) {
-            console.error('Error retrieving advice requests: ', err);
-            return res.status(500).send('Server unable to retrieve advice requests');
+            console.error('Error retrieving unassigned advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve unassigned advice requests');
         }
-        console.log("Query result:", result);
+        console.log("Query result (unassigned):", result);
         res.json(result);
     });
 });
@@ -66,25 +80,37 @@ router.get('/advice-requests/unassigned', (req, res) => {
 */
 
 router.get('/advice-requests/in-progress', (req, res) => {
+    const searchQuery = req.query.search || '';
+    const queryParams = [];
+    let conditions = [];
 
-    // Once session management is fully implemented, we will probably need to
-    // check the that the accessing user has Employee or Administrator role
-
-    const inProgressRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+    let inProgressRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
             ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
         FROM advice_requests AS ar
         JOIN Users AS u ON ar.requesterID = u.userID
         JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
-        JOIN Makes AS m ON v.makeID = m.makeID
-        WHERE ar.status ='In Progress';
-    `;
+        JOIN Makes AS m ON v.makeID = m.makeID`;
 
-    pool.query(inProgressRequestsQuery, (err, result) => {
+    conditions.push(`ar.status ='In Progress'`);
+
+    // Handle the search entry
+
+    if (searchQuery) {
+        conditions.push(`u.emailAddress LIKE ?`);
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (conditions.length > 0) {
+        inProgressRequestsQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+    inProgressRequestsQuery += ';'; // Janky but need to do this in case we've got the extra details
+
+    pool.query(inProgressRequestsQuery, queryParams, (err, result) => {
         if (err) {
-            console.error('Error retrieving advice requests: ', err);
-            return res.status(500).send('Server unable to retrieve advice requests');
+            console.error('Error retrieving in-progress advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve in-progress advice requests');
         }
-        console.log("Query result:", result);
+        console.log("Query result (in-progress):", result);
         res.json(result);
     });
 });
@@ -96,25 +122,37 @@ router.get('/advice-requests/in-progress', (req, res) => {
 */
 
 router.get('/advice-requests/completed', (req, res) => {
+    const searchQuery = req.query.search || '';
+    const queryParams = [];
+    let conditions = [];
 
-    // Once session management is fully implemented, we will probably need to
-    // check the that the accessing user has Employee or Administrator role
-
-    const completedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+    let completedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
             ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
         FROM advice_requests AS ar
         JOIN Users AS u ON ar.requesterID = u.userID
         JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
-        JOIN Makes AS m ON v.makeID = m.makeID
-        WHERE ar.status ='Completed';
-    `;
+        JOIN Makes AS m ON v.makeID = m.makeID`;
 
-    pool.query(completedRequestsQuery, (err, result) => {
+    conditions.push(`ar.status ='Completed'`);
+
+    // Handle the search entry
+
+    if (searchQuery) {
+        conditions.push(`u.emailAddress LIKE ?`);
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (conditions.length > 0) {
+        completedRequestsQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+    completedRequestsQuery += ';'; // Janky but need to do this in case we've got the extra details
+
+    pool.query(completedRequestsQuery, queryParams, (err, result) => {
         if (err) {
-            console.error('Error retrieving advice requests: ', err);
-            return res.status(500).send('Server unable to retrieve advice requests');
+            console.error('Error retrieving completed advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve completed advice requests');
         }
-        console.log("Query result:", result);
+        console.log("Query result (completed):", result);
         res.json(result);
     });
 });
@@ -156,6 +194,117 @@ router.get('/advice-requests/:id', (req, res) => {
         }
         console.log("Query result:", result);
         res.status(200).json(result);
+    });
+});
+
+/*
+ * Function for Employees to retrieve their In Progress Requests
+ */
+router.get('/my-requests/in-progress', (req, res) => {
+    const searchQuery = req.query.search || '';
+    const employeeID = req.query.userID;
+    const queryParams = [];
+    let conditions = [];
+
+    let inProgressRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+                ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
+            FROM advice_requests AS ar
+            JOIN Users AS u ON ar.requesterID = u.userID
+            JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
+            JOIN Makes AS m ON v.makeID = m.makeID`;
+
+    conditions.push(`ar.status ='In Progress'`);
+
+    if (employeeID) {
+        conditions.push(`ar.employeeID = ?`);
+        queryParams.push(employeeID);
+    }
+
+    // Handle the searching
+
+    if (searchQuery) {
+        conditions.push(`u.emailAddress LIKE ?`);
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (conditions.length > 0) {
+        inProgressRequestsQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+    inProgressRequestsQuery += ';'; // Janky but need to do this in case we've got the extra details
+
+    pool.query(inProgressRequestsQuery, queryParams, (err, result) => {
+        if (err) {
+            console.error('Error retrieving in-progress advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve in-progress advice requests');
+        }
+        console.log("Query result (in-progress):", result);
+        res.json(result);
+    });
+});
+
+/*
+ * Function for Employee to view all their completed requests
+ */
+router.get('/my-requests/completed', (req, res) => {
+    const searchQuery = req.query.search || '';
+    const employeeID = req.query.userID;
+    const queryParams = [];
+    let conditions = [];
+
+    let completedRequestsQuery = `SELECT ar.requestID, ar.requesterID, ar.employeeID, ar.vehicleID,
+                ar.status, ar.description, ar.submittedAt, u.firstName, u.lastName, u.emailAddress, u.phone, v.modelName, m.makeName
+            FROM advice_requests AS ar
+            JOIN Users AS u ON ar.requesterID = u.userID
+            JOIN Vehicles AS v ON ar.vehicleID = v.vehicleID
+            JOIN Makes AS m ON v.makeID = m.makeID`;
+
+    conditions.push(`ar.status ='Completed'`);
+
+    if (employeeID) {
+        conditions.push(`ar.employeeID = ?`);
+        queryParams.push(employeeID);
+    }
+
+    // Handle the searching
+
+    if (searchQuery) {
+        conditions.push(`u.emailAddress LIKE ?`);
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (conditions.length > 0) {
+        completedRequestsQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+    completedRequestsQuery += ';'; // Janky but need to do this in case we've got the extra details
+
+    pool.query(completedRequestsQuery, queryParams, (err, result) => {
+        if (err) {
+            console.error('Error retrieving completed advice requests: ', err);
+            return res.status(500).send('Server unable to retrieve completed advice requests');
+        }
+        console.log("Query result (completed):", result);
+        res.json(result);
+    });
+});
+
+/*
+ * Close Advice Request Function
+ * This function closes an advice request
+*/
+router.post('/my-requests/close/', async (req, res) => {
+    const { requestID, closeNotes } = req.body;
+    const dateTime = new Date();
+    const formattedDateTime = dateTime.toISOString().slice(0, 19).replace('T', ' ');
+
+    const closeQuery = `UPDATE advice_requests SET status = 'Completed', closureNotes = ?, closedAt = ? WHERE requestID = ?`;
+
+    pool.query(closeQuery, [closeNotes, formattedDateTime, requestID], (err, result) => {
+        if (err) {
+            console.error('Error closing advice request: ', err);
+            return res.status(500).send('Server unable to close advice request');
+        }
+        console.log("Query result:", result);
+        res.status(200).json({ message: "Advice request closed successfully", requestID: requestID });
     });
 });
 

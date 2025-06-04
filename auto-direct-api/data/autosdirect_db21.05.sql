@@ -421,6 +421,19 @@ SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 
+-- Adjust the employeeID reference for advice_requests
+
+ALTER TABLE `autos-direct`.`advice_requests` 
+DROP FOREIGN KEY `adviceRequests-employeeID`;
+ALTER TABLE `autos-direct`.`advice_requests` 
+ADD INDEX `adviceRequests-employeeID_idx` (`employeeID` ASC) VISIBLE,
+DROP INDEX `employeeID-idx` ;
+;
+ALTER TABLE `autos-direct`.`advice_requests` 
+ADD CONSTRAINT `adviceRequests-employeeID`
+  FOREIGN KEY (`employeeID`)
+  REFERENCES `autos-direct`.`users` (`userID`);
+
 INSERT INTO manufacturers (manufacturerID, manufacturerName, ABN, country, manufacturerStatus)
 VALUES 
 	('5444c7e1-4e87-48d2-9adf-45430fa3ceb0', 'General Motors', '12345678987' , 'USA', 'Active'),

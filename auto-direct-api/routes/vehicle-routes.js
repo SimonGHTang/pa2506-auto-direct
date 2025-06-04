@@ -357,7 +357,7 @@ router.get('/manage-vehicles', (req, res) => {
             OR LOWER(v.transmission) LIKE ?
             OR LOWER(v.colour) LIKE ?
         )`;
-        // Add the formatted search term for each column you want to search against
+
         queryParams.push(
             formattedSearchTerm, // for makeName
             formattedSearchTerm, // for modelName
@@ -487,7 +487,7 @@ router.post('/request-advice/', async (req, res) => {
  * Checks if it has already been saved to avoid duplicate entries
  */
 
-router.post('/save-vehicle/add', [verifyToken, authorizeUser], (req, res) => { // No 'async' keyword here
+router.post('/save-vehicle/add', [verifyToken, authorizeUser], (req, res) => {
     const savedID = uuidv4();
     const { userID, vehicleID } = req.body;
     const dateTime = new Date();
@@ -495,7 +495,7 @@ router.post('/save-vehicle/add', [verifyToken, authorizeUser], (req, res) => { /
 
     const existingSaveQuery = `SELECT * FROM saved_vehicle WHERE userID = ? AND vehicleID = ?`;
 
-    pool.query(existingSaveQuery, [userID, vehicleID], (err, rows) => { // Callback for the SELECT query
+    pool.query(existingSaveQuery, [userID, vehicleID], (err, rows) => {
         if (err) {
             console.error('Database error checking existing save:', err);
             return res.status(500).json({ error: err.message });

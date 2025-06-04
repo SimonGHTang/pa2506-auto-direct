@@ -3,18 +3,21 @@ import Cookies from "js-cookie";
 
 function AdviceRequestQueue() {
   const [adviceRequests, setAdviceRequests] = useState([]);
-  const [replyBoxOpen, setReplyBoxOpen] = useState(null);
-  const [replies, setReplies] = useState({});
   const [employees, setEmployees] = useState(null);
   const [assignments, setAssignments] = useState({});
+  const [initialAssignments, setInitialAssignments] = useState({});
   const [showSave, setShowSave] = useState({});
   const [activeFilter, setActiveFilter] = useState("unassigned");
   const userID = Cookies.get("auto-direct-userID");
   const token = Cookies.get("auto-direct-token");
+  const [isRequestOpen, setIsRequestOpen] = useState(false);
+  const [requestData, setRequestData] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchTimeout, setSearchTimeout] = useState(null);
 
-  // Page loads by getting Unassigned requests 
-  const fetchAdviceRequests = useCallback(async (status) => {
+  // Dynamically fetch requests based on filter and search term
 
+  const fetchAdviceRequests = useCallback(async (status, query) => {
     let adviceRequestAPI = "";
 
     switch (status) {
@@ -29,6 +32,10 @@ function AdviceRequestQueue() {
         break;
     }
 
+    if (query) {
+      adviceRequestAPI += `?search=${encodeURIComponent(query)}`;
+    }
+
     try {
       const res = await fetch(adviceRequestAPI);
       if (!res.ok) {
@@ -36,7 +43,6 @@ function AdviceRequestQueue() {
       }
       const data = await res.json();
 
-      // Format the responses from the API
       const formattedData = data.map(req => ({
         id: req.requestID,
         name: `${req.firstName} ${req.lastName}`,
@@ -49,17 +55,49 @@ function AdviceRequestQueue() {
         status: req.status,
         employeeID: req.employeeID
       }));
-      setAdviceRequests(formattedData); // Update the state with the fetched and formatted data
+      setAdviceRequests(formattedData);
+
+      const newInitialAssignments = {};
+      const newAssignments = {};
+      formattedData.forEach(req => {
+        newInitialAssignments[req.id] = req.employeeID || "";
+        newAssignments[req.id] = req.employeeID || "";
+      });
+      setInitialAssignments(newInitialAssignments);
+      setAssignments(newAssignments);
+      setShowSave({});
     } catch (err) {
       console.error("Error fetching " + status + " advice requests:", err);
     }
   }, []);
 
+  // Re-trigger getting requests when filter changes
   useEffect(() => {
-    fetchAdviceRequests(activeFilter);
-  }, [fetchAdviceRequests, activeFilter]);
+    fetchAdviceRequests(activeFilter, searchQuery);
+  }, [activeFilter, fetchAdviceRequests, searchQuery]);
 
-  // Pull the employees for the assign drop-down
+  // Set a delay when searching
+  useEffect(() => {
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+
+    const newTimeout = setTimeout(() => {
+      if (searchQuery.length > 0 || searchQuery === '') {
+        fetchAdviceRequests(activeFilter, searchQuery);
+      }
+    }, 300);
+
+    setSearchTimeout(newTimeout);
+
+    return () => {
+      if (newTimeout) {
+        clearTimeout(newTimeout);
+      }
+    };
+  }, [searchQuery, activeFilter, fetchAdviceRequests]);
+
+  // Get the employees for the assignment dropdown
   useEffect(() => {
     fetch("http://localhost:3000/admin/advice-requests/employees")
       .then((res) => {
@@ -77,11 +115,11 @@ function AdviceRequestQueue() {
   const handleAssignEmployee = (requestID, employeeID) => {
     fetch(`http://localhost:3000/admin/advice-requests/assign/`, {
       method: "POST",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
         "Authorization": token
-       },
-      body: JSON.stringify({ requestID, employeeID }), // Send the employee ID to the backend
+      },
+      body: JSON.stringify({ requestID, employeeID }),
     })
       .then((res) => {
         if (!res.ok) {
@@ -90,14 +128,28 @@ function AdviceRequestQueue() {
         return res.json();
       })
       .then(() => {
-        fetchAdviceRequests(activeFilter);
+        setInitialAssignments((prev) => ({ ...prev, [requestID]: employeeID }));
+        setShowSave((prev) => ({ ...prev, [requestID]: false }));
+        fetchAdviceRequests(activeFilter, searchQuery);
       })
       .catch((err) => console.error(err));
   };
 
-    // Handler for filter button clicks
   const handleFilterClick = (filterType) => {
     setActiveFilter(filterType);
+  };
+
+  const handleViewDescription = (data) => {
+    setRequestData(data);
+    setIsRequestOpen(true);
+  };
+
+  const closeRequest = () => {
+    setIsRequestOpen(false);
+  };
+
+  const handleSearchChange = (event) => {
+    setSearchQuery(event.target.value);
   };
 
   return (
@@ -105,42 +157,51 @@ function AdviceRequestQueue() {
       <h2 className="text-3xl font-bold mb-6 text-gray-800">
         Advice Request Queue
       </h2>
-
-      {/* Filter Buttons - Only "Unassigned" is available and fixed */}
-      <div className="mb-4 flex gap-3">
+      <div className="mb-4 flex justify-between items-center">
+        <div className="flex gap-3">
           <button
             onClick={() => handleFilterClick("unassigned")}
             className={`text-sm px-4 py-2 rounded border font-semibold ${
-            activeFilter === "unassigned"
-              ? "bg-black text-white" // Active state styling
-              : "bg-gray-100 text-gray-700 hover:bg-gray-300" // Inactive state styling
-          }`}
+              activeFilter === "unassigned"
+                ? "bg-black text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-300"
+            }`}
           >
             Unassigned
           </button>
           <button
             onClick={() => handleFilterClick("in-progress")}
             className={`text-sm px-4 py-2 rounded border font-semibold ${
-            activeFilter === "in-progress"
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-300"
-          }`}
+              activeFilter === "in-progress"
+                ? "bg-black text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-300"
+            }`}
           >
             In Progress
           </button>
           <button
             onClick={() => handleFilterClick("completed")}
             className={`text-sm px-4 py-2 rounded border font-semibold ${
-            activeFilter === "completed"
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-300"
-          }`}
+              activeFilter === "completed"
+                ? "bg-black text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-300"
+            }`}
           >
             Completed
           </button>
-      </div>             
+        </div>
 
-      {/* Conditional rendering based on whether there are unassigned requests */}
+        <div className="flex gap-3">
+          <input
+            type="text"
+            placeholder="Search requests by email address"
+            value={searchQuery}
+            onChange={handleSearchChange}
+            className="flex items-center gap-2 text-sm px-4 py-2 rounded border hover:bg-gray-100 w-70"
+          />
+        </div>
+      </div>
+
       {adviceRequests.length === 0 ? (
         <p className="text-gray-500">No {activeFilter} requests found.</p>
       ) : (
@@ -152,14 +213,14 @@ function AdviceRequestQueue() {
                 <th className="py-3 px-4 font-medium">Email</th>
                 <th className="py-3 px-4 font-medium">Phone</th>
                 <th className="py-3 px-4 font-medium">Car</th>
+                <th className="py-3 px-4 font-medium"></th>
                 <th className="py-3 px-4 font-medium">Submitted</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 font-medium">Assigned To</th>
-                <th className="py-3 px-4 font-medium  justify-center items-center">Save</th>
+                <th className="py-3 px-4 font-medium justify-center items-center">Save</th>
               </tr>
             </thead>
             <tbody>
-              {/* Map through the unassigned advice requests to display them */}
               {adviceRequests.map((req) => (
                 <React.Fragment key={req.id}>
                   <tr className="border-b border-gray-200 hover:bg-gray-50 transition">
@@ -167,41 +228,54 @@ function AdviceRequestQueue() {
                     <td className="py-3 px-4">{req.email}</td>
                     <td className="py-3 px-4">{req.phone}</td>
                     <td className="py-3 px-4">{req.carMake} {req.carModel}</td>
+                    <td className="py-2 px-1">
+                      <button
+                        onClick={() => handleViewDescription({
+                          description: req.message,
+                          name: req.name,
+                          makeName: req.carMake,
+                          modelName: req.carModel
+                        })}
+                        className="hover:bg-gray-100 p-1 rounded"
+                      >
+                        <img
+                          src="http://localhost:5173/src/images/speech_bubble.png"
+                          alt="View question"
+                          title="View question"
+                          className="w-6 h-6"
+                        />
+                      </button>
+                    </td>
                     <td className="py-3 px-4 ">
                       {new Date(req.submittedAt).toLocaleString()}
                     </td>
                     <td className="py-3 px-4">{req.status}</td>
                     <td>
-                      {/* Employee assignment dropdown */}
                       <select
-                        // Use req.employeeID for the initial value from the fetched data
-                        // assignments[req.id] takes precedence if the user has changed it
-                        value={assignments[req.id] ?? req.employeeID ?? ""}
+                        value={assignments[req.id] || ""}
                         onChange={(e) => {
                           const selected = e.target.value;
-                          console.log(`Dropdown for Request ${req.id}: Selected value (employeeID) =`, selected);
                           setAssignments((prev) => ({ ...prev, [req.id]: selected }));
-                          setShowSave((prev) => ({ ...prev, [req.id]: selected !== "" }));
+                          const initialValue = initialAssignments[req.id] || "";
+                          const shouldShowSave = selected !== "" && selected !== initialValue;
+                          setShowSave((prev) => ({ ...prev, [req.id]: shouldShowSave }));
                         }}
                         className="border p-1 rounded"
-                        disabled={activeFilter !== "unassigned"} // Disable if not on the 'Unassigned' tab
+                        disabled={activeFilter === "completed"}
                       >
                         <option value="">
-                          {activeFilter === "unassigned" ? "Assign employee" : "N/A"}
+                          {activeFilter === "completed" ? "N/A" : "Assign employee"}
                         </option>
-                        {employees && employees.length > 0 ? ( // Check if employees array exists and has data
+                        {employees && employees.length > 0 && (
                           employees.map((emp) => (
                             <option key={emp.userID} value={emp.userID}>
                               {emp.firstName + " " + emp.lastName}
                             </option>
                           ))
-                        ) : (
-                          <option disabled>Loading employees...</option> // Show a loading state
                         )}
                       </select>
                     </td>
                     <td className="py-3 px-4">
-                      {/* Save button, conditionally rendered */}
                       {showSave[req.id] && (
                         <button
                           onClick={() => handleAssignEmployee(req.id, assignments[req.id])}
@@ -216,6 +290,26 @@ function AdviceRequestQueue() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {isRequestOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-sm"
+          onClick={() => setIsRequestOpen(false)}
+        >
+          <div className="bg-white rounded-lg shadow-xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto">
+            <h3 className="text-lg font-bold mb-4 text-gray-900">{requestData.name} has asked the below question about {requestData.makeName + " " +
+              requestData.modelName}:
+            </h3>
+            <p className="text-gray-700">{requestData.description}</p>
+            <div className="mt-6 text-right">
+              <button
+                onClick={closeRequest}
+                className="bg-black hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
