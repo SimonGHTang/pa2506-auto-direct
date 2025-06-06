@@ -23,8 +23,6 @@ function ManageManufacturersPage() {
 				body: JSON.stringify({manufacturer: m})})
 			.then((res) => { 
 				let data = res.json(); 
-				console.log(res);
-				console.log(data);
 				if (res.status != 200) window.alert('error adding: ' + data.error);
 			});
 		} else {
@@ -34,7 +32,6 @@ function ManageManufacturersPage() {
 				let data = res.json(); 
 				if (res.status != 200) window.alert('error adding: ' + data.error);
 			});
-
 		}
 	};
 
