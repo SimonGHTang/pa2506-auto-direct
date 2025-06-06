@@ -76,12 +76,15 @@ const RegisterPage = () => {
         Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true });
         Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true });
         Cookies.set("auto-direct-roles", JSON.stringify(loginResult.roles), { expires: 1, secure: true });
+        Cookies.set("auto-direct-firstName", loginResult.firstName, { expires: 1, secure: true });
 
         // Update user context immediately!
         setUser({
           userID: loginResult.userID,
           roles: loginResult.roles,
-          token: loginResult.token
+          token: loginResult.token,
+          firstName: result.firstName,
+
         });
 
         // Redirect to the home page

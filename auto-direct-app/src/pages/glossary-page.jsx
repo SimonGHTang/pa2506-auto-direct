@@ -63,7 +63,7 @@ const GlossaryPage = () => {
   return (
     <div className="min-h-screen pt-24 px-6 bg-white font-sans">
       <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-3xl font-bold text-blue-800 mb-6">Glossary</h1>
+        <h1 className="text-3xl font-bold text-black-800 mb-6">Glossary</h1>
 
         {/* Search input */}
         <input
@@ -77,7 +77,7 @@ const GlossaryPage = () => {
         <div className="space-y-6">
           {filteredItems.map((item, index) => (
             <div key={index}>
-              <h2 className="text-xl font-semibold text-blue-800">
+              <h2 className="text-xl font-semibold text-blacklue-800">
                 {item.term}
               </h2>
               <p className="text-gray-700">{item.description}</p>

@@ -69,7 +69,7 @@ const Navbar = () => {
                   href="/"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
-                  Home
+                  Home 
                 </a>
                 <a
                   href="/browse"
@@ -145,7 +145,8 @@ const Navbar = () => {
   }}
 >
   <div className="p-6 flex justify-between items-center border-b border-white/10">
-    <h3 className="text-lg font-semibold text-white">Welcome</h3>
+    <h3 className="text-lg font-semibold text-white">Welcome </h3> 
+
     <button
       onClick={closeSlider}
       className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
@@ -270,7 +271,12 @@ const Navbar = () => {
         }}
       >
         <div className="p-6 flex justify-between items-center border-b border-white/10">
-          <h3 className="text-lg font-semibold text-white">Welcome</h3>
+          <h3 className="text-lg font-semibold text-white">
+             Welcome
+            {user && user.firstName ? `, ${user.firstName}` : ""} 
+            <br/>
+            {user && user.roles && user.roles.length > 0 ?  `Role: ${user.roles[0]}` : ""}
+          </h3>
           <button
             onClick={closeSlider}
             className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
@@ -420,7 +426,16 @@ const Navbar = () => {
         }}
       >
         <div className="p-6 flex justify-between items-center border-b border-white/10">
-          <h3 className="text-lg font-semibold text-white">Menu</h3>
+        
+                 <div className="p-6 flex justify-between items-center border-b border-white/10">
+          <h3 className="text-lg font-semibold text-white">
+             Welcome
+            {user && user.firstName ? `, ${user.firstName}` : ""} 
+            <br/>
+            {user && user.roles && user.roles.length > 0 ?  `Role: ${user.roles[0]}` : ""}
+          </h3>
+ 
+        </div>
           <button
             onClick={() => setShowMobileMenu(false)}
             className="text-white hover:bg-white hover:text-black p-2 rounded-full transition text-2xl"
@@ -557,8 +572,9 @@ const Navbar = () => {
                 onClick={handleLogout}
                 className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 font-medium"
               >
-                Logout
+                Logout 
               </button>
+
             </>
           )}
         </div>

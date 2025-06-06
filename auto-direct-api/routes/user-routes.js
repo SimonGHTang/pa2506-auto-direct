@@ -53,7 +53,7 @@ router.post('/login', async (req, res) => {
 		const rolesData = await getUserRolesByID(user.userID);
 		roles = rolesData.map((row) => row.label);
 
-		res.status(200).send({ token: token, userID: user.userID, roles });
+		res.status(200).send({ token: token, userID: user.userID, roles, firstName: user.firstName, });
 	} catch (error) {
 		res.status(500).json({ error: 'Login failed: ' + error });
 	}

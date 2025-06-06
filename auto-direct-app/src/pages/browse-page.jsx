@@ -41,6 +41,10 @@ function BrowsePage() {
   const [fuelFilter, setFuelFilter] = useState([]);
   const userID = Cookies.get("auto-direct-userID");
   const token = Cookies.get("auto-direct-token");
+  const [makeExpanded, setMakeExpanded] = useState(false);
+  const [transmissionExpanded, setTransmissionExpanded] = useState(false);
+  const [bodyTypeExpanded, setBodyTypeExpanded] = useState(false);
+
 
   const [filterOptions, setFilterOptions] = useState({
     makes: [],
@@ -290,49 +294,98 @@ function BrowsePage() {
               <p className="text-sm font-medium text-gray-700 mb-1">
                 Transmission
               </p>
-              <div className="space-y-1 max-h-50 overflow-y-auto">
-                {filterOptions.transmissions.map((type, idx) => (
-                  <label key={idx} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="mr-2"
-                      checked={transmissionFilter.includes(type)}
-                      onChange={() =>
-                        toggleFilter(type, "transmission", transmissionFilter)
-                      }
-                    />
-                    <span className="text-gray-700">{type}</span>
-                  </label>
-                ))}
-              </div>
+                  <div className="space-y-1 max-h-50 overflow-y-auto">
+                    {(transmissionExpanded ? filterOptions.transmissions : filterOptions.transmissions.slice(0, 5)).map((type, idx) => (
+                      <label key={idx} className="flex items-center">
+                        <input
+                          type="checkbox"
+                          className="mr-2"
+                          checked={transmissionFilter.includes(type)}
+                          onChange={() => toggleFilter(type, "transmission", transmissionFilter)}
+                        />
+                        <span className="text-gray-700">{type}</span>
+                      </label>
+                    ))}
+                    {filterOptions.transmissions.length > 5 && (
+                      <button
+                        className="flex items-center text-sm text-blue-600 hover:underline mt-1"
+                        onClick={() => setTransmissionExpanded((prev) => !prev)}
+                        type="button"
+                      >
+                        {transmissionExpanded ? (
+                          <>
+                            Show Less
+                            <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 15l-7-7-7 7" />
+                            </svg>
+                          </>
+                        ) : (
+                          <>
+                            Show More
+                            <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
             </div>
             {/* Body Type Filter */}
-            <div>
-              <p className="text-sm font-medium text-gray-700 mb-1">
-                Body Type
-              </p>
-              <div className="space-y-1 max-h-50 overflow-y-auto">
-                {filterOptions.bodyTypes.map((type, idx) => (
-                  <label key={idx} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      className="mr-2"
-                      checked={bodyTypeFilter.includes(type)}
-                      onChange={() =>
-                        toggleFilter(type, "bodyType", bodyTypeFilter)
-                      }
-                    />
-                    <span className="text-gray-700">{type}</span>
-                  </label>
-                ))}
-              </div>
+          <div>
+            <p className="text-sm font-medium text-gray-700 mb-1">
+              Body Type
+            </p>
+            <div className="space-y-1 overflow-y-auto">
+              {(bodyTypeExpanded
+                ? filterOptions.bodyTypes
+                : filterOptions.bodyTypes.slice(0, 5)
+              ).map((type, idx) => (
+                <label key={idx} className="flex items-center">
+                  <input
+                    type="checkbox"
+                    className="mr-2"
+                    checked={bodyTypeFilter.includes(type)}
+                    onChange={() =>
+                      toggleFilter(type, "bodyType", bodyTypeFilter)
+                    }
+                  />
+                  <span className="text-gray-700">{type}</span>
+                </label>
+              ))}
+              {filterOptions.bodyTypes.length > 5 && (
+                <button
+                  className="flex items-center text-sm text-black-600 hover:underline mt-1"
+                  onClick={() => setBodyTypeExpanded((prev) => !prev)}
+                  type="button"
+                >
+                  {bodyTypeExpanded ? (
+                    <>
+                      Show Less
+                      {/* Up Arrow */}
+                      <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 15l-7-7-7 7" />
+                      </svg>
+                    </>
+                  ) : (
+                    <>
+                      Show More
+                      {/* Down Arrow */}
+                      <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
+          </div>
             {/* Drive Type Filter */}
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">
                 Drive Type
               </p>
-              <div className="space-y-1 max-h-50 overflow-y-auto">
+              <div className="space-y-1  overflow-y-auto">
                 {filterOptions.driveTypes.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input
@@ -353,7 +406,7 @@ function BrowsePage() {
               <p className="text-sm font-medium text-gray-700 mb-1">
                 Fuel Type
               </p>
-              <div className="space-y-1 max-h-50 overflow-y-auto">
+              <div className="space-y-1  overflow-y-auto">
                 {filterOptions.fuels.map((type, idx) => (
                   <label key={idx} className="flex items-center">
                     <input

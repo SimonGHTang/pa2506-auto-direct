@@ -39,12 +39,14 @@ function Login() {
 		    // store result.roles (array)
 		    Cookies.set('auto-direct-token', result.token, { expires: 1, secure: true });
 		    Cookies.set('auto-direct-userID', result.userID, { expires: 1, secure: true });
+        Cookies.set('auto-direct-firstName', result.firstName, { expires: 1, secure: true });
 
         // Save user info (including roles) in context
         setUser({
           userID: result.userID,
           roles: result.roles,
-          token: result.token
+          token: result.token,
+          firstName: result.firstName,
 
         });			
 
