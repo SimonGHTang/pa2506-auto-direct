@@ -383,7 +383,7 @@ const AddVehiclePage = () => {
               Vehicle Submitted!
             </h3>
             <img
-              src="../assets/pendingapproval.png"
+              src="../../public/assets/pendingapproval.png"
               alt="Pending Approval"
               title="Pendign Approval"
               className="w-12 h-12 mx-auto mb-3"

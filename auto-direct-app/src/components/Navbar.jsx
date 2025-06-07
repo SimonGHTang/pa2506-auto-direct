@@ -56,7 +56,7 @@ const Navbar = () => {
               <div className="flex items-center space-x-3 hover:bg-gray-200 inline-block rounded transition">
                 <Link to="/">
                   <img
-                    src={getImageUrl("../assets/logo.png")}
+                    src={getImageUrl("../../public/assets/logo.png")}
                     alt="Autos Direct"
                     className="h-8 w-auto"
                   />
@@ -123,7 +123,7 @@ const Navbar = () => {
                 className="focus:outline-none hidden md:block"
               >
                 <img
-                  src={getImageUrl("../assets/burgermenuicon.png")}
+                  src={getImageUrl("../../public/assets/burgermenuicon.png")}
                   alt="User"
                   className="h-8 w-8 hover:shadow-md cursor-pointer"
                 />

@@ -616,7 +616,7 @@ function CarDetailPage() {
             <div key={i} className="flex items-center">
               <div className="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center mr-2">
                 <img
-                  src={getImageUrl(`../assets/icons/${it.icon}`)}
+                  src={getImageUrl(`../../public/assets/icons/${it.icon}`)}
                   alt={it.label}
                   className="w-5 h-5"
                 />
@@ -682,7 +682,7 @@ function CarDetailPage() {
             >
               <div className="relative h-48 overflow-hidden">
                 <img
-                  src={getImageUrl(`../assets/${c.image[0]}`)}
+                  src={getImageUrl(`../../public/assets/${c.image[0]}`)}
                   alt={c.name}
                   className="absolute inset-0 w-full h-full object-cover transition-transform hover:scale-110"
                 />

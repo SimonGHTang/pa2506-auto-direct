@@ -287,7 +287,7 @@ function MyAdviceRequestsPage({ token }) {
                         className="hover:bg-gray-100 p-1 rounded"
                       >
                         <img
-                          src="../assets/speech_bubble.png"
+                          src="../../public/assets/speech_bubble.png"
                           alt="View question"
                           title="View question"
                           className="w-6 h-6"
@@ -336,7 +336,7 @@ function MyAdviceRequestsPage({ token }) {
                             })}
                           >
                             <img
-                              src="../assets/approve_icon.png"
+                              src="../../public/assets/approve_icon.png"
                               alt="Resolve Request"
                               title="Resolve Request"
                               className="w-6 h-6"

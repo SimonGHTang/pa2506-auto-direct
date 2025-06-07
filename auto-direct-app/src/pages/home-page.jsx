@@ -89,7 +89,7 @@ function HomePage() {
       <section
         className="w-full bg-cover bg-center text-white py-40 text-center"
         style={{
-          backgroundImage: `url(${getImageUrl("../assets/LEXUSLFA.jpg")})`,
+          backgroundImage: `url(${getImageUrl("../../public/assets/LEXUSLFA.jpg")})`,
         }}
       >
         <div className="max-w-5xl mx-auto p-6 bg-opacity-40 rounded-lg bg-black/70">
