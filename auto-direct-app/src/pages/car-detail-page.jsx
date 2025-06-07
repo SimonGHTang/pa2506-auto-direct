@@ -787,9 +787,9 @@ function CarDetailPage() {
             <div className="text-xs text-gray-500 mt-4">
               Disclaimer: By clicking the 'Send' button you acknowledge you have
               read and agree to abide by the Auto Direct&nbsp;
-              <a href="#" className="text-blue-600 underline">
+              <Link to="#" className="text-blue-600 underline">
                 Privacy Policy
-              </a>
+              </Link>
               . When you use this enquiry form your contact details will be
               forwarded to the seller so they can contact you directly.
             </div>
@@ -839,9 +839,9 @@ function CarDetailPage() {
             <div className="text-xs text-gray-500 mt-4">
               Disclaimer: By clicking the 'Send Message' button you acknowledge
               you have read and agree to abide by the Auto Direct{" "}
-              <a href="#" className="text-blue-600 underline">
+              <Link to="#" className="text-blue-600 underline">
                 Privacy Policy
-              </a>
+              </Link>
               . When you use this enquiry form your contact details will be
               forwarded to the seller so they can contact you directly.
             </div>
