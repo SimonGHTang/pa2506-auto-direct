@@ -682,7 +682,7 @@ function CarDetailPage() {
             >
               <div className="relative h-48 overflow-hidden">
                 <img
-                  src={getImageUrl(`../images/${c.image[0]}`)}
+                  src={getImageUrl(`../assets/${c.image[0]}`)}
                   alt={c.name}
                   className="absolute inset-0 w-full h-full object-cover transition-transform hover:scale-110"
                 />

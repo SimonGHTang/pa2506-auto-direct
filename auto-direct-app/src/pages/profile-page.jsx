@@ -123,7 +123,7 @@ const ProfilePage = () =>  {
           <div className="md:w-1/3 bg-gray-500 flex flex-col items-center justify-center p-6">
             <div>
               <img
-                src={getImageUrl("../images/avatarHolder.png")}
+                src={getImageUrl("../assets/avatarHolder.png")}
                 className="w-28 h-28 bg-gray-200 border-2 border-black rounded-full flex items-center justify-center text-sm text-gray-600 font-medium mb-4"
                 alt="avatar"
               />

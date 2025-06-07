@@ -239,7 +239,7 @@ function AdviceRequestQueue() {
                         className="hover:bg-gray-100 p-1 rounded"
                       >
                         <img
-                          src="http://localhost:5173/src/images/speech_bubble.png"
+                          src="../assets/speech_bubble.png"
                           alt="View question"
                           title="View question"
                           className="w-6 h-6"

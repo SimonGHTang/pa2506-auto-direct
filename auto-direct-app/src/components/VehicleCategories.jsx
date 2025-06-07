@@ -7,25 +7,25 @@ const categories = [
 	{
 		name: "Everyday and Convenience",
 		desc: "Cars that give you all you need for everyday living.",
-		image: getImageUrl('../images/hatch.png'),
+		image: getImageUrl('../assets/hatch.png'),
 		filter: { bodyType: ["Hatchback", "Sedan"] },
 	},
 	{
 		name: "Families and Road Trippers",
 		desc: "Cars with ample space for those who need to move people or pack heavy.",
-		image: getImageUrl('../images/suv.png'),
+		image: getImageUrl('../assets/suv.png'),
 		filter: { bodyType: ["SUV", "Wagon, Van"] },
 	},
 	{
 		name: "Work and Play",
 		desc: "Tough vehicles built for hard work during the week, and fun play on the weekend.",
-		image: getImageUrl('../images/ute.png'),
+		image: getImageUrl('../assets/ute.png'),
 		filter: { bodyType: ["Ute", "Cab Chassis, Van"] },
 	},
 	{
 		name: "Environmentally Conscious",
 		desc: "Electric vehicles for those with the environment in mind.",
-		image: getImageUrl('../images/tesla-model.png'),
+		image: getImageUrl('../assets/tesla-model.png'),
 		filter: { fuel: ["Electric"] }
 	},
 ];

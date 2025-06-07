@@ -420,7 +420,7 @@ function ManageVehiclesPage() {
                             className="hover:bg-gray-100"
                           >
                             <img
-                              src="http://localhost:5173/src/images/approve_icon.png"
+                              src="../assets/approve_icon.png"
                               alt="Approve Vehicle"
                               title="Approve Vehicle"
                               className="w-6 h-6"
@@ -431,7 +431,7 @@ function ManageVehiclesPage() {
                             className="hover:bg-gray-100"
                           >
                             <img
-                              src="http://localhost:5173/src/images/reject_icon.png"
+                              src="../assets/reject_icon.png"
                               alt="Reject Vehicle"
                               title="Reject Vehicle"
                               className="w-6 h-6"
@@ -444,7 +444,7 @@ function ManageVehiclesPage() {
                         className="hover:bg-gray-100"
                       >
                         <img
-                          src="http://localhost:5173/src/images/edit_icon.png"
+                          src="../assets/edit_icon.png"
                           alt="Edit Vehicle"
                           title="Edit Vehicle"
                           className="w-6 h-6"
@@ -455,7 +455,7 @@ function ManageVehiclesPage() {
                         className="hover:bg-gray-100"
                       >
                         <img
-                          src="http://localhost:5173/src/images/delete_icon.png"
+                          src="../assets/delete_icon.png"
                           alt="Delete Vehicle"
                           title="Delete Vehicle"
                           className="w-6 h-6"
@@ -817,7 +817,7 @@ function ManageVehiclesPage() {
               Vehicle Changes Submitted!
             </h3>
             <img
-              src="http://localhost:5173/src/images/pendingapproval.png"
+              src="../assets/pendingapproval.png"
               alt="Pending Approval"
               title="Pendign Approval"
               className="w-12 h-12 mx-auto mb-3"

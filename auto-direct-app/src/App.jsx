@@ -182,15 +182,17 @@ function App() {
 
           <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
             &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. |{" "}
-            <a href="/contact" className="text-blue-700 hover:underline">
-              Contact
-            </a>{" | "}
-            <a href="/privacy-policy" className="text-blue-700 hover:underline">
-              Privacy Policy
-            </a>{" | "}
-            <a href="/glossary" className="text-blue-700 hover:underline">
-              Glossary
-            </a>
+			<nav>
+				<a href="/contact" className="text-blue-700 hover:underline">
+				Contact
+				</a>{" | "}
+				<a href="/privacy-policy" className="text-blue-700 hover:underline">
+				Privacy Policy
+				</a>{" | "}
+				<a href="/glossary" className="text-blue-700 hover:underline">
+				Glossary
+				</a>
+			</nav>
           </footer>
         </div>
       </Router>
