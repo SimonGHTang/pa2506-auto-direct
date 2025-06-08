@@ -472,13 +472,21 @@ VALUES
 INSERT INTO vehicles (vehicleID, makeID, modelName, bodyType, fuel, driveType, cylinders, doors, description, price, colour, transmission, approvalStatus, deletedStatus)
 VALUES
 	('c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', '31cef30a-6d27-41af-b254-c8e1f467608f', 'Pajero Sport', 'SUV', 'Diesel', '4x4', 6, 4, 'Info', 59000, 'Red', 'Automatic', 'Approved', 'Active'),
-	('49e2b246-6b73-4155-8261-b630be438d23', 'fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', 'Polestar 2', 'Sedan', 'Electric', '4x4', '0', '4', 'Polestar 2', '54000', 'Grey', 'Automatic', 'Approved', 'Active');
+	('49e2b246-6b73-4155-8261-b630be438d23', 'fd5d0bf8-5081-48dc-ba5c-18628b6e2c00', 'Polestar 4', 'Sedan', 'Electric', '4x4', '0', '4', 'Polestar 4', '54000', 'Grey', 'Automatic', 'Approved', 'Active');
 
 INSERT INTO vehicle_images(imageID, vehicleID, path, imageOrder, altText, uploadedAt)
 VALUES
 	('1cd86305-33c4-42d6-859d-8b0dc1e95c7d', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217145-450598682.jpg', '1', NULL, '2025-05-27 17:33:44'),
 	('8b2c7651-dcd4-4fd9-b7bd-e7ea638dc6f7', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217146-925386797.avif', '2', NULL, '2025-05-27 17:33:44'),
-	('c7390fcb-0b71-4ec3-b188-a4dbd2b85f45', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217152-378043651.webp', '3', NULL, '2025-05-27 17:33:44');
+	('c7390fcb-0b71-4ec3-b188-a4dbd2b85f45', 'c98cb7ed-b00f-4180-9ed8-a5be2cb2e8b5', 'images-1748331217152-378043651.webp', '3', NULL, '2025-05-27 17:33:44'),
+	('2ebefdba-01cc-4efc-a046-46f06287e83e', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614755-55740639.png', '1', NULL, '2025-05-27 17:33:44'),
+	('7c748c59-4421-4263-9a7b-c18bf6ded6c9', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614757-613145342.png', '2', NULL, '2025-05-27 17:33:44'),
+	('6e1acdb3-5193-484b-8971-914193ceec38', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614758-237755857.png', '3', NULL, '2025-05-27 17:33:44'),
+	('86796291-01b7-409a-8e2a-914e83f6266f', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614760-711648236.png', '4', NULL, '2025-05-27 17:33:44'),
+	('802932b0-7140-448d-887a-9ddda8d3e0e8', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614761-735032226.png', '5', NULL, '2025-05-27 17:33:44'),
+	('4a9b7a6f-0a95-4056-8ec4-72ca4a992c64', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614763-411196397.png', '6', NULL, '2025-05-27 17:33:44'),
+	('9bf78bc8-819c-4388-8e65-f71e7013fbf7', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748600614764-323294464.png', '7', NULL, '2025-05-27 17:33:44'),
+	('da859f91-814e-4014-aa3a-7d06a3204a72', '49e2b246-6b73-4155-8261-b630be438d23', 'images-1748945790382-290372374.png', '8', NULL, '2025-05-27 17:33:44');
 
 INSERT INTO dealers (dealerID, manufacturerID, dealerName, address, latitude, longitude)
 VALUES

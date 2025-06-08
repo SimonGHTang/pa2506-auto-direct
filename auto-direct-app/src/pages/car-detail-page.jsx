@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 import { Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import api from "../data/api-calls";
 
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
@@ -37,10 +38,10 @@ function CarDetailPage() {
 
     // Handle route depending on if the vehicle is a favourite or not
     if (isCurrentlyFavourite) {
-      route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      route = api + `/vehicle/save-vehicle/remove`;
       method = "POST";
     } else {
-      route = `http://localhost:3000/vehicle/save-vehicle/add`;
+      route = api + `/vehicle/save-vehicle/add`;
       method = "POST";
     }
 
@@ -89,7 +90,7 @@ function CarDetailPage() {
   const fetchManufacturers = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3000/manage-dealerships/manufacturers-simple"
+        api + "/manage-dealerships/manufacturers-simple"
       );
       const data = await response.json();
       setManufacturers(data.manufacturers || []);
@@ -102,7 +103,7 @@ function CarDetailPage() {
   const fetchDealerships = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3000/manage-dealerships/manage"
+        api + "/manage-dealerships/manage"
       );
       const data = await response.json();
       setDealerships(data.dealerships || []);
@@ -113,7 +114,7 @@ function CarDetailPage() {
 
   // Fetch car info, dealerships, and manufacturers on mount or when ID changes
   useEffect(() => {
-    fetch(`http://localhost:3000/vehicle/vehicle-information/${id}`)
+    fetch(api + `/vehicle/vehicle-information/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setCar(data.vehicle);
@@ -132,7 +133,7 @@ function CarDetailPage() {
         // Only fetch if user is logged in and userID is available
         try {
           const savedVehiclesRes = await fetch(
-            `http://localhost:3000/vehicle/saved-vehicles/`,
+            api + `/vehicle/saved-vehicles/`,
             {
               headers: {
                 Authorization: token,
@@ -229,7 +230,7 @@ function CarDetailPage() {
     e.preventDefault();
 
     const adviceResponse = fetch(
-      "http://localhost:3000/vehicle/request-advice",
+      api + "/vehicle/request-advice",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -256,7 +257,7 @@ function CarDetailPage() {
     e.preventDefault();
     setPurchaseForm({ email: "" });
 	
-	fetch('http://localhost:3000/purchases/purchase', {
+	fetch(api + '/purchases/purchase', {
 		method: 'POST', 
 		headers: {"Content-Type": "application/json", 'Authorization': token}, 
 		body: JSON.stringify({vehicleID: car.vehicleID, notes: purchaseForm.notes})
@@ -343,7 +344,7 @@ function CarDetailPage() {
         {/* Image Carousel */}
         <div className="relative w-full">
           <img
-            src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
+            src={api + `/vehicle-images/${images[currentImageIndex]?.path}`}
             alt={car.name}
             className="w-full h-[400px] object-cover rounded-xl shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
             onClick={handleImageClick}
@@ -392,7 +393,7 @@ function CarDetailPage() {
             {images.map((img, idx) => (
               <img
                 key={idx}
-                src={`http://localhost:3000/vehicle-images/${img.path}`}
+                src={api + `/vehicle-images/${img.path}`}
                 alt={`Thumb ${idx + 1}`}
                 onClick={() => handleThumbnailClick(idx)}
                 className={`w-20 h-14 object-cover rounded cursor-pointer border ${
@@ -490,7 +491,7 @@ function CarDetailPage() {
             {/* Close button */}
             <button
               onClick={() => setIsLightboxOpen(false)}
-              className="absolute -top-2 -right-2 z-10 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
+              className="absolute -top-6 -right-6 z-10 bg-white/20 hover:bg-white/30 text-white rounded-full p-2 transition-colors"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -509,7 +510,7 @@ function CarDetailPage() {
 
             {/* Main lightbox image */}
             <img
-              src={`http://localhost:3000/vehicle-images/${images[currentImageIndex]?.path}`}
+              src={api + `/vehicle-images/${images[currentImageIndex]?.path}`}
               alt={car.name}
               className="max-w-full max-h-[80vh] object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}
@@ -523,7 +524,7 @@ function CarDetailPage() {
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
+                  className="absolute -left-12 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -544,7 +545,7 @@ function CarDetailPage() {
                     e.stopPropagation();
                     handleNext();
                   }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
+                  className="absolute -right-12 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white rounded-full p-3 transition-colors"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -564,17 +565,17 @@ function CarDetailPage() {
             )}
 
             {/* Image counter */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
               {currentImageIndex + 1} / {images.length}
             </div>
 
             {/* Thumbnail navigation in lightbox */}
             {images.length > 1 && (
-              <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex gap-2 max-w-full overflow-x-auto px-4">
+              <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 flex max-w-max w-full gap-2 px-4">
                 {images.map((img, idx) => (
                   <img
                     key={idx}
-                    src={`http://localhost:3000/vehicle-images/${img.path}`}
+                    src={api + `/vehicle-images/${img.path}`}
                     alt={`Thumb ${idx + 1}`}
                     onClick={(e) => {
                       e.stopPropagation();

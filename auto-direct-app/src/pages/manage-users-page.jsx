@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Cookies from 'js-cookie';
 import UserRow from "../components/user-row"
+import api from "../data/api-calls";
 
 function ManageUsersPage() {
   const [users, setUsers] = useState([]);
@@ -9,7 +10,7 @@ function ManageUsersPage() {
 
   useEffect(() => {
 	const token = Cookies.get("auto-direct-token");
-	fetch('http://localhost:3000/admin/users', {method: 'GET', headers: {'Authorization': token} })
+	fetch(api + '/admin/users', {method: 'GET', headers: {'Authorization': token} })
 	.then((res) => { return res.json() })
 	.then((data) => {
 		setUsers(data.users);
@@ -18,7 +19,7 @@ function ManageUsersPage() {
 
   const handleSaveClick = (user) => {
 	const token = Cookies.get("auto-direct-token");
-	fetch('http://localhost:3000/admin/updateUser', 
+	fetch(api + '/admin/updateUser', 
 		{
 			method: 'PUT', 
 			headers: {"Content-Type": "application/json", "Authorization": token}, 
@@ -39,7 +40,7 @@ function ManageUsersPage() {
     );
     if (!confirmed) return;
 	const token = Cookies.get("auto-direct-token");
-	fetch('http://localhost:3000/admin/disableUser', 
+	fetch(api + '/admin/disableUser', 
 		{
 			method: 'PUT', 
 			headers: {"Content-Type": "application/json", "Authorization": token}, 

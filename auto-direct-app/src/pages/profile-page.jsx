@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
 import getImageUrl from "../components/getImageUrl";
+import api from "../data/api-calls";
 
 const ProfilePage = () =>  {
   const [profileData, setProfileData] = useState(null);
@@ -21,7 +22,7 @@ const ProfilePage = () =>  {
   // Fetch profile on load
   useEffect(() => {
     const token = Cookies.get("auto-direct-token");
-    fetch('http://localhost:3000/user/profile', {
+    fetch(api + '/user/profile', {
       method: 'GET',
       headers: {
         'Authorization': token,
@@ -78,7 +79,7 @@ const ProfilePage = () =>  {
         if (body[key] === undefined) body[key] = "";
       }
 
-      const response = await fetch('http://localhost:3000/user/user', {
+      const response = await fetch(api + '/user/user', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -90,7 +91,7 @@ const ProfilePage = () =>  {
       if (!response.ok) throw new Error("Failed to update profile.");
 
       // Get updated profile from server
-      const updatedRes = await fetch('http://localhost:3000/user/profile', {
+      const updatedRes = await fetch(api + '/user/profile', {
         method: 'GET',
         headers: { 'Authorization': token },
       });

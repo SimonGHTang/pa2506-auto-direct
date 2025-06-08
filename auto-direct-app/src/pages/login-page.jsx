@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Cookies from 'js-cookie';
 import { useNavigate } from "react-router-dom"; // Import useNavigate
 import { useUser } from "../contexts/UserContext"; // Import your UserContext
+import api from "../data/api-calls";
 
 function Login() {
 	const [formData, setFormData] = useState({
@@ -25,7 +26,7 @@ function Login() {
     setErrorMessage(""); // Clear any previous error
 
     try {
-      const response = await fetch("http://localhost:3000/user/login", {
+      const response = await fetch(api + "/user/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

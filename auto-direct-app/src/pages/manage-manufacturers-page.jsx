@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
 import ManufacturerRow from "../components/manufacturer-row"
+import api from "../data/api-calls";
 
 function ManageManufacturersPage() {
   const [manufacturers, setManufacturers] = useState([]);
@@ -8,7 +9,7 @@ function ManageManufacturersPage() {
 
 	useEffect(() => {
 		const token = Cookies.get("auto-direct-token");
-		fetch('http://localhost:3000/manufacturer/manufacturers', {method: 'GET', headers: {'Authorization': token} })
+		fetch(api + '/manufacturer/manufacturers', {method: 'GET', headers: {'Authorization': token} })
 			.then((res) => { return res.json() })
 			.then((data) => { 
 				const dbData = data.result.map(m => { return { ...m, edit: false }});
@@ -19,14 +20,14 @@ function ManageManufacturersPage() {
 	const handleSaveClick = (m, isNew) => {
 		const token = Cookies.get("auto-direct-token");
 		if (isNew) {
-			fetch('http://localhost:3000/manufacturer/create', {method: 'POST', headers: {"Content-Type": "application/json", 'Authorization': token}, 
+			fetch(api + '/manufacturer/create', {method: 'POST', headers: {"Content-Type": "application/json", 'Authorization': token}, 
 				body: JSON.stringify({manufacturer: m})})
 			.then((res) => { 
 				let data = res.json(); 
 				if (res.status != 200) window.alert('error adding: ' + data.error);
 			});
 		} else {
-			fetch('http://localhost:3000/manufacturer/update', {method: 'PUT', headers: {"Content-Type": "application/json", 'Authorization': token}, 
+			fetch(api + '/manufacturer/update', {method: 'PUT', headers: {"Content-Type": "application/json", 'Authorization': token}, 
 				body: JSON.stringify({manufacturer: m})})
 			.then((res) => { 
 				let data = res.json(); 
@@ -52,7 +53,7 @@ function ManageManufacturersPage() {
 		);
 		if (!confirmed) return;
 		const token = Cookies.get("auto-direct-token");
-		fetch('http://localhost:3000/manufacturer/toggleStatus', 
+		fetch(api + '/manufacturer/toggleStatus', 
 			{
 				method: 'PUT', 
 				headers: {"Content-Type": "application/json", "Authorization": token}, 

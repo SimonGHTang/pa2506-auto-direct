@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
+import api from "../data/api-calls";
 
 function MyAdviceRequestsPage({ token }) {
   const [adviceRequests, setAdviceRequests] = useState([]);
@@ -24,10 +25,10 @@ function MyAdviceRequestsPage({ token }) {
 
     switch (status) {
       case "in-progress":
-        adviceRequestAPI = "http://localhost:3000/admin/my-requests/in-progress";
+        adviceRequestAPI = api + "/admin/my-requests/in-progress";
         break;
       case "completed":
-        adviceRequestAPI = "http://localhost:3000/admin/my-requests/completed";
+        adviceRequestAPI = api + "/admin/my-requests/completed";
         break;
     }
 
@@ -118,7 +119,7 @@ function MyAdviceRequestsPage({ token }) {
   // Get list of employees for drop-down
 
   useEffect(() => {
-    fetch("http://localhost:3000/admin/advice-requests/employees")
+    fetch(api + "/admin/advice-requests/employees")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
@@ -132,7 +133,7 @@ function MyAdviceRequestsPage({ token }) {
   }, []);
 
   const handleAssignEmployee = (requestID, employeeID) => {
-    fetch(`http://localhost:3000/admin/advice-requests/assign/`, {
+    fetch(api + `/admin/advice-requests/assign/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -184,7 +185,7 @@ function MyAdviceRequestsPage({ token }) {
   const handleConfirmResolve = async () => {
 
     try {
-      const res = await fetch(`http://localhost:3000/admin/my-requests/close/`, {
+      const res = await fetch(api + `/admin/my-requests/close/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

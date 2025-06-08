@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
 import Cookies from 'js-cookie';
+import api from "../data/api-calls";
 
 function SavedCarsPage() {
   const [cars, setCars] = useState([]);
@@ -22,7 +23,7 @@ function SavedCarsPage() {
           return;
         }
 
-        const res = await fetch("http://localhost:3000/vehicle/saved-vehicles/", {
+        const res = await fetch(api + "/vehicle/saved-vehicles/", {
           headers: {
             'Authorization': token
           }
@@ -55,7 +56,7 @@ function SavedCarsPage() {
     }
 
     try {
-      const route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      const route = api + `/vehicle/save-vehicle/remove`;
       const method = 'POST';
 
       const response = await fetch(route, {
@@ -104,7 +105,7 @@ function SavedCarsPage() {
                 >
                   <Link to={`/car/${car.vehicleID}`} className="relative w-full h-56 overflow-hidden">
                     <img
-                      src={`http://localhost:3000/vehicle-images/${car.mainImage}`}
+                      src={api + `/vehicle-images/${car.mainImage}`}
                       alt={car.modelName}
                       className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-110"
                     />

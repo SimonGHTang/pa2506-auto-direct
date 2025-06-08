@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import getImageUrl from "../components/getImageUrl";
 import VehicleCategories from "../components/VehicleCategories";
 import MultiSelectDropdown from '../components/MultiSelectDropdown';
+import api from "../data/api-calls";
 
 function HomePage() {
   const [makes, setMakes] = useState([]);
@@ -21,7 +22,7 @@ function HomePage() {
     const fetchMakes = async () => {
       try {
         // Utilise Simon's getMakes service/API
-        const response = await fetch("http://localhost:3000/vehicle/makes");
+        const response = await fetch(api + "/vehicle/makes");
         if (!response.ok) {
           throw new Error(`Error retrieving Makes: ${response.status}`);
         }

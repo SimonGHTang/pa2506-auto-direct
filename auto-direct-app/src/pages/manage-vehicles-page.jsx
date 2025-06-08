@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Dropzone from "../components/Dropzone";
+import api from "../data/api-calls";
 
 function ManageVehiclesPage() {
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ function ManageVehiclesPage() {
   const handleEdit = async (car) => {
     try {
       const response = await fetch(
-        `http://localhost:3000/vehicle/vehicle-information/${car.vehicleID}`
+        api + `/vehicle/vehicle-information/${car.vehicleID}`
       );
       if (!response.ok) throw new Error("Vehicle not found");
       const data = await response.json();
@@ -93,7 +94,7 @@ function ManageVehiclesPage() {
       const transformedImages = images.map((image, index) => ({
         id: image.imageID,
         imageID: image.imageID,
-        preview: "http://localhost:3000/vehicle-images/" + image.path,
+        preview: api + "/vehicle-images/" + image.path,
         path: image.path,
         imageOrder: image.imageOrder,
         isExisting: true,
@@ -171,7 +172,7 @@ function ManageVehiclesPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/vehicle/edit-vehicle/${vehicleID}`,
+        api + `/vehicle/edit-vehicle/${vehicleID}`,
         {
           method: "PUT",
           body: formData,
@@ -194,7 +195,7 @@ function ManageVehiclesPage() {
   };
 
   useEffect(() => {
-    fetch("http://localhost:3000/vehicle/manage-vehicles")
+    fetch(api + "/vehicle/manage-vehicles")
       .then((res) => res.json())
       .then((data) => setCars(data))
       .catch((err) => console.error("Error fetching cars:", err));
@@ -211,10 +212,10 @@ function ManageVehiclesPage() {
   const fetchVehicles = async (term = "") => {
     try {
       const url = term
-        ? `http://localhost:3000/vehicle/manage-vehicles?q=${encodeURIComponent(
+        ? api + `/vehicle/manage-vehicles?q=${encodeURIComponent(
             term
           )}`
-        : "http://localhost:3000/vehicle/manage-vehicles";
+        : api + "/vehicle/manage-vehicles";
       const res = await fetch(url);
       const data = await res.json();
       setCars(data);
@@ -248,7 +249,7 @@ function ManageVehiclesPage() {
     console.log("Approving:", car);
     try {
       const response = await fetch(
-        `http://localhost:3000/vehicle/manage-vehicles/approve/${car.vehicleID}`,
+        api + `/vehicle/manage-vehicles/approve/${car.vehicleID}`,
         {
           method: "POST",
         }
@@ -270,7 +271,7 @@ function ManageVehiclesPage() {
     console.log("Rejecting:", car);
     try {
       const response = await fetch(
-        `http://localhost:3000/vehicle/manage-vehicles/reject/${car.vehicleID}`,
+        api + `/vehicle/manage-vehicles/reject/${car.vehicleID}`,
         {
           method: "POST",
         }
@@ -300,7 +301,7 @@ function ManageVehiclesPage() {
     console.log("Confirmed Deleting:", carToDelete);
     try {
       const response = await fetch(
-        `http://localhost:3000/vehicle/manage-vehicles/delete/${carToDelete.vehicleID}`,
+        api + `/vehicle/manage-vehicles/delete/${carToDelete.vehicleID}`,
         {
           method: "POST",
         }

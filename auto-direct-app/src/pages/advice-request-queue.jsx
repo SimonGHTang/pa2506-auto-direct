@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
+import api from "../data/api-calls";
 
 function AdviceRequestQueue() {
   const [adviceRequests, setAdviceRequests] = useState([]);
@@ -22,13 +23,13 @@ function AdviceRequestQueue() {
 
     switch (status) {
       case "unassigned":
-        adviceRequestAPI = "http://localhost:3000/admin/advice-requests/unassigned";
+        adviceRequestAPI = api + "/admin/advice-requests/unassigned";
         break;
       case "in-progress":
-        adviceRequestAPI = "http://localhost:3000/admin/advice-requests/in-progress";
+        adviceRequestAPI = api + "/admin/advice-requests/in-progress";
         break;
       case "completed":
-        adviceRequestAPI = "http://localhost:3000/admin/advice-requests/completed";
+        adviceRequestAPI = api + "/admin/advice-requests/completed";
         break;
     }
 
@@ -99,7 +100,7 @@ function AdviceRequestQueue() {
 
   // Get the employees for the assignment dropdown
   useEffect(() => {
-    fetch("http://localhost:3000/admin/advice-requests/employees")
+    fetch(api + "/admin/advice-requests/employees")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
@@ -113,7 +114,7 @@ function AdviceRequestQueue() {
   }, []);
 
   const handleAssignEmployee = (requestID, employeeID) => {
-    fetch(`http://localhost:3000/admin/advice-requests/assign/`, {
+    fetch(api + `/admin/advice-requests/assign/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

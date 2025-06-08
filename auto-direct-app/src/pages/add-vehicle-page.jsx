@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Dropzone from "../components/Dropzone";
 import { useNavigate } from "react-router-dom";
+import api from "../data/api-calls";
 
 const AddVehiclePage = () => {
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ const AddVehiclePage = () => {
 
     try {
       const response = await fetch(
-        "http://localhost:3000/vehicle/add-vehicle",
+        api + "/vehicle/add-vehicle",
         {
           method: "POST",
           body: submittedData,
@@ -91,7 +92,7 @@ const AddVehiclePage = () => {
   };
 
   useEffect(() => {
-    fetch("http://localhost:3000/vehicle/makes")
+    fetch(api + "/vehicle/makes")
       .then((res) => res.json())
       .then((data) => {
         setMakes(data.makes);
