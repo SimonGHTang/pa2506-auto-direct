@@ -74,10 +74,10 @@ const RegisterPage = () => {
       // CHANGED: use Cookies and not localStorage so Navbar works instantly
       if (loginResponse.ok && loginResult.token) {
         // ADDED: Save token and userID to cookies for Navbar to detect login immediately
-        Cookies.set("auto-direct-token", loginResult.token, { expires: 1, secure: true });
-        Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1, secure: true });
-        Cookies.set("auto-direct-roles", JSON.stringify(loginResult.roles), { expires: 1, secure: true });
-        Cookies.set("auto-direct-firstName", loginResult.firstName, { expires: 1, secure: true });
+        Cookies.set("auto-direct-token", loginResult.token, { expires: 1 });
+        Cookies.set("auto-direct-userID", loginResult.userID, { expires: 1 });
+        Cookies.set("auto-direct-roles", JSON.stringify(loginResult.roles), { expires: 1 });
+        Cookies.set("auto-direct-firstName", loginResult.firstName, { expires: 1 });
 
         // Update user context immediately!
         setUser({
