@@ -37,7 +37,7 @@ function Dropzone({ className, files, setFiles }) {
         className="bg-gray-100 border-2 border-gray-400 p-6 text-center rounded-md cursor-pointer"
       >
         <input {...getInputProps()} />
-        <img src="/src/images/upload-icon.png" width="50" height="50" className="mx-auto"/>
+        <img src="/public/assets/upload-icon.png" width="50" height="50" className="mx-auto"/>
         <br></br>
         {isDragActive ? (
           <p>Drop the images here ...</p>
@@ -90,7 +90,7 @@ function Dropzone({ className, files, setFiles }) {
                     onClick={() => removeFile(file.id)}
                     >
                     <img
-                        src="/src/images/remove-icon.png"
+                        src="/public/assets/remove-icon.png"
                         alt="Remove"
                         className="w-5 h-5"
                     />

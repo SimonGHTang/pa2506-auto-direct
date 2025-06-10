@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../data/api-calls";
 
 function ApproveVehiclesPage() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ function ApproveVehiclesPage() {
   */
 
   useEffect(() => {
-    fetch("http://localhost:3000/vehicle/manage-vehicles")
+    fetch(api + "/vehicle/manage-vehicles")
       .then((res) => {
         if (!res.ok) {
           throw new Error("Failed to fetch vehicles");

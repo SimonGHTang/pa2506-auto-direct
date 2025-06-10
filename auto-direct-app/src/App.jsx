@@ -2,7 +2,7 @@
 // This is a React application with Tailwind CSS that serves as a prototype for an online car dealership platform.
 
 import { createContext, useContext } from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Dropzone from "./components/Dropzone";
@@ -182,15 +182,15 @@ function App() {
 
           <footer className="mt-16 py-6 text-center text-gray-600 text-sm font-sans">
             &copy; {new Date().getFullYear()} Autos Direct. All rights reserved. |{" "}
-            <a href="/contact" className="text-blue-700 hover:underline">
-              Contact
-            </a>{" | "}
-            <a href="/privacy-policy" className="text-blue-700 hover:underline">
-              Privacy Policy
-            </a>{" | "}
-            <a href="/glossary" className="text-blue-700 hover:underline">
-              Glossary
-            </a>
+				<Link to="/contact" className="text-blue-700 hover:underline">
+				Contact
+				</Link>{" | "}
+				<Link to="/privacy-policy" className="text-blue-700 hover:underline">
+				Privacy Policy
+				</Link>{" | "}
+				<Link to="/glossary" className="text-blue-700 hover:underline">
+				Glossary
+				</Link>
           </footer>
         </div>
       </Router>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
 import getImageUrl from "../components/getImageUrl";
+import api from "../data/api-calls";
 
 const ProfilePage = () =>  {
   const [profileData, setProfileData] = useState(null);
@@ -21,7 +22,7 @@ const ProfilePage = () =>  {
   // Fetch profile on load
   useEffect(() => {
     const token = Cookies.get("auto-direct-token");
-    fetch('http://localhost:3000/user/profile', {
+    fetch(api + '/user/profile', {
       method: 'GET',
       headers: {
         'Authorization': token,
@@ -78,7 +79,7 @@ const ProfilePage = () =>  {
         if (body[key] === undefined) body[key] = "";
       }
 
-      const response = await fetch('http://localhost:3000/user/user', {
+      const response = await fetch(api + '/user/user', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -90,7 +91,7 @@ const ProfilePage = () =>  {
       if (!response.ok) throw new Error("Failed to update profile.");
 
       // Get updated profile from server
-      const updatedRes = await fetch('http://localhost:3000/user/profile', {
+      const updatedRes = await fetch(api + '/user/profile', {
         method: 'GET',
         headers: { 'Authorization': token },
       });
@@ -123,7 +124,7 @@ const ProfilePage = () =>  {
           <div className="md:w-1/3 bg-gray-500 flex flex-col items-center justify-center p-6">
             <div>
               <img
-                src={getImageUrl("../images/avatarHolder.png")}
+                src={getImageUrl("../../public/assets/avatarHolder.png")}
                 className="w-28 h-28 bg-gray-200 border-2 border-black rounded-full flex items-center justify-center text-sm text-gray-600 font-medium mb-4"
                 alt="avatar"
               />

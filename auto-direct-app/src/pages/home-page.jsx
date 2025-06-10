@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import getImageUrl from "../components/getImageUrl";
 import VehicleCategories from "../components/VehicleCategories";
 import MultiSelectDropdown from '../components/MultiSelectDropdown';
+import api from "../data/api-calls";
 
 function HomePage() {
   const [makes, setMakes] = useState([]);
@@ -21,7 +22,7 @@ function HomePage() {
     const fetchMakes = async () => {
       try {
         // Utilise Simon's getMakes service/API
-        const response = await fetch("http://localhost:3000/vehicle/makes");
+        const response = await fetch(api + "/vehicle/makes");
         if (!response.ok) {
           throw new Error(`Error retrieving Makes: ${response.status}`);
         }
@@ -89,7 +90,7 @@ function HomePage() {
       <section
         className="w-full bg-cover bg-center text-white py-40 text-center"
         style={{
-          backgroundImage: `url(${getImageUrl("../images/LEXUSLFA.jpg")})`,
+          backgroundImage: `url(${getImageUrl("../../public/assets/LEXUSLFA.jpg")})`,
         }}
       >
         <div className="max-w-5xl mx-auto p-6 bg-opacity-40 rounded-lg bg-black/70">

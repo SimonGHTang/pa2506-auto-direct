@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Dropzone from "../components/Dropzone";
 import { useNavigate } from "react-router-dom";
+import api from "../data/api-calls";
 
 const AddVehiclePage = () => {
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ const AddVehiclePage = () => {
 
     try {
       const response = await fetch(
-        "http://localhost:3000/vehicle/add-vehicle",
+        api + "/vehicle/add-vehicle",
         {
           method: "POST",
           body: submittedData,
@@ -91,7 +92,7 @@ const AddVehiclePage = () => {
   };
 
   useEffect(() => {
-    fetch("http://localhost:3000/vehicle/makes")
+    fetch(api + "/vehicle/makes")
       .then((res) => res.json())
       .then((data) => {
         setMakes(data.makes);
@@ -383,7 +384,7 @@ const AddVehiclePage = () => {
               Vehicle Submitted!
             </h3>
             <img
-              src="http://localhost:5173/src/images/pendingapproval.png"
+              src="../../public/assets/pendingapproval.png"
               alt="Pending Approval"
               title="Pendign Approval"
               className="w-12 h-12 mx-auto mb-3"

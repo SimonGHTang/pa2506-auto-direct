@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
 import Cookies from "js-cookie";
+import api from "../data/api-calls";
 
 // Hardcoded options for filters (edit these to what you want available by default)
 const TRANSMISSION_OPTIONS = ["Automatic", "Manual"];
@@ -69,10 +70,10 @@ function BrowsePage() {
 
     // Handle route dpeending on if the vehicle is a favourite or not
     if (isCurrentlyFavourite) {
-      route = `http://localhost:3000/vehicle/save-vehicle/remove`;
+      route = api + `/vehicle/save-vehicle/remove`;
       method = "POST";
     } else {
-      route = `http://localhost:3000/vehicle/save-vehicle/add`;
+      route = api + `/vehicle/save-vehicle/add`;
       method = "POST";
     }
 
@@ -124,7 +125,7 @@ function BrowsePage() {
       queryParams.get("driveType")?.split(",").filter(Boolean) || []
     );
 
-    fetch("http://localhost:3000/vehicle/browse-vehicles")
+    fetch(api + "/vehicle/browse-vehicles")
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
         return res.json();
@@ -167,7 +168,7 @@ function BrowsePage() {
   const fetchCars = useCallback(async () => {
     try {
       // Build the URL directly from the current location.search
-      const url = `http://localhost:3000/vehicle/browse-vehicles${location.search}`;
+      const url = api + `/vehicle/browse-vehicles${location.search}`;
       const res = await fetch(url);
       const data = await res.json();
       setCars(data);
@@ -187,7 +188,7 @@ function BrowsePage() {
     }
 
     try {
-      const res = await fetch("http://localhost:3000/vehicle/saved-vehicles/", {
+      const res = await fetch(api + "/vehicle/saved-vehicles/", {
         headers: {
           Authorization: token,
         },
@@ -440,7 +441,7 @@ function BrowsePage() {
                     className="relative w-full h-56 overflow-hidden"
                   >
                     <img
-                      src={`http://localhost:3000/vehicle-images/${car.mainImage}`}
+                      src={api + `/vehicle-images/${car.mainImage}`}
                       alt={car.modelName}
                       className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-110"
                     />

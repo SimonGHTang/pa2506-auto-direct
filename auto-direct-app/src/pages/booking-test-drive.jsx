@@ -58,7 +58,7 @@ function TestDrivePage() {
       {/* Car Info */}
       <div className="bg-white shadow rounded-lg p-6 mb-8 flex flex-col sm:flex-row items-center gap-4">
         <img
-          src={getImageUrl(`../images/${car.image[0]}`)}
+          src={getImageUrl(`../assets/${car.image[0]}`)}
           alt={car.modelName}
           className="w-32 h-20 object-cover rounded border"
         />

@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import Cookies from 'js-cookie';
-import PurchaseRow from "../components/purchase-row"
+import PurchaseRow from "../components/purchase-row";
+import api from "../data/api-calls";
 
 function UserPurchasePage() {
   const [purchases, setPurchases] = useState([]);
 
 	useEffect(() => {
 		const token = Cookies.get("auto-direct-token");
-		fetch('http://localhost:3000/purchases/my-purchases', {method: 'GET', headers: {'Authorization': token} })
+		fetch(api + '/purchases/my-purchases', {method: 'GET', headers: {'Authorization': token} })
 			.then((res) => { return res.json() })
 			.then((data) => { 
 				setPurchases(data.result);
@@ -16,7 +17,7 @@ function UserPurchasePage() {
 
 	const handleSaveClick = (p) => {
 		const token = Cookies.get("auto-direct-token");
-		fetch('http://localhost:3000/purchases/manage-user-purchase', {method: 'PUT', headers: {"Content-Type": "application/json", 'Authorization': token}, 
+		fetch(api + '/purchases/manage-user-purchase', {method: 'PUT', headers: {"Content-Type": "application/json", 'Authorization': token}, 
 			body: JSON.stringify({purchase: p})})
 		.then((res) => { 
 			let data = res.json(); 
@@ -30,7 +31,7 @@ function UserPurchasePage() {
 		);
 		if (!confirmed) return;
 		const token = Cookies.get("auto-direct-token");
-		fetch('http://localhost:3000/purchases/cancel-purchase', 
+		fetch(api + '/purchases/cancel-purchase', 
 			{
 				method: 'PUT', 
 				headers: {"Content-Type": "application/json", "Authorization": token}, 

@@ -9,10 +9,10 @@ const manufacturerRow = ({manufacturerData, handleSave, handleToggleStatus, canc
 		setM({ ...m, [e.target.name]: e.target.value });
 	};
 
-	const toggleEdit = () => {newM ? cancelAdd(m.manufacturerID) : newMsetIsEditing(!isEditing)};
+	const toggleEdit = () => {newM ? cancelAdd(m.manufacturerID) : setIsEditing(!isEditing)};
 
 	const handleSaveClick = () => {
-		toggleEdit();
+		setIsEditing(!isEditing);
 		handleSave(m, newM);
 	}
 

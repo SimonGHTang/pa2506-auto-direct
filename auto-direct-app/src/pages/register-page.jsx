@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom"; // added navigate
 import Cookies from "js-cookie";
 import { useUser } from "../contexts/UserContext"; 
+import api from "../data/api-calls";
 
 
 //function RegisterPage() {
@@ -40,7 +41,7 @@ const RegisterPage = () => {
 
     try {
       //  register user
-      const response = await fetch("http://localhost:3000/user/register", {
+      const response = await fetch(api + "/user/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -58,7 +59,7 @@ const RegisterPage = () => {
       console.log("Registration successful");
 
       // login user right after registration
-      const loginResponse = await fetch("http://localhost:3000/user/login", {
+      const loginResponse = await fetch(api + "/user/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import api from "../data/api-calls";
 
 function ManageDealershipsPage() {
   // State for all dealerships
@@ -36,7 +37,7 @@ function ManageDealershipsPage() {
     setIsLoadingManufacturers(true);
     try {
       const response = await fetch(
-        "http://localhost:3000/manage-dealerships/manufacturers-simple"
+        api + "/manage-dealerships/manufacturers-simple"
       );
 
       if (!response.ok) {
@@ -65,7 +66,7 @@ function ManageDealershipsPage() {
   const fetchDealerships = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3000/manage-dealerships/manage"
+        api + "/manage-dealerships/manage"
       );
       const data = await response.json();
       setDealerships(data.dealerships || []);
@@ -133,7 +134,7 @@ function ManageDealershipsPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/manage-dealerships/update/${editingId}`,
+        api + `/manage-dealerships/update/${editingId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -188,7 +189,7 @@ function ManageDealershipsPage() {
       };
 
       const response = await fetch(
-        "http://localhost:3000/manage-dealerships/add",
+        api + "/manage-dealerships/add",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -233,7 +234,7 @@ function ManageDealershipsPage() {
     if (window.confirm("Are you sure you want to delete this dealership?")) {
       try {
         const response = await fetch(
-          `http://localhost:3000/manage-dealerships/delete/${id}`,
+          api + `/manage-dealerships/delete/${id}`,
           { method: "DELETE" }
         );
 

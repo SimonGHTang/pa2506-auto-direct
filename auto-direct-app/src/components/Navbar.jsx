@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import getImageUrl from "./getImageUrl";
 import { useUser } from "../contexts/UserContext";
 import { ChevronDown } from "lucide-react";
@@ -54,42 +54,42 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-5 ">
               <div className="flex items-center space-x-3 hover:bg-gray-200 inline-block rounded transition">
-                <a href="/">
+                <Link to="/">
                   <img
-                    src={getImageUrl("../images/logo.png")}
+                    src={getImageUrl("../../public/assets/logo.png")}
                     alt="Autos Direct"
                     className="h-8 w-auto"
                   />
-                </a>
+                </Link>
               </div>
 
               {/* Desktop Nav */}
               <nav className="hidden md:flex space-x-4">
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
-                  Home 
-                </a>
-                <a
-                  href="/browse"
+                  Home
+                </Link>
+                <Link
+                  to="/browse"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Browse Cars
-                </a>
-                <a
-                  href="/saved-cars"
+                </Link>
+                <Link
+                  to="/saved-cars"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Saved Cars
-                </a>
+                </Link>
               {/* Commenting this out as we haven't gotten it functional
-                <a
-                  href="/contact"
+                <Link
+                  to="/contact"
                   className="inline-block py-2 px-4 text-black hover:bg-gray-200 rounded transition"
                 >
                   Contact Us
-                </a>
+                </Link>
               */}
               </nav>
             </div>
@@ -123,7 +123,7 @@ const Navbar = () => {
                 className="focus:outline-none hidden md:block"
               >
                 <img
-                  src={getImageUrl("../images/burgermenuicon.png")}
+                  src={getImageUrl("../../public/assets/burgermenuicon.png")}
                   alt="User"
                   className="h-8 w-8 hover:shadow-md cursor-pointer"
                 />
@@ -444,37 +444,37 @@ const Navbar = () => {
           </button>
         </div>
         <div className=" flex flex-col">
-          <a
-            href="/"
+          <Link
+            to="/"
             onClick={() => setShowMobileMenu(false)}
             className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
           >
             Home
-          </a>
+          </Link>
          
        
-            <a
-              href="/browse"
+            <Link
+              to="/browse"
               onClick={() => setShowMobileMenu(false)}
               className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
             >
               Browse Cars
-            </a>
+            </Link>
        
-          <a
-            href="/add"
+          <Link
+            to="/add"
             onClick={() => setShowMobileMenu(false)}
             className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
           >
             Add Vehicle
-          </a>
-          <a
-            href="/contact"
+          </Link>
+          <Link
+            to="/contact"
             onClick={() => setShowMobileMenu(false)}
             className="text-white py-4 border-b border-white/10 hover:bg-white hover:text-black transition text-left px-5 rounded font-medium"
           >
             Contact Us
-          </a>
+          </Link>
           {!user ? (
             <>
               <button
