@@ -84,7 +84,7 @@ const RegisterPage = () => {
           userID: loginResult.userID,
           roles: loginResult.roles,
           token: loginResult.token,
-          firstName: result.firstName,
+          firstName: loginResult.firstName,
 
         });
 
